@@ -5,3 +5,8 @@ node_modules/
 *.zip
 # 风格样板是讨论用的草图，定稿的资源才进仓库
 art/samples/
+# 试制中的资源和工具：验收通过后再放开
+art/chars/
+art/props/
+art/tiles/
+art/tools/
