@@ -537,6 +537,41 @@
   }
  },
  "props": {
+  "archive": {
+   "cell": 128,
+   "items": {
+    "file_cabinet": {
+     "file": "assets/props/archive/file_cabinet.png",
+     "size": [
+      656,
+      323
+     ],
+     "foot": [
+      5,
+      1
+     ],
+     "anchor": [
+      328,
+      315
+     ]
+    },
+    "archive_row": {
+     "file": "assets/props/archive/archive_row.png",
+     "size": [
+      1040,
+      207
+     ],
+     "foot": [
+      8,
+      0.8
+     ],
+     "anchor": [
+      520,
+      199
+     ]
+    }
+   }
+  },
   "common": {
    "cell": 128,
    "items": {
@@ -553,6 +588,21 @@
      "anchor": [
       48,
       64
+     ]
+    },
+    "station_sign": {
+     "file": "assets/props/common/station_sign.png",
+     "size": [
+      84,
+      111
+     ],
+     "foot": [
+      0.5,
+      0.3
+     ],
+     "anchor": [
+      42,
+      103
      ]
     }
    }
@@ -1121,6 +1171,56 @@
     }
    }
   },
+  "master": {
+   "cell": 128,
+   "items": {
+    "vault_door": {
+     "file": "assets/props/master/vault_door.png",
+     "size": [
+      426,
+      273
+     ],
+     "foot": [
+      3.2,
+      0.9
+     ],
+     "anchor": [
+      213,
+      265
+     ]
+    },
+    "vault_door_open": {
+     "file": "assets/props/master/vault_door_open.png",
+     "size": [
+      426,
+      273
+     ],
+     "foot": [
+      3.2,
+      0.9
+     ],
+     "anchor": [
+      213,
+      265
+     ]
+    },
+    "crate": {
+     "file": "assets/props/master/crate.png",
+     "size": [
+      106,
+      111
+     ],
+     "foot": [
+      0.7,
+      0.6
+     ],
+     "anchor": [
+      53,
+      103
+     ]
+    }
+   }
+  },
   "plan": {
    "cell": 128,
    "items": {
@@ -1255,6 +1355,41 @@
      "anchor": [
       341,
       167
+     ]
+    }
+   }
+  },
+  "receipt": {
+   "cell": 128,
+   "items": {
+    "receipt_counter": {
+     "file": "assets/props/receipt/receipt_counter.png",
+     "size": [
+      298,
+      179
+     ],
+     "foot": [
+      2.2,
+      0.8
+     ],
+     "anchor": [
+      149,
+      171
+     ]
+    },
+    "receipt_window": {
+     "file": "assets/props/receipt/receipt_window.png",
+     "size": [
+      221,
+      153
+     ],
+     "foot": [
+      1.6,
+      0
+     ],
+     "anchor": [
+      110,
+      145
      ]
     }
    }
@@ -1473,6 +1608,9 @@
   "queue_floor": "assets/tiles/queue_floor.png",
   "lab_floor": "assets/tiles/lab_floor.png",
   "review_floor": "assets/tiles/review_floor.png",
-  "dock_floor": "assets/tiles/dock_floor.png"
+  "dock_floor": "assets/tiles/dock_floor.png",
+  "master_floor": "assets/tiles/master_floor.png",
+  "archive_floor": "assets/tiles/archive_floor.png",
+  "receipt_floor": "assets/tiles/receipt_floor.png"
  }
 }

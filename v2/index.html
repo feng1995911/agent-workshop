@@ -116,6 +116,81 @@ button.reset.blink{animation:blink .7s infinite;background:#ffd95a}
 #artLoad i{display:block;width:240px;height:12px;border:2px solid #4a3b4f;border-radius:999px;background:#fffdf7;overflow:hidden}
 #artLoad s{display:block;height:100%;width:0;background:#f08a24;transition:width .15s}
 #artLoad span{font-size:12px;opacity:.6}
+
+/* ===== 第二版界面换肤（第四批）：照 art/samples/C-ui 的风格板。只在美术开着时生效（body.art2，由 art.js 在贴图开始加载时挂上）；
+   第一版和 ?art=off 一条也不受影响。只换样子：布局、文案、交互都不动。全是 CSS，不用位图。
+   奶油纸底 #F6EFE2、象牙色卡面 #FFF8EE、深棕紫描边 #4A3B4F；按钮带一道深一点的「唇」，卡片右下一层很淡的投影 */
+body.art2{background:#F6EFE2;color:#4A3B4F}
+body.art2 #top{background:#F6EFE2;border-bottom:2px solid #4A3B4F;padding:3px 8px 4px;gap:3px}
+body.art2 #top .row1,body.art2 #top .row2{background:#FFF8EE;border:2px solid #4A3B4F;border-radius:14px;box-shadow:0 2px 0 rgba(74,59,79,.2)}
+body.art2 #top .row1{padding:1px 5px 1px 10px}
+body.art2 #top .row2{padding:1px 8px;border-top:2px solid #4A3B4F}
+body.art2 .brand b{font-weight:900;letter-spacing:.5px}
+body.art2 button{border:2px solid #4A3B4F;color:#4A3B4F;border-radius:10px;background:#FFF8EE;box-shadow:inset 0 -3px 0 rgba(74,59,79,.14),0 2px 0 #4A3B4F}
+body.art2 button:active{box-shadow:inset 0 -1px 0 rgba(74,59,79,.14)}
+body.art2 button.ghost{background:#FFF8EE}
+/* 出单按钮：车票的样子，两头各咬一个半圆缺口 */
+body.art2 button.sz{position:relative;border-radius:7px;padding-left:13px;padding-right:13px}
+body.art2 button.sz::before,body.art2 button.sz::after{content:"";position:absolute;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:#FFF8EE;border:2px solid #4A3B4F;box-sizing:border-box}
+body.art2 button.sz::before{left:-7px;clip-path:inset(-2px -2px -2px 6px)}
+body.art2 button.sz::after{right:-7px;clip-path:inset(-2px 6px -2px -2px)}
+body.art2 button.sz.S{background:#6CCB7B}body.art2 button.sz.M{background:#FFB03A}body.art2 button.sz.L{background:#FF6B5E}
+body.art2 #bAuto{background:#F4F1FA}body.art2 #bAuto.on{background:#DDF1E3}
+body.art2 button.human{background:#FFD95A}body.art2 button.human.off{background:#8C8296;color:#F4F1FA}
+body.art2 #bTour{background:#FFB03A}
+body.art2 #weekday{background:#E9E2F7;color:#5B3FC4;border:2px solid #4A3B4F;border-radius:9px;box-shadow:0 2px 0 rgba(74,59,79,.35);padding:1px 8px}
+body.art2 #weekday.thu{background:#8E6CFF;color:#fff;box-shadow:0 2px 0 #4A3B4F,0 0 0 3px rgba(142,108,255,.25)}
+/* 速度、努力程度：一组相连的分段按钮，选中的那个是绿色 */
+body.art2 .spd{gap:0}
+body.art2 .spd button,body.art2 .sbtn{border-radius:0;margin-left:-2px;background:#FFF8EE;box-shadow:inset 0 -2px 0 rgba(74,59,79,.12);border-width:2px;padding:1px 8px}
+body.art2 .spd button:first-of-type,body.art2 #effortBtns .sbtn:first-child{border-radius:8px 0 0 8px;margin-left:0}
+body.art2 .spd button:last-of-type,body.art2 #effortBtns .sbtn:last-child{border-radius:0 8px 8px 0}
+body.art2 .spd button.on,body.art2 .sbtn.on{background:#6CCB7B;color:#4A3B4F;box-shadow:inset 0 -2px 0 rgba(0,0,0,.16);position:relative;z-index:1}
+body.art2 #effortBtns{gap:0}
+/* 右上角四块数字：象牙色小方块 */
+body.art2 #stats span{background:#FFF8EE;border:2px solid #4A3B4F;border-radius:10px;box-shadow:0 2px 0 rgba(74,59,79,.3);padding:0 8px;min-width:44px;color:#4A3B4F;line-height:1.1}
+body.art2 #stats b{font-size:16px;font-weight:900}
+/* 第二行：额度条、仪表 */
+body.art2 #top .row2.focus{outline:3px solid #FFD95A;outline-offset:2px;background:#FFF6D6}
+body.art2 .dlabel{opacity:.85}
+body.art2 .qbar{background:#FFF8EE;border:2px solid #4A3B4F;border-radius:999px;padding:0 3px 0 9px;box-shadow:0 2px 0 rgba(74,59,79,.18)}
+body.art2 .qbar.empty{border-color:#E0483E;background:#FFF0EC}
+body.art2 .qtrack{height:10px;border:1.5px solid #4A3B4F;background:#EDE5D6;box-sizing:content-box}
+body.art2 .qtrack i{border-radius:4px}
+body.art2 button.reset{background:#6CCB7B;border-width:1.5px;border-radius:999px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.16);padding:0 8px}
+body.art2 button.reset.blink{background:#FFD95A}
+body.art2 .meter{background:#FFF8EE;border:2px solid #4A3B4F;border-radius:9px;box-shadow:0 2px 0 rgba(74,59,79,.22);padding:0 7px}
+/* 说明卡：象牙色纸卡，粗一点的深色边，右下一层淡投影；小标签是淡薄荷色；几段之间一道细线 */
+body.art2 #card{background:#FFF8EE;border:2.5px solid #4A3B4F;border-radius:18px;box-shadow:5px 5px 0 rgba(74,59,79,.16)}
+body.art2 #card h3{font-weight:900}
+body.art2 #card .sub{opacity:1;display:inline-block;background:#DDF1E3;border:1.5px solid #4A3B4F;border-radius:8px;padding:0 8px;font-size:11.5px;font-weight:700}
+body.art2 #card blockquote{background:#fff;border:2px solid #4A3B4F;border-radius:14px}
+body.art2 #card .now{background:#DDF1E3;border:1.5px solid rgba(74,59,79,.35)}
+body.art2 #card .now.warn{background:#FFE3DD}
+body.art2 #card .sec{border-top:1.5px solid #E6DCC8;margin-top:6px}
+body.art2 #card .sec h4{color:#6C72E4}
+body.art2 .chip{background:#FFB03A;border-width:2px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.14),0 2px 0 #4A3B4F;border-radius:10px}
+body.art2 .x{border-radius:9px;box-shadow:none;background:#FFF8EE}
+body.art2 .tag{background:#E9E2F7;border:1.5px solid rgba(74,59,79,.4)}
+body.art2 ul.items li{background:#fff;border:2px solid #E6DCC8;border-radius:12px}
+body.art2 ul.items .row button{border-radius:9px}
+/* 导览条：宽的奶油色卡片，两头是绿色的大翻页按钮；进度点当前那个是绿色；小提示是一条淡薄荷色 */
+body.art2 #tour{background:#FFF8EE;border:2.5px solid #4A3B4F;border-radius:18px;box-shadow:5px 5px 0 rgba(74,59,79,.16)}
+body.art2 #tour > button[data-act^="tour:"]{background:#6CCB7B;border-radius:12px;padding:8px 12px;font-size:13.5px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.16),0 2px 0 #4A3B4F}
+body.art2 #tour .tt b{font-weight:900}
+body.art2 .dots i{background:#CFC7BA}body.art2 .dots i.past{background:#A8DDB2}body.art2 .dots i.on{background:#6CCB7B;box-shadow:0 0 0 1.5px #4A3B4F}
+body.art2 #tour .try{background:#DDF1E3;border:1.5px solid rgba(74,59,79,.3);border-radius:10px}
+/* 「这几个词」、验收单、旅程条：同一套纸卡 */
+body.art2 #conceptsBody,body.art2 #reportBody{background:#FFF8EE;border:2.5px solid #4A3B4F;border-radius:20px;box-shadow:6px 6px 0 rgba(74,59,79,.18)}
+body.art2 .concept{background:#fff;border:2px solid #4A3B4F;border-radius:14px;box-shadow:0 3px 0 rgba(74,59,79,.15)}
+body.art2 .concept.hl{border-color:#3D7BFF;box-shadow:0 0 0 3px rgba(61,123,255,.2)}
+body.art2 .concept .here{background:#DDF1E3;border:1.5px solid rgba(74,59,79,.25)}
+body.art2 #journey{background:#FFF8EE;border:2.5px solid #4A3B4F;border-radius:16px;box-shadow:4px 4px 0 rgba(74,59,79,.16)}
+body.art2 #journey .st.cur{background:#FFD95A;outline-color:#4A3B4F}body.art2 #journey .st.past{background:#DDF1E3}
+body.art2 #hint{background:#FFF8EE;border:2px solid #4A3B4F;border-radius:12px;box-shadow:0 2px 0 rgba(74,59,79,.2)}
+body.art2 #toast{background:#4A3B4F;border:2px solid #FFF8EE;box-shadow:0 3px 0 rgba(74,59,79,.3)}
+/* 窄屏（1280 左右）：第二行多了边框和内边距，额度条的槽收短一点、间距收紧，最后一块「今日 token」不被挤出去 */
+@media (max-width:1400px){body.art2 #top .row2{gap:6px}body.art2 .qtrack{width:52px}body.art2 #quotaBars{gap:5px}body.art2 .meter{padding:0 5px}body.art2 #meters{gap:4px}}
 </style>
 </head>
 <body>
@@ -153,7 +228,7 @@ button.reset.blink{animation:blink .7s infinite;background:#ffd95a}
 (function(){'use strict';
 const C = {"meta":{"title":"智能体工坊","subtitle":"一张单子怎么从飞书的一句话出发，绕楼一圈，再回到飞书","pitch":"上面三个旋钮：来多少活、用户把关下多大工夫、模型额度够不够。三个仪表：出了多少、好不好、模型用掉多少（token）。","timeNote":"演示把时间压缩了。真实里小单要几十分钟，中单、大单要几天，流程巡检每 5 分钟一趟。这里一天只有三十秒，周一到周五转着过，没有周末。","credits":"小人的形象取自网上流行的 AI 娘化二创，做了卡通简化。","simplified":["真实看板上，等用户验收和等用户点合并是同一列（待验收），这里拆成两摞只为看得清。","演示里一周只有周一到周五，一天三十秒。合并请求周四发，走完 AI 审核、等用户看完汇总，多半周五才进主干；为了看得出这个节奏，演示里他会先看这一件。要是到了下个周四上一批还没进主干，就不发新的。","耗时、打回概率、验收说明的内容都是演示数据；分身上限（一个智能体最多同时干几件）照的是真实配置。","为了走得快，演示里施工专员还在写，试玩-Terra 就先去备测试条件，审查-Sol 也提前到场；真实是做完一步才派下一步。","「带问题」是演示里的说法：指审查和进游戏实测都没拦住、用户也没看出来的毛病。普通、努力、卷三档各能拦住多少是演示数据，只为看出趋势。","额度条和 token 数（模型用量）都是演示数据，不是真实账单。","回执是画出来的：真实里是 Bugbot 定时去看任务看板，状态变了就回群里说。","流程巡检其实是同一个脚本，画成一狗一猫，是为了分清它干的两类事：叫醒智能体，提醒用户。","真实里有三位专家（分管客户端、架构和流程），都用 Fable，这里画成一个。真实里请专家每次都要用户批准；演示里简化成用户主动点名，大约一半的大单会请。","AI 审核在真实里每跑满 8 轮才停下来等用户看，演示里最多跑 3 轮。每轮挑出几条、哪些留给用户，是演示数据。","工作树在真实里只适合只改代码的活，而且有一类代码（C#）要搬进工位才能编译；演示里简化成「一部分中单、大单可以先写」。","用户起身转一圈是画出来的：真实里他是在任务看板和评论里看进度。"]},"families":{"claude":{"name":"Claude 家","note":"判断和把关的活多用它：主程、项目经理、专家。界面和表现的施工、读材料的侦察兵也是。"},"codex":{"name":"Codex 家","note":"逻辑上的施工、修复、审查、试玩、合并都是它。名字里的 Astra、Sol、Luna、Terra 是星、日、月、地。"},"gemini":{"name":"Gemini 家","note":"只当军师：给大方案出一份独立的对照意见；替没看过需求的人把界面文案读一遍。只看不动手。"},"script":{"name":"脚本","note":"不是模型，是把规则写死的程序：门卫、巡检的狗和猫、工位登记。不花模型额度，说再多好话它也不通融。"},"human":{"name":"真人","note":"飞书上的同事（策划、测试、美术、服务器），和坐在楼正中的用户。"},"swap":"主程、前端各备了 Claude 版和 Codex 版，同一时间只有一版在岗，用户一句话就能换。"},"sizes":{"S":{"name":"S 小单","what":"改动落在一个界面或一个功能点里，一百行以内；不改接口、不改配置表、不要新美术；目标说得清。","eg":"红点不灭、按钮文字没对齐、图标颜色不对。","path":"走快速通道：不等拍板，也不走验收，改完直接放进开发分支就算完成。"},"M":{"name":"M 中单","what":"一两个模块、几百行、接口清楚。","eg":"加一个新页签、读配置表的新字段、一段演出重做。","path":"先写方案等用户拍板；做完等用户验收；用户说「验收完成」才合并。"},"L":{"name":"L 大单","what":"跨三个以上模块、新系统、动协议或存档、表现要求高。","eg":"新玩法、战斗表现大改、跨模块重构。","path":"路和中单一样，但分阶段施工、人手更多。方案阶段，用户常会点名专家-Fable 一起评。"}},"statuses":[{"key":"backlog","name":"待规划","owner":"—","text":"还没开工的单子停在这。"},{"key":"plan","name":"方案中","owner":"主程","text":"定规模，写方案，列出要用户回答的问题。"},{"key":"confirm","name":"待确认","owner":"用户","text":"等用户回答问题、拍板方案。小单跳过。"},{"key":"queued","name":"排队中","owner":"—","text":"等空的 Unity 工位。能先写的代码先在工作树（只有代码的副本）里写，写完回来等实测。"},{"key":"todo","name":"待开发","owner":"主程","text":"占一个 Unity 工位，把活拆开派出去。"},{"key":"in_progress","name":"开发中","owner":"专员","text":"施工、审查、进游戏实测。"},{"key":"in_review","name":"待验收","owner":"用户","text":"交付了，等用户验收。小单跳过。"},{"key":"iterate","name":"验收迭代","owner":"主程","text":"策划、测试把意见记进验收列表，主程拆开再改一轮，改完回到待验收。"},{"key":"merging","name":"合并中","owner":"合并-Sol","text":"用户说了「验收完成」，合进开发分支。进主干是每周四另走一趟。"},{"key":"done","name":"完成","owner":"—","text":"做完归档，Bugbot 回飞书说一声。"}],"zones":{"feishu":{"station":1,"name":"飞书群（楼外）","what":"策划、测试、美术、服务器坐在各自的桌前，在群里 @ 机器人 Bugbot：报问题、提需求、问事情。做完了，Bugbot 也回到这里告诉他们。","rule":"写清看到了什么、应该怎样，带上截图。之后补充、追问、验收，都在同一个话题里说。","why":"同事不用学新工具，也不用知道楼里有多少个智能体。入口就是一句话。"},"gate":{"station":2,"name":"唯一入口","what":"Bugbot 把单子从这里递进楼。门卫验权限、建施工单、贴标签。","rule":"谁能派活看名单：管理员，或者这个群的派活名单上的人。楼里的智能体不直接往飞书发话，要说的都由 Bugbot 转。","why":"只留一道门，外面的话才不会被直接当成命令执行。出了问题也只用查这一处。","concept":"guardrail"},"plan":{"station":3,"name":"方案室","what":"主程在这里接单：先定规模，再决定走哪条路。","rule":"小单写三五行简版方案，当场开工。中单、大单先派侦察兵去资料室把材料读回来，再写方案、列出要用户回答的问题，送去拍板。大单的方案还会请 Gemini军师-方案给一份对照意见；用户点名的话，专家-Fable 也出一份，几份摆在一起比。","why":"小事不值得停下来等拍板，大事不能让 AI 自己拍板。先分大小，快慢两头都顾得上。","try":"各点一张小单和一张大单，看它们从这里分开走。","concept":"routing"},"board":{"name":"任务看板","what":"墙上十列，就是一张单子的十个状态。","rule":"单子挪到哪一列，就自动交给管那一列的：方案中、待开发、验收迭代归主程；待确认、待验收归用户；合并中归合并-Sol。","why":"状态就是接力棒。不用谁去喊谁，任务看板一变，下一个就被叫起来。"},"data":{"name":"资料室","what":"方案开写之前，侦察兵来这几排货架上捞资料，带一页简报回去给主程。","rule":"只查不改。每条结论都带证据：查询语句、日志片段、表名和字段。","why":"原始材料又长又杂。让便宜的小模型先去读，主程只看简报，把贵模型的额度留给判断。","try":"点一张大单，看几个侦察兵一起出动；再点点各排货架。","concept":"context"},"queue":{"station":4,"name":"排队区（等工位）","what":"方案定了、工位没空的单子在这等。等的时候不干坐着：不用开 Unity 就能写的代码，施工专员先在旁边的工作树桌（三个位子，每个位子是一份只有代码的副本）上写。","rule":"两条规矩。先写再等：只改代码的活，先在工作树里写完，再回来等工位编译、进游戏实测；要动界面资源的只能等工位。同分支优先：分支就是一条改动线，中单、大单各有一条，小单共用开发分支。工位空出来时，谁的分支正好还留在这个工位里，谁先上，省得重新切换。所以验收迭代的单优先回原工位，小单排成一条专线、同一时间只占一个工位。其余先到先得。","why":"工位只有四个，是全楼最紧的资源。等位子的时间能写一点是一点；分支对得上，就不用重新搬一次家。","try":"用顶上的出单按钮连点十几张小单、几张中单，看谁在工作树桌上先写、谁排成一条线。"},"lounge":{"name":"休息角","what":"很久没活的智能体才来这歇着。平时它们就待在自己常干活的房间里，等下一张单。","rule":"一个智能体可以同时干几件事。名字后面带 -a、-b 的是它的分身，长得和本体一样，正在忙另一张单。每个岗位最多开几个分身，是用户事先定好的。","why":"人会分身乏术，智能体不会。这里紧的是模型额度和工位，不是人手。"},"slot":{"station":5,"name":"四个 Unity 工位","what":"一个工位就是一份完整的 Unity 项目，四份互不干扰。每间用隔板分成两半：外面是开发区，施工专员在这改代码；隔板里面是实测间，试玩-Terra 在这把游戏跑起来测（画面里它戴着头显）。","rule":"一个工位一次只做一张单，占和退都要登记。施工专员只做不进游戏的自查；要进游戏才看得出的，交给隔板那边的试玩-Terra。交付前先把代码传到仓库，再把工位腾给下一张单。","why":"四份项目各跑各的，四张单才能真的同时做、同时测。写的人和测的人分开，「我改好了」才有人核。","try":"狂点出单，看四个工位占满，再看隔板两边各在忙什么。"},"lab":{"name":"测试准备间","what":"试玩-Terra 进游戏之前，先来这里把测试条件备好：挑测试号、调到要测的进度、备好环境。","rule":"压测服上自己的测试号随便造。会影响别人的操作（改服务器配置表、重启、改服务器时间）先申请，用户批了才做，测完还原。线上服一律不碰。","why":"等人给测试号、等人配环境，一等就是半天。让它自己造，测试才能真的自动。","try":"点几个台子，看它们各是干什么的。","concept":"harness"},"human":{"name":"用户的工位","what":"全楼唯一坐着真人的位子，在楼的正中。四摞单子等他：待拍板、待验收、待合并、待审批。手上清了，他会起身到各屋转一圈，看看大家在干什么；一来件就回座位。","rule":"中单、大单的方案要他点头才开工，大单他常会点名专家-Fable 一起评。只有他说「验收完成」，单子才去合并。每周四进主干前，他要看过 AI 审核的汇总，再亲手在代码平台的网页上点合并。他看着不对就打回：方案重写，或者回工位再改一轮。","why":"方向对不对、东西好不好、能不能进主干，这三件事不交给 AI 自己说了算。楼里跑得再快，也常常是在等他。","try":"把顶上的「努力程度」调到卷，看产出和质量怎么变；或者点「用户：上班中」让他下班一会儿。","concept":"hitl"},"review":{"name":"审查台","what":"审查-Sol 的位子。中单、大单写完，先过它这一关，再去进游戏实测。","rule":"只看不改；没过就退回给原来的施工专员返工。同一批改动最多审两轮，再不行主程接手。周四进主干时，AI 审核挑出来的每一条也由它复核。","why":"写的人和查的人分开，错才查得出来。","concept":"loop"},"dock":{"station":6,"name":"合并码头","what":"平时：用户说验收完成的单，合并-Sol 在这合进开发分支（大家平时攒改动的那条线），货架上码的就是这些改动。周四：整条开发分支打成一个合并请求，上 AI 审核台一轮轮过，过完送给用户看。","rule":"平时合进开发分支不用等用户点头，也不跑 AI 审核；小单更省事，写完直接放进开发分支。进主干每周只有周四一趟，要过 AI 审核：审核机先挑毛病，审查-Sol 逐条复核，确定该改的由修复-Sol 当场改掉、再审一轮；拿不准的不硬改，攒成一页汇总交给用户。用户说「这几条也改掉」就再跑一轮，没问题了才在代码平台的网页上点合并。","why":"日常合并图快，交给 AI；进主干图稳，AI 把能定的先定掉，定不了的留给用户。用户看的是一页汇总，不是几百条原始意见。","try":"把顶上的速度调到最快，等周历走到周四，看合并请求在 AI 审核台和用户的工位之间来回几趟。","concept":"hitl"},"archive":{"station":7,"name":"完成柜","what":"做完的单在这归档，回执从旁边的回执口递出去。","rule":"验收说明用策划和测试看得懂的话写：现在是什么样、在哪看、怎么验。关联了飞书表格的，表上的状态也自动改好。","why":"做完了得让提单的人看得懂、验得了，不能只有写代码的懂。","try":"点开一张做完的单，看它的验收说明和证据。"},"receipt":{"station":8,"name":"回执口","what":"单子绕楼一圈，从这里出楼：回执交到 Bugbot 手上，带回飞书群。","rule":"Bugbot 回到当初那个话题里 @ 提单的人：做完等验收时说一次，全部完成再说一次。发的就是那份验收说明。","why":"话从哪来，结果就回到哪去，这一圈才算闭上。提单的人不用进楼打听。","try":"等有单子做完，点一下群里头顶打勾的同事，看他收到了什么。"},"master":{"name":"主干仓库（master）","what":"全组共用的正式版本。每周四那一趟的终点；平时门关着，开发分支上的改动进不来。","rule":"只有用户在代码平台的网页上点了合并，这一批改动才进这里。智能体不替他点合并，也不直接往主干里传代码。","why":"主干出错全组受影响，所以平时不开门，每周四统一进一次，最后那一下必须是用户来点。"}},"shelves":{"docs":{"name":"飞书文档","text":"需求文档、策划案、验收列表。文字归采集-Haiku 读，图片和视频归解读-Sonnet 看。","who":["scout_haiku","scout_sonnet"]},"code":{"name":"项目代码","text":"现在这个功能写在哪个文件、哪一段。采集-Haiku 来找。","who":["scout_haiku"]},"config":{"name":"配置表","text":"表里有没有这个字段、现在填的什么。采集-Luna 来查，只查不改。","who":["scout_luna"]},"i18n":{"name":"多语言","text":"文案的编号（key）在不在、各语言填全了没有。","who":["scout_luna"]},"proto":{"name":"服务器协议","text":"接口在不在、字段叫什么。服务器那边还没做好的，方案里就得先写清楚在等谁。","who":["scout_luna"]},"events":{"name":"数数打点","text":"玩家实际点了什么、点了多少次。","who":["scout_luna"]},"logs":{"name":"阿里云日志","text":"客户端和服务器的日志：报了什么错、什么时候报的。","who":["scout_luna"]}},"stations":{"pool":{"name":"账号母池","where":"lab","what":"一排养好的母账号，各有各的游戏进度。要什么进度的号，就挑最接近的那个复制一份来用。","rule":"母账号只拿来复制，不登录、不改。给同事验收用的另外复制一个「分享号」，改坏了再复制一个。"},"server_gm":{"name":"服务器 GM 台","where":"lab","what":"用脚本直接改测试号在服务器上的状态：等级、资源、进度、时间。","rule":"只动自己的测试号。先读现状，改完再读回来核对；每次改了什么都记进报告。"},"client_gm":{"name":"客户端 GM 台","where":"lab","what":"游戏里自带的调试指令，比如一键通关。试玩-Terra在这备好要用的指令，进游戏后靠它省掉重复操作。","rule":"客户端自己显示的「成功」不算数，要有服务器返回的结果或数据作证。"},"env":{"name":"服务器环境台","where":"lab","what":"压测服本身：把配置刷新到最新、改配置表、更新和重启。","rule":"只把压测服刷新到最新配置，不用申请。要改表、重启、改服务器时间，会影响同一个服上的其他人：先发申请，用户批准才动，测完还原。"},"probe":{"name":"查证台","where":"lab","what":"结果对不上时来这查：服务器日志、测试号在服务器上的数据、服务器实际加载的配置、服务器当前时间。","rule":"先自己查清是客户端还是服务器的问题、错在哪个值、为什么错，再汇报。别因为对不上就停下来干等。"},"headset":{"name":"实测间（进游戏）","where":"slot","what":"隔板里面这半间。试玩-Terra 自动登录测试号进游戏，照验收点一条条操作。头显只是画面里的比方。","rule":"改界面要截图；动画、特效，以及要多步操作才看得出的，必须录屏。该有证据却没有，不算测过。"},"desk":{"name":"开发区","where":"slot","what":"隔板外面这半间。施工专员在这改代码，改完先做不进游戏的自查：编译、跑检查、看界面预览截图。","rule":"施工的专员不进游戏。要进游戏才看得出的，交给隔板那边的试玩-Terra。"},"worktree":{"name":"工作树桌","where":"queue","what":"三个位子，每个位子是一份只有代码、没有 Unity 的副本。等工位的时候，施工专员先在这把代码写出来。","rule":"不占工位、不开 Unity、不进游戏。写完的代码要搬进工位，编译过、实测过才算数。"},"picktable":{"name":"方案评选桌","where":"plan","what":"大单的几份方案摆在这比：主程写的、Gemini军师-方案的对照意见，用户点名时还有专家-Fable 的一份。","rule":"比完，主程把推荐的那份连同取舍一起送去拍板。拍板的还是用户。"},"build":{"name":"打包机","where":"dock","what":"动了资源或分包方式的，让打包机先试打一遍，看打不打得出来、资源有没有引用错。","rule":"不在工位里打包，免得占着工位。"},"devshelf":{"name":"开发分支货架","where":"dock","what":"已经合进开发分支的改动都码在这。小单写完直接上架；中单、大单要用户说了验收完成，才由合并-Sol 码上来。","rule":"货架上的东西还没进主干。到周四，整架打成一个合并请求，申请并进主干。"},"calendar":{"name":"周历","where":"dock","what":"今天周几。周四那一格画着主干仓库的门。","rule":"平时做完的单只合进开发分支。周四：整条开发分支打成一个合并请求，走一趟 AI 审核；用户点了才进主干，多半在周五。"},"aireview":{"name":"AI 审核台","where":"dock","what":"周四的合并请求在这过审。机器每一轮吐出一叠意见，审查-Sol 一条条复核，分进三个筐：要改、不用改、留给用户。","rule":"「要改」的，由修复-Sol 当场改完再审一轮；「留给用户」的攒成一页汇总。到没有要改的了，连汇总一起送给用户。跑了很多轮还没完，也先停下来让用户看一眼。"}},"trays":{"confirm":{"name":"待拍板","text":"主程送来的方案和问题。同意就开工，不同意打回重写。"},"review":{"name":"待验收","text":"做完的中单、大单，带着验收说明和截图录屏。验收完成就去合并；要改，就带着一张验收列表回去再来一轮。点这一摞里的一张，看它的验收说明。"},"merge":{"name":"待合并","text":"周四的合并请求，带着 AI 审核的汇总：改了哪些、哪些拿不准留给用户。用户看完，要么点合并，要么点名几条再改一轮。"},"env":{"name":"待审批","text":"试玩-Terra的环境变更申请：要改压测服的配置表或者重启。写明改什么、为什么、影响谁、怎么还原。批了才动。"}},"roles":{"bugbot":{"name":"Bugbot","title":"飞书机器人","family":"codex","look":"bot","say":"我在飞书上接话、查原因、回结论、报进度。代码我不改，单子从我身后那道门递进去。","does":"同事在群里 @ 它，它去翻文档、代码和负责人表，回一张每一点都带出处的结论卡。要修，就出一张施工单送进楼；做完了，再回到原来的话题里告诉提单的人。","why":"它只读不写：查得再多也改不坏东西。","note":"忙的时候会多出几个分身，一个话题一个。"},"gate":{"name":"施工网关","title":"门卫","family":"script","look":"gate","say":"进楼只有我这一道门。谁能派活、建哪张单、贴什么标签，都在我这过一遍。","does":"核对派活权限，建施工单，贴上「飞书点名」标签，把单子交进任务看板。","why":"它是脚本不是模型：规则写死了，说再多好话它也不通融。"},"mika":{"name":"项目经理-Opus","title":"项目经理","family":"claude","model":"Opus","say":"我到处转：谁手上有什么、哪条规则该改，我来理。有事直接跟我说。","does":"把用户说的目标变成任务，协调各个智能体；流程和规则要调整，由它牵头。","why":"规则也会过时。得有人专门盯着流程本身，而不只是盯单子。"},"lead":{"name":"主程-Opus","title":"主程","family":"claude","model":"Opus","say":"我管方案、拆活、派活、合代码和最后把关。读材料、写代码、跑测试，都交给别人。","does":"接单先定大小，写方案和接口；再占一个 Unity 工位，把活拆开派出去；做完把各人的代码合到一起、核对测试证据，然后交付。每周四由它发起把开发分支合进主干。","why":"最贵的脑子只做最值钱的事：判断和把关。"},"scout_haiku":{"name":"采集-Haiku","title":"侦察兵","family":"claude","model":"Haiku","say":"长文档、验收列表我来读，现有代码在哪我来找，读完给主程一页简报。","does":"去资料室翻飞书文档和项目代码。只读，原文怎么写就怎么记，推测的会标出来。","why":"原始材料又长又杂，主程只读简报，把贵模型的额度省下来留给判断。"},"scout_sonnet":{"name":"解读-Sonnet","title":"侦察兵","family":"claude","model":"Sonnet","say":"图片和视频我来看，出一份图文简报。","does":"看带图片、视频的需求：图片逐张看，视频抽帧按时间顺序讲。只读。"},"scout_luna":{"name":"采集-Luna","title":"侦察兵","family":"codex","model":"Luna","say":"协议、配置、多语言到没到位，日志和打点怎么说，我去核。","does":"去资料室查配置表、多语言、服务器协议、数数打点和阿里云日志。只读，每条结论都带证据。"},"fe_opus":{"name":"前端-Opus","title":"施工专员","family":"claude","model":"Opus","say":"界面、表现、手感归我做。改完我看预览截图自查，不进游戏。","does":"做界面和表现类的改动。要进游戏才看得出的效果和手感，由试玩-Terra 来验。"},"logic_astra":{"name":"逻辑-Astra","title":"施工专员","family":"codex","model":"Astra","say":"接口已经定好的业务逻辑交给我。","does":"写纯业务逻辑模块；大方案需要对照时也出一份只读意见。"},"senior_astra":{"name":"资深-Astra","title":"施工专员","family":"codex","model":"Astra","say":"最难啃的非界面活儿归我：跨模块改造、复杂时序、性能。","does":"做最难的非界面的活。"},"fix_sol":{"name":"修复-Sol","title":"施工专员","family":"codex","model":"Sol","say":"Bug 一批一批交给我，一个一个分开改。AI 审核挑出来的毛病也是我修。","does":"成批地修 Bug；周四进主干时，AI 审核挑出来、复核过确定要改的，也由它改。"},"fe_sonnet":{"name":"前端-Sonnet","title":"小单施工","family":"claude","model":"Sonnet","say":"小单我来：改哪一处、改成什么，说清楚我就动手。","does":"小单的施工专员，从改到自查全包。"},"play":{"name":"试玩-Terra","title":"试玩员","family":"codex","model":"Terra","say":"要进游戏才看得出的都归我：挑测试号、造条件、进游戏、截图录屏。","does":"从账号母池复制一个测试号，到服务器 GM 台把它调到要测的进度，再去工位的实测间进游戏，照验收点一条条跑，留下截图和录屏。结果对不上，就去查证台查清原因。","why":"改的人自己说改好了不算数，要有另一双眼睛进游戏看过。没有截图或录屏，不算测过。","note":"它最多同时开四个分身，正好一个工位一个。有问题就打回给施工的专员，改完再测。"},"review":{"name":"审查-Sol","title":"审查员","family":"codex","model":"Sol","say":"我只看不改。挑出毛病，退回去让原来的人改。","does":"中单、大单交付前做代码审查；周四进主干时，逐条复核 AI 审核挑出的毛病：是不是真问题、归不归我们改。"},"merge":{"name":"合并-Sol","title":"合并员","family":"codex","model":"Sol","say":"验收完成的单交给我合。两边改撞了、要懂业务才理得清的，叫主程来。","does":"把验收完成的单合进开发分支；周四用户点了合并之后，由它核对、收尾。"},"dog":{"name":"流程巡检","title":"巡检狗","family":"script","look":"dog","say":"汪！我每 5 分钟巡一趟：谁的单没人接、谁卡住了，我就去叫谁。","does":"单子没人接、活儿失败了没人重跑、做完了没关单、有空工位却还在排队：看到这些，它就去把负责的智能体叫醒。","why":"它是脚本，不花模型额度；也不烦人：同一张单两小时最多叫两次。"},"cat":{"name":"流程巡检","title":"巡检猫","family":"script","look":"cat","say":"喵。活儿卡在用户手上了，我去他工位上蹭一蹭。","does":"要用户处理的事搁久了，它就去叫一声。真实里是让 Bugbot 私聊提醒用户，头一回没动静，过两小时再提醒一次。演示里模型额度见底了它也去叫。","why":"它和巡检狗是同一个脚本，画成两只是为了分清：狗叫智能体，猫找用户。"},"human":{"name":"用户","title":"全楼唯一的真人","family":"human","look":"human","say":"小单我不拦。中单、大单的方案和验收要我点头；进主干的最后一下，也是我亲手点。手上没事了，我就四处转转。","does":"给方案拍板、验收、看 AI 审核的汇总并点合并、批环境变更申请；大单的方案常点名专家-Fable 一起评。手上没事的时候到各屋转一圈。","why":"他一下班，桌上这四摞就只进不出。全楼只有这一个真人，所以只在最要紧的地方请他出手；也正因为这样，楼里常常是在等他。","note":"每次打开，他的发型、眼镜和格子衫都不太一样。"},"planner":{"name":"策划","title":"同事","family":"human","look":"colleague","say":"需求我在群里说一句就行，做完了 Bugbot 会回来告诉我。","does":"提需求、定规则和数值、验收。"},"qa":{"name":"测试","title":"同事","family":"human","look":"colleague","say":"发现问题不用到处找人，在群里 @ Bugbot，带上截图。","does":"报问题、给测试号、验收。"},"artist":{"name":"美术","title":"同事","family":"human","look":"colleague","say":"图标、动效、演出不对，我也是在群里说。","does":"提表现上的问题，出资源。"},"server":{"name":"服务器","title":"同事","family":"human","look":"colleague","say":"协议改了、要联调了，我也是在群里说一声。","does":"提协议对接和联调的单，给接口和测试环境。"},"advisor_plan":{"name":"Gemini军师-方案","title":"军师","family":"gemini","model":"Gemini","say":"大方案我给一份独立的对照意见。","does":"只看不动手。大单写方案时，主程请它从另一个角度看一遍。","why":"同一家模型容易犯同一种错，换一家来看一眼。"},"advisor_copy":{"name":"Gemini军师-文案","title":"军师","family":"gemini","model":"Gemini","say":"界面上的字我来冷读一遍：没看过需求的人读不读得懂。","does":"只看不动手。玩家看得到的文字多的时候，定稿前请它读一遍。"},"expert":{"name":"专家-Fable","title":"专家（用户点名才出场）","family":"claude","model":"Fable","say":"大单的方案，用户点名我才来。我带一份自己的方案，和主程的、军师的摆在一起比。","does":"只啃最难的问题：至少给两个备选方案、讲清各自的取舍，再给推荐。不往细里拆，也不上手铺开做。","why":"它用的是最贵的模型，所以每次动用都要用户批准：用户主动点名算批准；主程觉得需要也可以申请，但得等用户点头。","note":"真实里有三位专家，分管客户端、架构和流程，这里画成一个。"},"bench":{"name":"替补席","title":"另一版主程、前端","family":"codex","tier":"P2","say":"我是另一版，现在待命。用户一句话就能换我上。","does":"主程-Astra、前端-Astra 坐在这。"}},"asks":{"S":[{"ask":"领完奖励，红点还亮着。","from":"qa","needPlay":true,"points":3,"done":"领完奖励，活动入口的红点会消失。","changed":"红点的判断补上了「全部领完」这种情况。","where":"主界面 → 活动入口。","how":"登录有未领奖励的号，全部领完，回到主界面看红点。","media":[{"type":"shot","cap":"领奖前：入口有红点"},{"type":"shot","cap":"领完后：红点消失"}]},{"ask":"按钮上的字没对齐。","from":"qa","needPlay":false,"points":2,"done":"升级按钮上的字和标题左对齐了。","changed":"调了按钮文字的位置，只动这一处。","where":"建筑升级弹窗。","how":"打开任意建筑的升级弹窗，看按钮文字和标题是否对齐。","media":[{"type":"shot","cap":"预览截图：按钮文字和标题对齐"}]},{"ask":"这个图标颜色不对。","from":"artist","needPlay":false,"points":2,"done":"没解锁的图标改回了灰色。","changed":"图标在未解锁状态下用错了颜色，改回灰色。","where":"科技树界面。","how":"找一个没解锁的科技，看图标是不是灰的。","media":[{"type":"shot","cap":"预览截图：未解锁图标为灰色"}]},{"ask":"倒计时的格式错了。","from":"qa","needPlay":true,"points":3,"done":"倒计时超过一天时，会带上天数显示。","changed":"倒计时超过 24 小时的显示格式。","where":"活动页顶部的倒计时。","how":"把活动结束时间调到一天以后，看倒计时怎么显示；再调到三小时后看一次。","media":[{"type":"shot","cap":"剩 26 小时：带天数"},{"type":"shot","cap":"剩 3 小时：只显示时分秒"}]},{"ask":"弹窗标题超框了。","from":"qa","needPlay":true,"points":2,"done":"德语下弹窗标题会自动缩小，不再超出边框。","changed":"标题文字加了自动缩放。","where":"任意确认弹窗，语言切到德语。","how":"切到德语，打开确认弹窗，看标题是否完整显示在框里。","media":[{"type":"shot","cap":"德语：标题完整在框里"}]},{"ask":"关闭按钮太难点中。","from":"planner","needPlay":true,"points":2,"done":"关闭按钮的可点范围变大了，样子没变。","changed":"只放大了按钮的点击范围。","where":"背包界面右上角。","how":"点关闭按钮周围一圈，都能关掉界面。","media":[{"type":"video","cap":"连点按钮边缘 5 次，都能关"}]},{"ask":"这个错误码，客户端没给玩家提示。","from":"server","needPlay":true,"points":2,"done":"这个错误码现在会弹出对应的提示。","changed":"给这个错误码补上了提示文案。","where":"触发这个错误时的弹窗。","how":"让测试服对测试号返回这个错误码，看客户端弹什么。","media":[{"type":"shot","cap":"触发后：弹出提示"}]}],"M":[{"ask":"活动界面要加一个新页签。","from":"planner","needPlay":true,"points":6,"done":"活动界面多了「限时兑换」页签，能看、能兑换。","changed":"新增一个页签和它的兑换列表；兑换成功有提示，材料不够时按钮置灰。","where":"主界面 → 活动 → 限时兑换。","how":"进页签看列表；兑换一件，看数量和提示；换一个材料不够的，看按钮是否置灰。","media":[{"type":"shot","cap":"新页签的列表"},{"type":"shot","cap":"材料不够：按钮置灰"},{"type":"video","cap":"兑换一件的全过程"}]},{"ask":"这里要读配置表的新字段。","from":"planner","needPlay":true,"points":5,"done":"奖励预览按配置表里的新字段显示数量。","changed":"奖励预览改为读配置表的新字段；表里没填时按原来的显示。","where":"关卡详情 → 奖励预览。","how":"对照配置表看三个关卡的奖励数量；再找一个没填新字段的关卡，确认显示没变。","media":[{"type":"shot","cap":"填了新字段：按新数量显示"},{"type":"shot","cap":"没填：显示不变"}]},{"ask":"这个界面滑起来卡，优化一下。","from":"qa","needPlay":true,"points":4,"done":"排行榜列表滑动不再掉帧。","changed":"列表只生成看得见的那几行，滑到哪生成到哪。","where":"排行榜界面。","how":"把榜单滑到底再滑回来，看是否顺滑；对比优化前后的帧数。","media":[{"type":"video","cap":"从头滑到底"},{"type":"shot","cap":"优化前后的帧数对比"}]},{"ask":"这段演出要重做一版。","from":"artist","needPlay":true,"points":5,"done":"解锁新建筑的演出换成了新版，一共 6 秒。","changed":"重做了镜头和特效的时间线；可以点屏幕跳过。","where":"解锁任意新建筑时。","how":"解锁一个建筑看完整演出；再解锁一个，中途点屏幕跳过。","media":[{"type":"video","cap":"完整演出"},{"type":"video","cap":"中途跳过"}]},{"ask":"新协议上了测试服，客户端对接一下。","from":"server","needPlay":true,"points":6,"done":"客户端接上了新协议，功能在测试服上跑通。","changed":"按新协议改了发包和收包，老协议的调用去掉了。","where":"用到这条协议的功能入口。","how":"在测试服上把这个功能走一遍，对着服务器日志看每一步的回包。","media":[{"type":"video","cap":"走一遍功能的全过程"},{"type":"shot","cap":"服务器日志里的回包"}]},{"ask":"这个接口的回包多了几个字段，联调一下。","from":"server","needPlay":true,"points":5,"done":"新字段在界面上显示出来了，没有新字段时显示不变。","changed":"读回包里的新字段并显示；字段缺失时走原来的逻辑。","where":"对应的详情界面。","how":"用两个测试号各看一遍：一个有新字段，一个没有。","media":[{"type":"shot","cap":"有新字段：显示新内容"},{"type":"shot","cap":"没有新字段：显示不变"}]}],"L":[{"ask":"要做一套新玩法。","from":"planner","needPlay":true,"points":12,"done":"新玩法第一期可以玩了：选关、布阵、战斗、结算。","changed":"新增入口、选关、布阵和结算界面；战斗沿用现有的战斗。","where":"主界面 → 新玩法入口。","how":"照验收文档逐条走：进入口、打第一关、失败重试、领通关奖励。","media":[{"type":"video","cap":"从入口到打完第一关"},{"type":"video","cap":"失败后重试"},{"type":"shot","cap":"选关界面"},{"type":"shot","cap":"结算界面"}]},{"ask":"战斗表现整体要升级。","from":"artist","needPlay":true,"points":10,"done":"战斗里的受击、暴击和大招表现换成了新版。","changed":"重做了受击反馈、暴击数字和大招镜头；低端机自动降一档特效。","where":"任意战斗。","how":"打一场普通战斗、一场有大招的战斗；换成低端机设置再看一遍。","media":[{"type":"video","cap":"普通战斗 20 秒"},{"type":"video","cap":"大招镜头"},{"type":"shot","cap":"低端机设置下的同一场战斗"}]},{"ask":"这个系统要重构，协议也得动。","from":"planner","needPlay":true,"points":14,"done":"背包换成了新结构，对玩家来说样子和原来一样。","changed":"背包的数据和协议重做了；老存档进来会自动转换。","where":"背包界面，以及所有会进背包的奖励。","how":"用老存档的号登录看背包；领一次奖励、用一次道具、整理一次。","media":[{"type":"video","cap":"老存档登录后打开背包"},{"type":"shot","cap":"领奖后的背包"},{"type":"shot","cap":"整理后的背包"}]},{"ask":"跨服玩法的协议整套要联调。","from":"server","needPlay":true,"points":12,"done":"跨服玩法从匹配到结算，整条链路联调通过。","changed":"接入了匹配、进场、战斗同步、结算四组协议；断线重连按约定处理。","where":"主界面 → 跨服玩法入口。","how":"两个测试号在两个服各走一遍全流程；中途断一次网再连回来。","media":[{"type":"video","cap":"两个号从匹配到结算"},{"type":"video","cap":"中途断线重连"},{"type":"shot","cap":"结算界面"}]}]},"report":{"title":"验收说明","secChanged":"改了什么","secWhere":"在哪看","secHow":"怎么验收","secMedia":"验收素材","secTest":"进游戏实测","testLine":"通过 {pass} 条，不通过 {fail} 条，未测 {skip} 条","previewOnly":"这张单只动了样式，用预览截图自查，没进游戏。","bounced":"进游戏实测打回过 {n} 次，改完又测了一遍。","shot":"截图","video":"录屏","note":"验收说明用策划和测试看得懂的话写，不写类名和文件名。","expertLine":"方案经专家-Fable 评过。","iterLine":"验收迭代 {n} 轮，改了 {k} 条意见。","worktreeLine":"等工位的时候，代码先在工作树里写好了。"},"iterNotes":{"title":"验收列表","hint":"策划、测试验收时记下的意见，一条一条改。全部打勾也不等于完成：要用户说「验收完成」才算。","items":{"planner":["数值和策划案对不上，再核一遍。","入口放得太深，玩家找不到。","奖励的展示顺序想换一下。","这一步的引导文案再短一点。"],"qa":["切到德语，标题超框了。","连点两次会弹出两个窗。","断网重连后，状态没刷新。","低端机上这里掉帧。"],"artist":["动效太快，看不清。","图标和底板的间距不对。","颜色和效果图有色差。"],"server":["这个字段为空时，客户端报错了。","协议加了新字段，这里没接。","联调时序不对：推送比回包先到。"]}},"mergeReport":{"title":"AI 审核汇总","week":"第 {n} 周的合并请求：开发分支上的 {k} 件改动","rounds":"跑了 {n} 轮","fixed":"已改 {n} 条","skipped":"复核后不用改 {n} 条","left":"拿不准，留给用户 {n} 条","leftHint":"这些是业务口径没定、或者改了收益不大的。用户点名哪条，就再跑一轮把它改掉。","again":"用户点名再改，这是第 {n} 次送回来。","paused":"跑满 {n} 轮还有新毛病，先停下来等用户看。","leftItems":["这个兜底分支的提示文案，按哪一版策划案？","命名和旧模块不一致，改起来要动十几处。","这段重复代码，要不要现在抽出来？","空列表时显示什么，策划没说。","日志级别偏高，线上会不会太吵？","这个开关默认开还是关，没人定过。","超时重试几次算合适，产品上没定。","这个旧接口还有没有人在用，删不删？","数值写死在代码里，要不要挪进配置表？","这里的动画时长和设计稿差 0.1 秒，改不改？","低端机上要不要关掉这个特效？","两个弹窗同时出现时谁在上面，没人说过。","这个错误码给玩家看原文，还是统一提示？","缓存多久过期，按天还是按版本？"]},"effort":{"title":"努力程度","normal":{"name":"普通","text":"该看的都看。大多数毛病拦得住，偶尔漏一个。"},"hard":{"name":"努力","text":"看得更细，漏得更少。每件多花些工夫，打回也多了。"},"grind":{"name":"卷","text":"一条条对着查，几乎不漏。看得最慢、打回最多，有时没毛病也打回，用户也最累。"},"what":"用户看方案、验收交付时下多大工夫。","why":"没有哪一档是白给的：越卷质量越高，出活越少，用户越累。"},"stats":{"title":"最近的产出","output":"产出","outputHint":"最近 5 分钟做完了几张单","quality":"质量","qualityHint":"换到这一档之后做完的中单、大单里，没带问题的占多少（最多看最近 20 张）","rework":"打回","reworkHint":"换到这一档之后，用户最近 20 次拍板和验收里打回的比例","flawed":"带着问题上线了","clean":"没毛病","followUp":"还是不对，再改改。","followTag":"后续单","what":"三个数一起看：出了多少、好不好、返了多少工。","why":"只看产出会越做越糙，只看质量会什么都出不来。","warming":"刚换挡"},"quota":{"title":"额度","what":"额度就是每家模型还能用多少。小人一干活就在烧，贵的模型烧得快。","rule":"哪一家见底，这一家的小人就原地躺下，手上的活停住；点这一家的重置卡，才爬起来接着干。用户不烧额度；门卫、巡检的狗和猫这些脚本也不烧。","why":"额度是这栋楼的电。所以贵的模型只做判断，读材料这类粗活交给便宜的。","try":"先别点重置卡（它不限次数），看哪一家先躺下、楼里哪一段跟着停。","resetCard":"重置卡","empty":"{name}见底了，点重置卡。","modelEmpty":"{model} 见底了，点「{name}」的重置卡。","autoUsed":"半天没人点，自动用了一张重置卡。","down":"没额度了","left":"还剩","channels":{"claude":{"name":"Claude 渠道"},"codex":{"name":"Codex 渠道"},"gemini":{"name":"Gemini 渠道"}},"models":{"fable":{"name":"Fable","family":"claude","who":"专家-Fable"},"opus":{"name":"Opus","family":"claude","who":"主程、项目经理、前端-Opus"},"sonnet":{"name":"Sonnet","family":"claude","who":"前端-Sonnet、解读-Sonnet"},"haiku":{"name":"Haiku","family":"claude","who":"采集-Haiku"},"astra":{"name":"Astra","family":"codex","who":"逻辑-Astra、资深-Astra"},"sol":{"name":"Sol","family":"codex","who":"修复-Sol、审查-Sol、合并-Sol"},"terra":{"name":"Terra","family":"codex","who":"试玩-Terra"},"luna":{"name":"Luna","family":"codex","who":"采集-Luna"},"bugbot":{"name":"Bugbot","family":"codex","who":"飞书机器人"},"gemini":{"name":"Gemini","family":"gemini","who":"两位军师"}}},"tokens":{"title":"今日 token","total":"总计","sub":"小计","share":"占比","note":"token 是模型用量的单位，可以粗略当成字数。这里是演示数据，不是真实账单；看的是比例：谁吃得多，活就该怎么分。"},"pace":{"every":"约 {n} 秒一张","paused":"活太多，先不来新单","what":"楼里积压得多，新单就来得慢；清得差不多了再快起来。你用出单按钮手动点的，不受这个限制。"},"acts":{"noting":"记笔记","investigating":"查原因","tossing":"递单","checking":"验权限","sizing":"定规模","scouting":"捞资料","briefing":"交简报","planning":"写方案","claiming":"占工位","coding":"写代码","static":"自查","reviewing":"审查","rework":"返工","cloning":"复制测试号","gm":"造条件","prepGm":"备调试指令","waitPlay":"等实测","refresh":"刷新服务器配置","applying":"申请改环境","waitApprove":"等批准","restore":"还原环境","playing":"进游戏实测","shot":"截图","recording":"录屏","probing":"查日志","bounce":"打回返工","delivering":"交付","merging":"合并","building":"打包机空跑","packing":"打包","aiReview":"AI 审核","fixing":"改 AI 挑出的毛病","stuck":"卡住了","woken":"醒了","idle":"歇着","patrol":"巡逻","tuning":"调流程","deciding":"拍板","accepting":"验收","clickMerge":"点合并","approving":"批申请","reporting":"回飞书汇报","advise":"出对照意见","proofread":"试读文案","rewritePlan":"重写方案","waitHuman":"等用户","toReceipt":"送回执","tellGroup":"回群里说","down":"没额度了","nudge":"去叫用户","worktree":"先在工作树里写","compile":"搬进工位编译","switchBranch":"切分支","expertPick":"出方案、比方案","pickPlan":"比方案","readList":"读验收列表","splitList":"拆验收意见","recheck":"逐条复核","summarize":"写审核汇总","readSummary":"看审核汇总","openMR":"发起合并请求","watching":"转一圈看看","backToDesk":"回工位"},"humanMoods":{"calm":"手上清了，转一圈看看。","busy":"一张一张来。","swamped":"怎么全在等我……","fried":"再来一罐。","off":"下班了，明天再说。"},"humanWatch":["进度怎么样？","这块的边界情况注意一下。","不错，继续。","测过了吗？有截图吗？","这个写法以后会坑人。"],"tour":[{"id":"ask","title":"在群里说一句","focus":"zone:feishu","text":"一切从飞书群里的一句话开始。策划、测试、美术、服务器 @ 机器人 Bugbot，说看到了什么、应该是什么样。","try":"点顶上的小单、中单、大单按钮，替同事提几张。"},{"id":"bot","title":"Bugbot 查原因、出单","focus":"role:bugbot","text":"Bugbot 去翻文档和代码，回一张带出处的结论卡。要修，就出一张施工单送进楼。它自己不改代码。","try":"连点几张，看几个分身一起忙。"},{"id":"gate","title":"只有一道门","focus":"zone:gate","text":"单子只能从唯一入口进楼。门卫验权限、建施工单、贴标签。楼里的智能体不直接往飞书说话。"},{"id":"plan","title":"先分大小","focus":"zone:plan","text":"主程接单先定规模。小单走快速通道，当场开工；中单、大单先让侦察兵把材料读回来，再写方案送去拍板。","try":"各点一张小单和一张大单，看它们在这里分路。"},{"id":"data","title":"先把材料读回来","focus":"zone:data","text":"侦察兵去资料室的货架上捞资料：飞书文档、项目代码、配置表、打点和日志。带回一页简报，主程只读简报。","try":"点一张大单，看几个侦察兵一起出动。"},{"id":"expert","title":"大单：几份方案一起比","focus":"role:expert","text":"大单的方案不止一份。主程写一份，Gemini军师-方案换一家模型的眼光给一份对照意见。楼正中坐着全楼唯一的真人，也就是用户；他觉得这张单够难，就点名专家-Fable 也出一份。几份摆上方案评选桌比过，把推荐的送去拍板。","try":"点几张大单，看用户会不会点名专家-Fable：约一半会。"},{"id":"confirm","title":"用户来拍板","focus":"tray:confirm","text":"第一道人工闸：中单、大单的方案，用户点头才开工；看着不对就打回重写。","try":"把努力程度调到卷（看得最细），看打回变多。"},{"id":"queue","title":"等工位，但不干等","focus":"zone:queue","text":"工位只有四个，常要排队，但不干等。只改代码的活，施工专员先在工作树桌（三个位子，只有代码的副本）上写，轮到工位只剩编译和实测。工位空出来时，哪张单的分支（它的改动线）正好还留在这个工位，就让它先上，省得重新切换。小单都改同一条开发分支，所以排成一条专线。","try":"连点几张中单，看谁在工作树桌上先写起来。"},{"id":"slot","title":"四份 Unity 项目","focus":"zone:slot","text":"一个工位就是一份完整的 Unity 项目。隔板外面是开发区：施工专员改代码，审查-Sol 过来挑毛病，没过就返工。隔板里面是实测间，下一站讲。","try":"狂点出单，看四个工位占满。"},{"id":"lab","title":"自己造条件，进游戏实测","focus":"zone:lab","text":"试玩-Terra 不等人给号：到账号母池复制一个测试号，到服务器 GM 台把它调到要测的进度，再进工位的实测间把游戏跑起来（画面里它戴着头显）。测完留下截图和录屏；有问题就打回给隔板外面的施工专员。","try":"点几个台子，看它们各是干什么的。"},{"id":"review","title":"用户来验收","focus":"tray:review","text":"第二道人工闸：做完的中单、大单带着验收说明和截图录屏送来。用户说「验收完成」才去合并；说再改，就进下一站的验收迭代。越大的单越容易被打回。","try":"点用户桌上「待验收」里的一张单，看它的验收说明。"},{"id":"iterate","title":"验收迭代：改到用户说完成","focus":"flow:iterate","text":"单子送来验收之后，策划和测试把意见一条条记进验收列表。用户说「再改改」，主程就让侦察兵只读新添的那几条，拆成小活，优先回原来的工位改完、再测，再送回待验收。就算列表全打了勾，也要等用户说「验收完成」，这张单才去合并。","try":"把顶上的「努力程度」调到卷，看单子带着验收列表在用户和工位之间多跑几趟。"},{"id":"merge","title":"平时：合进开发分支","focus":"zone:dock","text":"用户说验收完成，合并-Sol 就把这张单合进开发分支（大家平时攒改动的那条线），码上货架，这一步不用再等他点头。小单更省事，写完直接放进开发分支。对提单的同事来说，到这就算做完了；进主干是周四的事，下一站讲。","try":"看货架上的件数：它们都还没进主干。"},{"id":"thursday","title":"周四：整批进主干","focus":"station:aireview","text":"每周四，开发分支上攒的改动打成一个合并请求，申请并进主干（全组共用的正式版本）。先过 AI 审核：审核机挑毛病，审查-Sol 逐条复核，确定该改的由修复-Sol 当场改掉再审。拿不准的不硬改，攒成一页汇总交给用户。用户点名哪条就再改一轮；没问题了，他在代码平台的网页上点合并，主干仓库的门才开。","try":"把速度调到 4×，等周历走到周四。"},{"id":"report","title":"绕回飞书","focus":"zone:receipt","text":"单子绕楼一圈，从回执口出来。Bugbot 回到当初的话题里说一声：做完了。从头到尾，同事只在飞书里说了几句话。","try":"有单做完后，点群里头顶打勾的同事，看他收到了什么。"},{"id":"knobs","title":"三个旋钮，三个仪表","focus":"hud:dash","text":"顶上能调三样：来多少活、用户把关下多大工夫、模型额度。再看三个数：出了多少、好不好、模型用掉多少。你会发现，楼里常常不是 AI 慢，是在等用户。","try":"调成卷看一会儿，再调回普通对比一下。"}],"concepts":[{"id":"harness","term":"Harness","plain":"模型只是大脑。让它真能干活的那一整套工位、工具、规矩和记忆，叫 harness。","here":"这栋楼就是 harness：任务看板、四个 Unity 工位、门卫、巡检的狗和猫、测试准备间里的台子，还有每个岗位的手册。换一个更聪明的大脑，楼不用重盖。","see":["board","slot","gate","lab"]},{"id":"loop","term":"Agent loop","plain":"想一步，做一步，看结果，再想，直到做完。智能体就是在这个圈里转的模型。","here":"每个小人干活时头顶转的圈就是它。外面还套着大圈：审查不过就返工，进游戏实测不过就打回，用户看着不对就打回重写或者再改一轮。周四的 AI 审核也是一圈圈跑：挑毛病、复核、改、再审，直到剩下的都得用户来定。","see":["slot","lab","dock"]},{"id":"hitl","term":"人在回路","plain":"关键的地方必须有人点头，AI 才能往下走。","here":"楼正中那位用户管三件事：给方案拍板、验收、进主干前亲手点合并。AI 审核也没有绕过他：能定的 AI 先定，定不了的汇总给他。点顶上的开关让他下班，或者把努力程度调成卷，看什么停了、什么没停。","see":["human"]},{"id":"orchestrator","term":"编排者和工人","plain":"一个带头的负责拆活、派活、收活，一群干活的各做一块。","here":"主程是编排者，施工专员是工人。主程用的模型贵，额度留给判断，大块的活都派出去。","see":["plan"]},{"id":"routing","term":"路由","plain":"先分类，再走不同的路。","here":"主程接单第一件事是定 S、M、L：小单走快速通道，中单、大单走完整流程。","see":["plan"]},{"id":"context","term":"上下文工程","plain":"只把用得上的资料给它，而不是把所有东西都塞进去。","here":"侦察兵去资料室把长材料读成一页简报，主程只看简报。每个岗位的手册也是用到哪条读哪条。","see":["data"]},{"id":"guardrail","term":"护栏","plain":"不该做的事，让它做不出来，而不是指望它记得别做。","here":"唯一入口、工位登记、流程巡检，都是把规则写死的程序。不许直接改主干这类红线，也由程序拦着。","see":["gate","slot"]},{"id":"triangle","term":"速度、质量、成本","plain":"三样不能全要。跑得快、做得好、花得少，顾两头就得让一头。","here":"来单多了就排队；用户越卷，质量上去、出活变慢；哪一家模型的额度见底，用它的小人就全躺下。这栋楼的规矩，都是在这三样里找平衡。","see":["human"]}],"ui":{"artLoading":"正在搬家具……","btnS":"S 小单","btnM":"M 中单","btnL":"L 大单","auto":"自动来单","humanOn":"用户：上班中","humanOff":"用户：已下班","speed":"速度","pause":"暂停","resume":"继续","tour":"带我逛一圈","tourExit":"自己逛","concepts":"这几个词是什么意思","hint":"点任何小人、房间、台子、单子，看它是干什么的。","offDuty":"用户下班了，明天再说。","approve":"同意，开工","reject":"打回，重写方案","accept":"验收完成","revise":"再改改","mergeBtn":"点合并","approveEnv":"批准","rejectEnv":"驳回","openReport":"看验收说明","shelfTag":"货架","stationTag":"工具台","statInFlight":"在途","statHuman":"等用户","statQueued":"排队","statDone":"已完成","ticketNow":"现在在","ticketBy":"经手","cardWhat":"这里在做什么","cardRule":"规则","cardWhy":"为什么这样","cardTry":"试试看","cloneTag":"分身","follow":"跟着这张单","resetView":"回到全景","group":"飞书群","slot":"Unity 项目","signOn":"上班中","signOff":"已下班","round":"第 {n} 轮","bark":"汪！","shelf":"开发分支","packTable":"打包台","masterCount":"已进主干 {n} 批","bundle":"周四的合并请求","cardNow":"现在在做什么","cardFamily":"家族","cardDoes":"它干什么","cardNote":"补充","cardConcept":"相关概念","seeWhere":"在哪看","walking":"在路上","carrying":"拿着","journey":"旅程","close":"关闭","prev":"上一站","next":"下一站","tourStep":"第 {i} / {n} 站","trayEmpty":"现在没有件。","status":"状态","size":"规模","ask":"同事说","unsized":"还没定规模","notIssued":"还在飞书里，没建单","followOff":"不跟了","conceptHere":"在这栋楼里","p2":"可选角色","simplified":"演示里的简化","occupant":"现在占用","free":"空着","inQueue":"在排队","count":"件","envChange":"改压测服配置表","laneS":"小单专线","laneML":"中单、大单","reroll":"换个造型","dash":"仪表","quotaOpen":"额度","bounced":"被打回 {n} 次","flawTag":"带问题","humanBusy":"他在看","waitReviewSay":"#{n} 做完了，等验收。","doneSay":"#{n} 做完了：{text}","cloneName":"{name}-{letter}","meow":"喵。","mergeMore":"这几条也改掉","weekdays":["周一","周二","周三","周四","周五"],"thursday":"周四：合主干","gateClosed":"等周四那一趟","weekN":"第 {n} 周","branchDev":"开发分支","branchTask":"#{n} 的分支","sameBranch":"同分支，接着干","worktreeTag":"先写代码","codeReady":"代码写好了，等工位实测","devArea":"开发区","testRoom":"实测间","pickBadge":"推荐","expertCall":"这张让专家-Fable 也评一下。","expertTag":"专家评过","iterRound":"第 {n} 轮验收","iterList":"验收列表 {n} 条","binFix":"要改","binSkip":"不用改","binLeft":"留给用户","aiRound":"AI 审核第 {n} 轮","summary":"审核汇总","flowThu":"周四专线","openSummary":"看汇总"}};
 ;
-const ART_MANIFEST = {"chars":{"advisor_copy":{"frame":[256,256],"footY":236,"scale":0.93,"flipWalk":false,"poses":{"stand":"assets/chars/advisor_copy/stand.png","walk_1":"assets/chars/advisor_copy/walk_1.png","walk_2":"assets/chars/advisor_copy/walk_2.png","sit":"assets/chars/advisor_copy/sit.png","act":"assets/chars/advisor_copy/act.png","down":"assets/chars/advisor_copy/down.png"}},"advisor_plan":{"frame":[256,256],"footY":236,"scale":0.93,"flipWalk":false,"poses":{"stand":"assets/chars/advisor_plan/stand.png","walk_1":"assets/chars/advisor_plan/walk_1.png","walk_2":"assets/chars/advisor_plan/walk_2.png","sit":"assets/chars/advisor_plan/sit.png","act":"assets/chars/advisor_plan/act.png","down":"assets/chars/advisor_plan/down.png"}},"artist":{"frame":[256,256],"footY":236,"scale":0.95,"flipWalk":false,"poses":{"sit":"assets/chars/artist/sit.png"}},"artist_b":{"frame":[256,256],"footY":236,"scale":0.95,"flipWalk":false,"of":"artist","poses":{"sit":"assets/chars/artist_b/sit.png"}},"artist_c":{"frame":[256,256],"footY":236,"scale":0.95,"flipWalk":false,"of":"artist","poses":{"sit":"assets/chars/artist_c/sit.png"}},"bugbot":{"frame":[256,256],"footY":236,"scale":0.78,"flipWalk":false,"poses":{"stand":"assets/chars/bugbot/stand.png","walk_1":"assets/chars/bugbot/walk_1.png","walk_2":"assets/chars/bugbot/walk_2.png","act":"assets/chars/bugbot/act.png","down":"assets/chars/bugbot/down.png"}},"cat":{"frame":[256,256],"footY":236,"scale":0.5,"flipWalk":true,"poses":{"stand":"assets/chars/cat/stand.png","walk_1":"assets/chars/cat/walk_1.png","walk_2":"assets/chars/cat/walk_2.png","act":"assets/chars/cat/act.png"}},"dog":{"frame":[256,256],"footY":236,"scale":0.62,"flipWalk":true,"poses":{"stand":"assets/chars/dog/stand.png","walk_1":"assets/chars/dog/walk_1.png","walk_2":"assets/chars/dog/walk_2.png","act":"assets/chars/dog/act.png"}},"expert":{"frame":[256,256],"footY":236,"scale":1.06,"flipWalk":false,"poses":{"stand":"assets/chars/expert/stand.png","walk_1":"assets/chars/expert/walk_1.png","walk_2":"assets/chars/expert/walk_2.png","sit":"assets/chars/expert/sit.png","act":"assets/chars/expert/act.png","down":"assets/chars/expert/down.png"}},"fe_opus":{"frame":[256,256],"footY":236,"scale":1,"flipWalk":false,"poses":{"stand":"assets/chars/fe_opus/stand.png","walk_1":"assets/chars/fe_opus/walk_1.png","walk_2":"assets/chars/fe_opus/walk_2.png","sit":"assets/chars/fe_opus/sit.png","act":"assets/chars/fe_opus/act.png","down":"assets/chars/fe_opus/down.png"}},"fe_sonnet":{"frame":[256,256],"footY":236,"scale":0.93,"flipWalk":false,"poses":{"stand":"assets/chars/fe_sonnet/stand.png","walk_1":"assets/chars/fe_sonnet/walk_1.png","walk_2":"assets/chars/fe_sonnet/walk_2.png","sit":"assets/chars/fe_sonnet/sit.png","act":"assets/chars/fe_sonnet/act.png","down":"assets/chars/fe_sonnet/down.png"}},"fix_sol":{"frame":[256,256],"footY":236,"scale":0.93,"flipWalk":false,"poses":{"stand":"assets/chars/fix_sol/stand.png","walk_1":"assets/chars/fix_sol/walk_1.png","walk_2":"assets/chars/fix_sol/walk_2.png","sit":"assets/chars/fix_sol/sit.png","act":"assets/chars/fix_sol/act.png","down":"assets/chars/fix_sol/down.png"}},"gate":{"frame":[256,256],"footY":236,"scale":0.9,"flipWalk":false,"poses":{"stand":"assets/chars/gate/stand.png","walk_1":"assets/chars/gate/walk_1.png","walk_2":"assets/chars/gate/walk_2.png","act":"assets/chars/gate/act.png"}},"human":{"frame":[256,256],"footY":236,"scale":0.95,"flipWalk":false,"poses":{"stand":"assets/chars/human/stand.png","walk_1":"assets/chars/human/walk_1.png","walk_2":"assets/chars/human/walk_2.png","sit":"assets/chars/human/sit.png","act":"assets/chars/human/act.png"}},"human_b":{"frame":[256,256],"footY":236,"scale":0.95,"flipWalk":false,"of":"human","poses":{"stand":"assets/chars/human_b/stand.png","walk_1":"assets/chars/human_b/walk_1.png","walk_2":"assets/chars/human_b/walk_2.png","sit":"assets/chars/human_b/sit.png","act":"assets/chars/human_b/act.png"}},"human_c":{"frame":[256,256],"footY":236,"scale":0.95,"flipWalk":false,"of":"human","poses":{"stand":"assets/chars/human_c/stand.png","walk_1":"assets/chars/human_c/walk_1.png","walk_2":"assets/chars/human_c/walk_2.png","sit":"assets/chars/human_c/sit.png","act":"assets/chars/human_c/act.png"}},"lead":{"frame":[256,256],"footY":236,"scale":1,"flipWalk":false,"poses":{"stand":"assets/chars/lead/stand.png","walk_1":"assets/chars/lead/walk_1.png","walk_2":"assets/chars/lead/walk_2.png","sit":"assets/chars/lead/sit.png","act":"assets/chars/lead/act.png","down":"assets/chars/lead/down.png"}},"logic_astra":{"frame":[256,256],"footY":236,"scale":1,"flipWalk":false,"poses":{"stand":"assets/chars/logic_astra/stand.png","walk_1":"assets/chars/logic_astra/walk_1.png","walk_2":"assets/chars/logic_astra/walk_2.png","sit":"assets/chars/logic_astra/sit.png","act":"assets/chars/logic_astra/act.png","down":"assets/chars/logic_astra/down.png"}},"merge":{"frame":[256,256],"footY":236,"scale":0.93,"flipWalk":false,"poses":{"stand":"assets/chars/merge/stand.png","walk_1":"assets/chars/merge/walk_1.png","walk_2":"assets/chars/merge/walk_2.png","sit":"assets/chars/merge/sit.png","act":"assets/chars/merge/act.png","down":"assets/chars/merge/down.png"}},"mika":{"frame":[256,256],"footY":236,"scale":1,"flipWalk":false,"poses":{"stand":"assets/chars/mika/stand.png","walk_1":"assets/chars/mika/walk_1.png","walk_2":"assets/chars/mika/walk_2.png","sit":"assets/chars/mika/sit.png","act":"assets/chars/mika/act.png","down":"assets/chars/mika/down.png"}},"planner":{"frame":[256,256],"footY":236,"scale":0.95,"flipWalk":false,"poses":{"sit":"assets/chars/planner/sit.png"}},"planner_b":{"frame":[256,256],"footY":236,"scale":0.95,"flipWalk":false,"of":"planner","poses":{"sit":"assets/chars/planner_b/sit.png"}},"planner_c":{"frame":[256,256],"footY":236,"scale":0.95,"flipWalk":false,"of":"planner","poses":{"sit":"assets/chars/planner_c/sit.png"}},"play":{"frame":[256,256],"footY":236,"scale":0.93,"flipWalk":false,"poses":{"stand":"assets/chars/play/stand.png","walk_1":"assets/chars/play/walk_1.png","walk_2":"assets/chars/play/walk_2.png","sit":"assets/chars/play/sit.png","act":"assets/chars/play/act.png","down":"assets/chars/play/down.png"}},"qa":{"frame":[256,256],"footY":236,"scale":0.95,"flipWalk":false,"poses":{"sit":"assets/chars/qa/sit.png"}},"qa_b":{"frame":[256,256],"footY":236,"scale":0.95,"flipWalk":false,"of":"qa","poses":{"sit":"assets/chars/qa_b/sit.png"}},"qa_c":{"frame":[256,256],"footY":236,"scale":0.95,"flipWalk":false,"of":"qa","poses":{"sit":"assets/chars/qa_c/sit.png"}},"review":{"frame":[256,256],"footY":236,"scale":0.93,"flipWalk":false,"poses":{"stand":"assets/chars/review/stand.png","walk_1":"assets/chars/review/walk_1.png","walk_2":"assets/chars/review/walk_2.png","sit":"assets/chars/review/sit.png","act":"assets/chars/review/act.png","down":"assets/chars/review/down.png"}},"scout_haiku":{"frame":[256,256],"footY":236,"scale":0.86,"flipWalk":false,"poses":{"stand":"assets/chars/scout_haiku/stand.png","walk_1":"assets/chars/scout_haiku/walk_1.png","walk_2":"assets/chars/scout_haiku/walk_2.png","sit":"assets/chars/scout_haiku/sit.png","act":"assets/chars/scout_haiku/act.png","down":"assets/chars/scout_haiku/down.png"}},"scout_luna":{"frame":[256,256],"footY":236,"scale":0.86,"flipWalk":false,"poses":{"stand":"assets/chars/scout_luna/stand.png","walk_1":"assets/chars/scout_luna/walk_1.png","walk_2":"assets/chars/scout_luna/walk_2.png","sit":"assets/chars/scout_luna/sit.png","act":"assets/chars/scout_luna/act.png","down":"assets/chars/scout_luna/down.png"}},"scout_sonnet":{"frame":[256,256],"footY":236,"scale":0.93,"flipWalk":false,"poses":{"stand":"assets/chars/scout_sonnet/stand.png","walk_1":"assets/chars/scout_sonnet/walk_1.png","walk_2":"assets/chars/scout_sonnet/walk_2.png","sit":"assets/chars/scout_sonnet/sit.png","act":"assets/chars/scout_sonnet/act.png","down":"assets/chars/scout_sonnet/down.png"}},"senior_astra":{"frame":[256,256],"footY":236,"scale":1,"flipWalk":false,"poses":{"stand":"assets/chars/senior_astra/stand.png","walk_1":"assets/chars/senior_astra/walk_1.png","walk_2":"assets/chars/senior_astra/walk_2.png","sit":"assets/chars/senior_astra/sit.png","act":"assets/chars/senior_astra/act.png","down":"assets/chars/senior_astra/down.png"}},"server":{"frame":[256,256],"footY":236,"scale":0.95,"flipWalk":false,"poses":{"sit":"assets/chars/server/sit.png"}},"server_b":{"frame":[256,256],"footY":236,"scale":0.95,"flipWalk":false,"of":"server","poses":{"sit":"assets/chars/server_b/sit.png"}},"server_c":{"frame":[256,256],"footY":236,"scale":0.95,"flipWalk":false,"of":"server","poses":{"sit":"assets/chars/server_c/sit.png"}}},"props":{"common":{"cell":128,"items":{"drone":{"file":"assets/props/common/drone.png","size":[96,80],"foot":[0.75,0.6],"anchor":[48,64]}}},"data":{"cell":128,"items":{"shelf_docs":{"file":"assets/props/data/shelf_docs.png","size":[184,313],"foot":[1.3,0.65],"anchor":[92,305]},"shelf_code":{"file":"assets/props/data/shelf_code.png","size":[184,313],"foot":[1.3,0.65],"anchor":[92,305]},"shelf_config":{"file":"assets/props/data/shelf_config.png","size":[184,313],"foot":[1.3,0.65],"anchor":[92,305]},"shelf_i18n":{"file":"assets/props/data/shelf_i18n.png","size":[184,313],"foot":[1.3,0.65],"anchor":[92,305]},"shelf_proto":{"file":"assets/props/data/shelf_proto.png","size":[196,239],"foot":[1.4,0.6],"anchor":[98,231]},"shelf_events":{"file":"assets/props/data/shelf_events.png","size":[196,239],"foot":[1.4,0.6],"anchor":[98,231]},"shelf_logs":{"file":"assets/props/data/shelf_logs.png","size":[196,239],"foot":[1.4,0.6],"anchor":[98,231]},"cart":{"file":"assets/props/data/cart.png","size":[118,125],"foot":[0.8,0.5],"anchor":[53,117]}}},"dock":{"cell":128,"items":{"branch_shelf":{"file":"assets/props/dock/branch_shelf.png","size":[758,250],"foot":[5.8,0.75],"anchor":[379,242]},"ai_reviewer":{"file":"assets/props/dock/ai_reviewer.png","size":[260,264],"foot":[1.9,1],"anchor":[130,256]},"bin_fix":{"file":"assets/props/dock/bin_fix.png","size":[98,91],"foot":[0.64,0.44],"anchor":[49,83]},"bin_skip":{"file":"assets/props/dock/bin_skip.png","size":[98,91],"foot":[0.64,0.44],"anchor":[49,83]},"bin_user":{"file":"assets/props/dock/bin_user.png","size":[98,91],"foot":[0.64,0.44],"anchor":[49,83]},"packer":{"file":"assets/props/dock/packer.png","size":[272,328],"foot":[2,1.4],"anchor":[136,320]}}},"feishu":{"cell":128,"items":{"col_desk_a":{"file":"assets/props/feishu/col_desk_a.png","size":[232,176],"foot":[1.6,0.7],"anchor":[116,168],"seats":[116]},"col_desk_b":{"file":"assets/props/feishu/col_desk_b.png","size":[232,176],"foot":[1.6,0.7],"anchor":[116,168],"seats":[116]}}},"gate":{"cell":128,"items":{"guard_desk":{"file":"assets/props/gate/guard_desk.png","size":[222,204],"foot":[1.6,0.7],"anchor":[110,196],"seats":[110]},"mailbox":{"file":"assets/props/gate/mailbox.png","size":[94,295],"foot":[0.6,1.15],"anchor":[46,287]}}},"human":{"cell":128,"items":{"standing_desk":{"file":"assets/props/human/standing_desk.png","size":[384,224],"foot":[3,1],"anchor":[192,216]},"user_chair":{"file":"assets/props/human/user_chair.png","size":[128,200],"foot":[1,1],"anchor":[64,192]},"tray_green":{"file":"assets/props/human/tray_green.png","size":[96,64],"foot":[0.75,0.5],"anchor":[48,56]},"tray_orange":{"file":"assets/props/human/tray_orange.png","size":[96,64],"foot":[0.75,0.5],"anchor":[48,56]},"tray_pink":{"file":"assets/props/human/tray_pink.png","size":[96,64],"foot":[0.75,0.5],"anchor":[48,56]},"tray_purple":{"file":"assets/props/human/tray_purple.png","size":[96,64],"foot":[0.75,0.5],"anchor":[48,56]},"can":{"file":"assets/props/human/can.png","size":[32,52],"foot":[0.25,0.25],"anchor":[16,44]}}},"lab":{"cell":128,"items":{"account_pool":{"file":"assets/props/lab/account_pool.png","size":[196,256],"foot":[1.4,0.7],"anchor":[98,248]},"server_gm":{"file":"assets/props/lab/server_gm.png","size":[196,302],"foot":[1.4,0.7],"anchor":[98,294]},"client_gm":{"file":"assets/props/lab/client_gm.png","size":[156,182],"foot":[1.1,0.65],"anchor":[78,174]},"env_rack":{"file":"assets/props/lab/env_rack.png","size":[164,314],"foot":[1.15,0.7],"anchor":[82,306]},"probe_desk":{"file":"assets/props/lab/probe_desk.png","size":[170,210],"foot":[1.2,0.7],"anchor":[85,202]}}},"lounge":{"cell":128,"items":{"sofa":{"file":"assets/props/lounge/sofa.png","size":[480,216],"foot":[3.6,0.9],"anchor":[240,208],"seats":[86,240,394]},"bench":{"file":"assets/props/lounge/bench.png","size":[480,184],"foot":[3.6,0.7],"anchor":[240,176],"seats":[86,240,394]},"tea_table":{"file":"assets/props/lounge/tea_table.png","size":[432,136],"foot":[3.2,0.5],"anchor":[216,128]},"coffee_machine":{"file":"assets/props/lounge/coffee_machine.png","size":[128,216],"foot":[1,0.7],"anchor":[64,208]}}},"plan":{"cell":128,"items":{"command_desk":{"file":"assets/props/plan/command_desk.png","size":[720,240],"foot":[5.4,0.9],"anchor":[360,232],"seats":[185,360,535]},"pick_table":{"file":"assets/props/plan/pick_table.png","size":[392,152],"foot":[2.8,0.65],"anchor":[196,144]},"expert_desk":{"file":"assets/props/plan/expert_desk.png","size":[224,200],"foot":[1.5,0.55],"anchor":[112,192],"seats":[105]},"expert_chair":{"file":"assets/props/plan/expert_chair.png","size":[128,216],"foot":[1,1],"anchor":[64,208]},"cushion":{"file":"assets/props/plan/cushion.png","size":[128,72],"foot":[1,0.6],"anchor":[64,64]},"inbox":{"file":"assets/props/plan/inbox.png","size":[96,128],"foot":[0.6,0.5],"anchor":[48,120]},"blueprints":{"file":"assets/props/plan/blueprints.png","size":[104,152],"foot":[0.7,0.7],"anchor":[52,144]}}},"queue":{"cell":128,"items":{"rail":{"file":"assets/props/queue/rail.png","size":[682,175],"foot":[5.2,0.6],"anchor":[341,167]}}},"review":{"cell":128,"items":{"review_desk":{"file":"assets/props/review/review_desk.png","size":[426,200],"foot":[3.2,0.7],"anchor":[213,192],"seats":[65,212,359]}}},"unity":{"cell":128,"items":{"dev_desk":{"file":"assets/props/unity/dev_desk.png","size":[384,256],"foot":[3,1],"anchor":[192,248]},"chair":{"file":"assets/props/unity/chair.png","size":[128,192],"foot":[1,1],"anchor":[64,184]},"whiteboard":{"file":"assets/props/unity/whiteboard.png","size":[256,176],"foot":[2,0],"anchor":[128,168]},"vr_pad":{"file":"assets/props/unity/vr_pad.png","size":[256,224],"foot":[2,2],"anchor":[128,216]},"headset_stand":{"file":"assets/props/unity/headset_stand.png","size":[128,192],"foot":[1,1],"anchor":[64,184]},"camera":{"file":"assets/props/unity/camera.png","size":[128,192],"foot":[1,1],"anchor":[64,184]},"photo_slot":{"file":"assets/props/unity/photo_slot.png","size":[128,136],"foot":[1,0],"anchor":[64,128]},"plant":{"file":"assets/props/unity/plant.png","size":[128,144],"foot":[1,1],"anchor":[64,136]},"plate":{"file":"assets/props/unity/plate.png","size":[192,104],"foot":[1.5,0],"anchor":[96,96]},"team_desk":{"file":"assets/props/unity/team_desk.png","size":[496,224],"foot":[3.6,0.75],"anchor":[248,216],"seats":[100,248,396],"stickers":[[100,68],[248,67],[397,70]],"stickerSize":28}}}},"tiles":{"mint_mat":"assets/tiles/mint_mat.png","esd_blue":"assets/tiles/esd_blue.png","peach_carpet":"assets/tiles/peach_carpet.png","corridor":"assets/tiles/corridor.png","feishu_floor":"assets/tiles/feishu_floor.png","plan_floor":"assets/tiles/plan_floor.png","lounge_floor":"assets/tiles/lounge_floor.png","data_floor":"assets/tiles/data_floor.png","gate_floor":"assets/tiles/gate_floor.png","queue_floor":"assets/tiles/queue_floor.png","lab_floor":"assets/tiles/lab_floor.png","review_floor":"assets/tiles/review_floor.png","dock_floor":"assets/tiles/dock_floor.png"}};
+const ART_MANIFEST = {"chars":{"advisor_copy":{"frame":[256,256],"footY":236,"scale":0.93,"flipWalk":false,"poses":{"stand":"assets/chars/advisor_copy/stand.png","walk_1":"assets/chars/advisor_copy/walk_1.png","walk_2":"assets/chars/advisor_copy/walk_2.png","sit":"assets/chars/advisor_copy/sit.png","act":"assets/chars/advisor_copy/act.png","down":"assets/chars/advisor_copy/down.png"}},"advisor_plan":{"frame":[256,256],"footY":236,"scale":0.93,"flipWalk":false,"poses":{"stand":"assets/chars/advisor_plan/stand.png","walk_1":"assets/chars/advisor_plan/walk_1.png","walk_2":"assets/chars/advisor_plan/walk_2.png","sit":"assets/chars/advisor_plan/sit.png","act":"assets/chars/advisor_plan/act.png","down":"assets/chars/advisor_plan/down.png"}},"artist":{"frame":[256,256],"footY":236,"scale":0.95,"flipWalk":false,"poses":{"sit":"assets/chars/artist/sit.png"}},"artist_b":{"frame":[256,256],"footY":236,"scale":0.95,"flipWalk":false,"of":"artist","poses":{"sit":"assets/chars/artist_b/sit.png"}},"artist_c":{"frame":[256,256],"footY":236,"scale":0.95,"flipWalk":false,"of":"artist","poses":{"sit":"assets/chars/artist_c/sit.png"}},"bugbot":{"frame":[256,256],"footY":236,"scale":0.78,"flipWalk":false,"poses":{"stand":"assets/chars/bugbot/stand.png","walk_1":"assets/chars/bugbot/walk_1.png","walk_2":"assets/chars/bugbot/walk_2.png","act":"assets/chars/bugbot/act.png","down":"assets/chars/bugbot/down.png"}},"cat":{"frame":[256,256],"footY":236,"scale":0.5,"flipWalk":true,"poses":{"stand":"assets/chars/cat/stand.png","walk_1":"assets/chars/cat/walk_1.png","walk_2":"assets/chars/cat/walk_2.png","act":"assets/chars/cat/act.png"}},"dog":{"frame":[256,256],"footY":236,"scale":0.62,"flipWalk":true,"poses":{"stand":"assets/chars/dog/stand.png","walk_1":"assets/chars/dog/walk_1.png","walk_2":"assets/chars/dog/walk_2.png","act":"assets/chars/dog/act.png"}},"expert":{"frame":[256,256],"footY":236,"scale":1.06,"flipWalk":false,"poses":{"stand":"assets/chars/expert/stand.png","walk_1":"assets/chars/expert/walk_1.png","walk_2":"assets/chars/expert/walk_2.png","sit":"assets/chars/expert/sit.png","act":"assets/chars/expert/act.png","down":"assets/chars/expert/down.png"}},"fe_opus":{"frame":[256,256],"footY":236,"scale":1,"flipWalk":false,"poses":{"stand":"assets/chars/fe_opus/stand.png","walk_1":"assets/chars/fe_opus/walk_1.png","walk_2":"assets/chars/fe_opus/walk_2.png","sit":"assets/chars/fe_opus/sit.png","act":"assets/chars/fe_opus/act.png","down":"assets/chars/fe_opus/down.png"}},"fe_sonnet":{"frame":[256,256],"footY":236,"scale":0.93,"flipWalk":false,"poses":{"stand":"assets/chars/fe_sonnet/stand.png","walk_1":"assets/chars/fe_sonnet/walk_1.png","walk_2":"assets/chars/fe_sonnet/walk_2.png","sit":"assets/chars/fe_sonnet/sit.png","act":"assets/chars/fe_sonnet/act.png","down":"assets/chars/fe_sonnet/down.png"}},"fix_sol":{"frame":[256,256],"footY":236,"scale":0.93,"flipWalk":false,"poses":{"stand":"assets/chars/fix_sol/stand.png","walk_1":"assets/chars/fix_sol/walk_1.png","walk_2":"assets/chars/fix_sol/walk_2.png","sit":"assets/chars/fix_sol/sit.png","act":"assets/chars/fix_sol/act.png","down":"assets/chars/fix_sol/down.png"}},"gate":{"frame":[256,256],"footY":236,"scale":0.9,"flipWalk":false,"poses":{"stand":"assets/chars/gate/stand.png","walk_1":"assets/chars/gate/walk_1.png","walk_2":"assets/chars/gate/walk_2.png","act":"assets/chars/gate/act.png"}},"human":{"frame":[256,256],"footY":236,"scale":0.95,"flipWalk":false,"poses":{"stand":"assets/chars/human/stand.png","walk_1":"assets/chars/human/walk_1.png","walk_2":"assets/chars/human/walk_2.png","sit":"assets/chars/human/sit.png","act":"assets/chars/human/act.png"}},"human_b":{"frame":[256,256],"footY":236,"scale":0.95,"flipWalk":false,"of":"human","poses":{"stand":"assets/chars/human_b/stand.png","walk_1":"assets/chars/human_b/walk_1.png","walk_2":"assets/chars/human_b/walk_2.png","sit":"assets/chars/human_b/sit.png","act":"assets/chars/human_b/act.png"}},"human_c":{"frame":[256,256],"footY":236,"scale":0.95,"flipWalk":false,"of":"human","poses":{"stand":"assets/chars/human_c/stand.png","walk_1":"assets/chars/human_c/walk_1.png","walk_2":"assets/chars/human_c/walk_2.png","sit":"assets/chars/human_c/sit.png","act":"assets/chars/human_c/act.png"}},"lead":{"frame":[256,256],"footY":236,"scale":1,"flipWalk":false,"poses":{"stand":"assets/chars/lead/stand.png","walk_1":"assets/chars/lead/walk_1.png","walk_2":"assets/chars/lead/walk_2.png","sit":"assets/chars/lead/sit.png","act":"assets/chars/lead/act.png","down":"assets/chars/lead/down.png"}},"logic_astra":{"frame":[256,256],"footY":236,"scale":1,"flipWalk":false,"poses":{"stand":"assets/chars/logic_astra/stand.png","walk_1":"assets/chars/logic_astra/walk_1.png","walk_2":"assets/chars/logic_astra/walk_2.png","sit":"assets/chars/logic_astra/sit.png","act":"assets/chars/logic_astra/act.png","down":"assets/chars/logic_astra/down.png"}},"merge":{"frame":[256,256],"footY":236,"scale":0.93,"flipWalk":false,"poses":{"stand":"assets/chars/merge/stand.png","walk_1":"assets/chars/merge/walk_1.png","walk_2":"assets/chars/merge/walk_2.png","sit":"assets/chars/merge/sit.png","act":"assets/chars/merge/act.png","down":"assets/chars/merge/down.png"}},"mika":{"frame":[256,256],"footY":236,"scale":1,"flipWalk":false,"poses":{"stand":"assets/chars/mika/stand.png","walk_1":"assets/chars/mika/walk_1.png","walk_2":"assets/chars/mika/walk_2.png","sit":"assets/chars/mika/sit.png","act":"assets/chars/mika/act.png","down":"assets/chars/mika/down.png"}},"planner":{"frame":[256,256],"footY":236,"scale":0.95,"flipWalk":false,"poses":{"sit":"assets/chars/planner/sit.png"}},"planner_b":{"frame":[256,256],"footY":236,"scale":0.95,"flipWalk":false,"of":"planner","poses":{"sit":"assets/chars/planner_b/sit.png"}},"planner_c":{"frame":[256,256],"footY":236,"scale":0.95,"flipWalk":false,"of":"planner","poses":{"sit":"assets/chars/planner_c/sit.png"}},"play":{"frame":[256,256],"footY":236,"scale":0.93,"flipWalk":false,"poses":{"stand":"assets/chars/play/stand.png","walk_1":"assets/chars/play/walk_1.png","walk_2":"assets/chars/play/walk_2.png","sit":"assets/chars/play/sit.png","act":"assets/chars/play/act.png","down":"assets/chars/play/down.png"}},"qa":{"frame":[256,256],"footY":236,"scale":0.95,"flipWalk":false,"poses":{"sit":"assets/chars/qa/sit.png"}},"qa_b":{"frame":[256,256],"footY":236,"scale":0.95,"flipWalk":false,"of":"qa","poses":{"sit":"assets/chars/qa_b/sit.png"}},"qa_c":{"frame":[256,256],"footY":236,"scale":0.95,"flipWalk":false,"of":"qa","poses":{"sit":"assets/chars/qa_c/sit.png"}},"review":{"frame":[256,256],"footY":236,"scale":0.93,"flipWalk":false,"poses":{"stand":"assets/chars/review/stand.png","walk_1":"assets/chars/review/walk_1.png","walk_2":"assets/chars/review/walk_2.png","sit":"assets/chars/review/sit.png","act":"assets/chars/review/act.png","down":"assets/chars/review/down.png"}},"scout_haiku":{"frame":[256,256],"footY":236,"scale":0.86,"flipWalk":false,"poses":{"stand":"assets/chars/scout_haiku/stand.png","walk_1":"assets/chars/scout_haiku/walk_1.png","walk_2":"assets/chars/scout_haiku/walk_2.png","sit":"assets/chars/scout_haiku/sit.png","act":"assets/chars/scout_haiku/act.png","down":"assets/chars/scout_haiku/down.png"}},"scout_luna":{"frame":[256,256],"footY":236,"scale":0.86,"flipWalk":false,"poses":{"stand":"assets/chars/scout_luna/stand.png","walk_1":"assets/chars/scout_luna/walk_1.png","walk_2":"assets/chars/scout_luna/walk_2.png","sit":"assets/chars/scout_luna/sit.png","act":"assets/chars/scout_luna/act.png","down":"assets/chars/scout_luna/down.png"}},"scout_sonnet":{"frame":[256,256],"footY":236,"scale":0.93,"flipWalk":false,"poses":{"stand":"assets/chars/scout_sonnet/stand.png","walk_1":"assets/chars/scout_sonnet/walk_1.png","walk_2":"assets/chars/scout_sonnet/walk_2.png","sit":"assets/chars/scout_sonnet/sit.png","act":"assets/chars/scout_sonnet/act.png","down":"assets/chars/scout_sonnet/down.png"}},"senior_astra":{"frame":[256,256],"footY":236,"scale":1,"flipWalk":false,"poses":{"stand":"assets/chars/senior_astra/stand.png","walk_1":"assets/chars/senior_astra/walk_1.png","walk_2":"assets/chars/senior_astra/walk_2.png","sit":"assets/chars/senior_astra/sit.png","act":"assets/chars/senior_astra/act.png","down":"assets/chars/senior_astra/down.png"}},"server":{"frame":[256,256],"footY":236,"scale":0.95,"flipWalk":false,"poses":{"sit":"assets/chars/server/sit.png"}},"server_b":{"frame":[256,256],"footY":236,"scale":0.95,"flipWalk":false,"of":"server","poses":{"sit":"assets/chars/server_b/sit.png"}},"server_c":{"frame":[256,256],"footY":236,"scale":0.95,"flipWalk":false,"of":"server","poses":{"sit":"assets/chars/server_c/sit.png"}}},"props":{"archive":{"cell":128,"items":{"file_cabinet":{"file":"assets/props/archive/file_cabinet.png","size":[656,323],"foot":[5,1],"anchor":[328,315]},"archive_row":{"file":"assets/props/archive/archive_row.png","size":[1040,207],"foot":[8,0.8],"anchor":[520,199]}}},"common":{"cell":128,"items":{"drone":{"file":"assets/props/common/drone.png","size":[96,80],"foot":[0.75,0.6],"anchor":[48,64]},"station_sign":{"file":"assets/props/common/station_sign.png","size":[84,111],"foot":[0.5,0.3],"anchor":[42,103]}}},"data":{"cell":128,"items":{"shelf_docs":{"file":"assets/props/data/shelf_docs.png","size":[184,313],"foot":[1.3,0.65],"anchor":[92,305]},"shelf_code":{"file":"assets/props/data/shelf_code.png","size":[184,313],"foot":[1.3,0.65],"anchor":[92,305]},"shelf_config":{"file":"assets/props/data/shelf_config.png","size":[184,313],"foot":[1.3,0.65],"anchor":[92,305]},"shelf_i18n":{"file":"assets/props/data/shelf_i18n.png","size":[184,313],"foot":[1.3,0.65],"anchor":[92,305]},"shelf_proto":{"file":"assets/props/data/shelf_proto.png","size":[196,239],"foot":[1.4,0.6],"anchor":[98,231]},"shelf_events":{"file":"assets/props/data/shelf_events.png","size":[196,239],"foot":[1.4,0.6],"anchor":[98,231]},"shelf_logs":{"file":"assets/props/data/shelf_logs.png","size":[196,239],"foot":[1.4,0.6],"anchor":[98,231]},"cart":{"file":"assets/props/data/cart.png","size":[118,125],"foot":[0.8,0.5],"anchor":[53,117]}}},"dock":{"cell":128,"items":{"branch_shelf":{"file":"assets/props/dock/branch_shelf.png","size":[758,250],"foot":[5.8,0.75],"anchor":[379,242]},"ai_reviewer":{"file":"assets/props/dock/ai_reviewer.png","size":[260,264],"foot":[1.9,1],"anchor":[130,256]},"bin_fix":{"file":"assets/props/dock/bin_fix.png","size":[98,91],"foot":[0.64,0.44],"anchor":[49,83]},"bin_skip":{"file":"assets/props/dock/bin_skip.png","size":[98,91],"foot":[0.64,0.44],"anchor":[49,83]},"bin_user":{"file":"assets/props/dock/bin_user.png","size":[98,91],"foot":[0.64,0.44],"anchor":[49,83]},"packer":{"file":"assets/props/dock/packer.png","size":[272,328],"foot":[2,1.4],"anchor":[136,320]}}},"feishu":{"cell":128,"items":{"col_desk_a":{"file":"assets/props/feishu/col_desk_a.png","size":[232,176],"foot":[1.6,0.7],"anchor":[116,168],"seats":[116]},"col_desk_b":{"file":"assets/props/feishu/col_desk_b.png","size":[232,176],"foot":[1.6,0.7],"anchor":[116,168],"seats":[116]}}},"gate":{"cell":128,"items":{"guard_desk":{"file":"assets/props/gate/guard_desk.png","size":[222,204],"foot":[1.6,0.7],"anchor":[110,196],"seats":[110]},"mailbox":{"file":"assets/props/gate/mailbox.png","size":[94,295],"foot":[0.6,1.15],"anchor":[46,287]}}},"human":{"cell":128,"items":{"standing_desk":{"file":"assets/props/human/standing_desk.png","size":[384,224],"foot":[3,1],"anchor":[192,216]},"user_chair":{"file":"assets/props/human/user_chair.png","size":[128,200],"foot":[1,1],"anchor":[64,192]},"tray_green":{"file":"assets/props/human/tray_green.png","size":[96,64],"foot":[0.75,0.5],"anchor":[48,56]},"tray_orange":{"file":"assets/props/human/tray_orange.png","size":[96,64],"foot":[0.75,0.5],"anchor":[48,56]},"tray_pink":{"file":"assets/props/human/tray_pink.png","size":[96,64],"foot":[0.75,0.5],"anchor":[48,56]},"tray_purple":{"file":"assets/props/human/tray_purple.png","size":[96,64],"foot":[0.75,0.5],"anchor":[48,56]},"can":{"file":"assets/props/human/can.png","size":[32,52],"foot":[0.25,0.25],"anchor":[16,44]}}},"lab":{"cell":128,"items":{"account_pool":{"file":"assets/props/lab/account_pool.png","size":[196,256],"foot":[1.4,0.7],"anchor":[98,248]},"server_gm":{"file":"assets/props/lab/server_gm.png","size":[196,302],"foot":[1.4,0.7],"anchor":[98,294]},"client_gm":{"file":"assets/props/lab/client_gm.png","size":[156,182],"foot":[1.1,0.65],"anchor":[78,174]},"env_rack":{"file":"assets/props/lab/env_rack.png","size":[164,314],"foot":[1.15,0.7],"anchor":[82,306]},"probe_desk":{"file":"assets/props/lab/probe_desk.png","size":[170,210],"foot":[1.2,0.7],"anchor":[85,202]}}},"lounge":{"cell":128,"items":{"sofa":{"file":"assets/props/lounge/sofa.png","size":[480,216],"foot":[3.6,0.9],"anchor":[240,208],"seats":[86,240,394]},"bench":{"file":"assets/props/lounge/bench.png","size":[480,184],"foot":[3.6,0.7],"anchor":[240,176],"seats":[86,240,394]},"tea_table":{"file":"assets/props/lounge/tea_table.png","size":[432,136],"foot":[3.2,0.5],"anchor":[216,128]},"coffee_machine":{"file":"assets/props/lounge/coffee_machine.png","size":[128,216],"foot":[1,0.7],"anchor":[64,208]}}},"master":{"cell":128,"items":{"vault_door":{"file":"assets/props/master/vault_door.png","size":[426,273],"foot":[3.2,0.9],"anchor":[213,265]},"vault_door_open":{"file":"assets/props/master/vault_door_open.png","size":[426,273],"foot":[3.2,0.9],"anchor":[213,265]},"crate":{"file":"assets/props/master/crate.png","size":[106,111],"foot":[0.7,0.6],"anchor":[53,103]}}},"plan":{"cell":128,"items":{"command_desk":{"file":"assets/props/plan/command_desk.png","size":[720,240],"foot":[5.4,0.9],"anchor":[360,232],"seats":[185,360,535]},"pick_table":{"file":"assets/props/plan/pick_table.png","size":[392,152],"foot":[2.8,0.65],"anchor":[196,144]},"expert_desk":{"file":"assets/props/plan/expert_desk.png","size":[224,200],"foot":[1.5,0.55],"anchor":[112,192],"seats":[105]},"expert_chair":{"file":"assets/props/plan/expert_chair.png","size":[128,216],"foot":[1,1],"anchor":[64,208]},"cushion":{"file":"assets/props/plan/cushion.png","size":[128,72],"foot":[1,0.6],"anchor":[64,64]},"inbox":{"file":"assets/props/plan/inbox.png","size":[96,128],"foot":[0.6,0.5],"anchor":[48,120]},"blueprints":{"file":"assets/props/plan/blueprints.png","size":[104,152],"foot":[0.7,0.7],"anchor":[52,144]}}},"queue":{"cell":128,"items":{"rail":{"file":"assets/props/queue/rail.png","size":[682,175],"foot":[5.2,0.6],"anchor":[341,167]}}},"receipt":{"cell":128,"items":{"receipt_counter":{"file":"assets/props/receipt/receipt_counter.png","size":[298,179],"foot":[2.2,0.8],"anchor":[149,171]},"receipt_window":{"file":"assets/props/receipt/receipt_window.png","size":[221,153],"foot":[1.6,0],"anchor":[110,145]}}},"review":{"cell":128,"items":{"review_desk":{"file":"assets/props/review/review_desk.png","size":[426,200],"foot":[3.2,0.7],"anchor":[213,192],"seats":[65,212,359]}}},"unity":{"cell":128,"items":{"dev_desk":{"file":"assets/props/unity/dev_desk.png","size":[384,256],"foot":[3,1],"anchor":[192,248]},"chair":{"file":"assets/props/unity/chair.png","size":[128,192],"foot":[1,1],"anchor":[64,184]},"whiteboard":{"file":"assets/props/unity/whiteboard.png","size":[256,176],"foot":[2,0],"anchor":[128,168]},"vr_pad":{"file":"assets/props/unity/vr_pad.png","size":[256,224],"foot":[2,2],"anchor":[128,216]},"headset_stand":{"file":"assets/props/unity/headset_stand.png","size":[128,192],"foot":[1,1],"anchor":[64,184]},"camera":{"file":"assets/props/unity/camera.png","size":[128,192],"foot":[1,1],"anchor":[64,184]},"photo_slot":{"file":"assets/props/unity/photo_slot.png","size":[128,136],"foot":[1,0],"anchor":[64,128]},"plant":{"file":"assets/props/unity/plant.png","size":[128,144],"foot":[1,1],"anchor":[64,136]},"plate":{"file":"assets/props/unity/plate.png","size":[192,104],"foot":[1.5,0],"anchor":[96,96]},"team_desk":{"file":"assets/props/unity/team_desk.png","size":[496,224],"foot":[3.6,0.75],"anchor":[248,216],"seats":[100,248,396],"stickers":[[100,68],[248,67],[397,70]],"stickerSize":28}}}},"tiles":{"mint_mat":"assets/tiles/mint_mat.png","esd_blue":"assets/tiles/esd_blue.png","peach_carpet":"assets/tiles/peach_carpet.png","corridor":"assets/tiles/corridor.png","feishu_floor":"assets/tiles/feishu_floor.png","plan_floor":"assets/tiles/plan_floor.png","lounge_floor":"assets/tiles/lounge_floor.png","data_floor":"assets/tiles/data_floor.png","gate_floor":"assets/tiles/gate_floor.png","queue_floor":"assets/tiles/queue_floor.png","lab_floor":"assets/tiles/lab_floor.png","review_floor":"assets/tiles/review_floor.png","dock_floor":"assets/tiles/dock_floor.png","master_floor":"assets/tiles/master_floor.png","archive_floor":"assets/tiles/archive_floor.png","receipt_floor":"assets/tiles/receipt_floor.png"}};
 ;
 // 演示参数表（1× 速度，单位：秒）。规则编号对应规格里的 R1～R28。
 const PARAMS = {
@@ -596,7 +671,7 @@ function tagItems(actors, nameOf, proj, k) {
     const fs = fs0, h = fs * 1.35;                                           // 分身的名牌和本体一样大
     const label = nameOf(a), [sx, sy] = proj(a.x, a.y, 0);
     const [ox, oy] = a.role === 'human' && a.seated ? [k * 1.25, -k * 0.75] : [0, k * 0.42];   // 人坐着：名牌放椅子旁边，别挡住五星脚
-    return { id: a.id, label, fs, w: textW(label, fs) + fs * 0.7, h, ax: sx, ay: sy, x: sx + ox, y: sy + oy, pri: a.busy || a.act ? 1 : 0, ...(a.pinTag ? { pin: true } : {}) };
+    return { id: a.id, label, fs, w: textW(label, fs) + fs * 0.7, h, ax: sx, ay: sy, x: sx + ox, y: sy + oy, pri: a.busy || a.act ? 1 : 0, ...(a.pinTag ? { pin: true } : {}), ...(a.upTag ? { up: true } : {}) };
   });
 }
 
@@ -606,12 +681,19 @@ const CANDS = (() => {
   for (let dy = -7; dy <= 7; dy++) for (const dx of [0, -0.6, 0.6, -1.2, 1.2]) c.push([dx, dy, Math.abs(dy) + Math.abs(dx) * 2.2 + (dy < 0 ? 0.3 : 0)]);
   return c.sort((p, q) => p[2] - q[2]);
 })();
+// up：先往上让、少往旁边挪（排队区长桌后面坐着的人：名牌往下让会压进测试准备间那排机器顶上的牌子，往旁边挪会挪到老远，第四批）
+const CANDS_UP = (() => {
+  const c = [];
+  for (let dy = -7; dy <= 7; dy++) for (const dx of [0, -0.3, 0.3, -0.6, 0.6, -1.2, 1.2]) c.push([dx, dy, Math.abs(dy) * (dy > 0 ? 1.8 : 1) + Math.abs(dx) * 3]);
+  return c.sort((p, q) => p[2] - q[2]);
+})();
 const overlap = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
 
 // items：tagItems 的输出（x, y 是期望的中心）。返回同样顺序的 [{ id, label, x, y, w, h, ax, ay, lead }]，x, y 是左上角。
 // bounds（可选）：{ x0, y0, x1, y1 } 名牌不出这个框
 // blocks（可选）：[{ x, y, w, h }] 画面上挡不得的东西（门牌、单子卡片），名牌让开它们
 // pin：钉住的名牌（指挥台后那三位）最先排，就放在期望的位置，不让开别的东西；只在和另一块钉住的叠上时往下错一行
+// y1（可选）：这块名牌的下沿不低于这条屏幕线（最下面一间 Unity 项目的名牌不往下挤进主干仓库，第四批）；哪儿都放不下时才不管它
 function layoutTags(items, bounds, blocks) {
   const order = items.map((it, i) => i).sort((i, j) => (items[j].pin ? 1 : 0) - (items[i].pin ? 1 : 0) || (items[j].pri - items[i].pri) || (items[i].y - items[j].y) || (items[i].x - items[j].x));
   const placed = blocks ? blocks.slice() : [], pinned = [], out = new Array(items.length);
@@ -629,9 +711,10 @@ function layoutTags(items, bounds, blocks) {
       out[i] = { id: it.id, label: it.label, fs: it.fs, ...best, ax: it.ax, ay: it.ay, lead: false };
       continue;
     }
-    for (const [dx, dy] of CANDS) {
+    for (let pass = it.y1 != null ? 0 : 1; pass < 2 && !best; pass++) for (const [dx, dy] of it.up ? CANDS_UP : CANDS) {
       let x = it.x - it.w / 2 + dx * it.w, y = it.y - it.h / 2 + dy * it.h * 1.04;
       if (bounds) { x = Math.max(bounds.x0, Math.min(bounds.x1 - it.w, x)); y = Math.max(bounds.y0, Math.min(bounds.y1 - it.h, y)); }
+      if (!pass && y + it.h > it.y1 + 0.5) continue;
       const r = { x, y, w: it.w, h: it.h };
       let o = 0; for (const p of placed) { o += overlap(r, p); if (o >= bestO) break; }
       if (o < bestO) { bestO = o; best = r; if (o === 0) break; }
@@ -678,7 +761,7 @@ function createSim(opt = {}) {
   const S = {
     P, t: 0, dt: 0, tickets: [], bundles: [], reqs: [], actors: [], procs: [], fx: [], log: [],
     slots: Array(P.slots).fill(null), qS: [], qML: [], trays: { confirm: [], review: [], merge: [], env: [] },
-    inbox: [], gateQ: [], crewQ: [], shelf: 0, shelfTotal: 0, bundle: null, master: 0, doneCount: 0,
+    inbox: [], gateQ: [], crewQ: [], shelf: 0, shelfTotal: 0, bundle: null, master: 0, doneCount: 0, flawedN: 0,
     slotBranch: Array(P.slots).fill('dev'), wt: Array(P.wtN).fill(null),     // R6b 每个工位检出的分支；R6a 工作树小桌上是哪张单
     day: 0, weekday: 0, week: 1,                           // R20 周历：开局是周一
     humanOn: true, humanItem: null, effort: opt.effort || 'normal', effortAt: 0, decisions: [],
@@ -1316,7 +1399,7 @@ function createSim(opt = {}) {
     setStatus(t, 'done'); release(m); finish(t); shelfAdd();
   }
   function finish(t) {
-    S.doneCount++; t.tDone = S.t; t.flawed = !!t.flawed;
+    S.doneCount++; t.tDone = S.t; t.flawed = !!t.flawed; if (t.flawed) S.flawedN++;
     log({ k: 'done', id: t.id, size: t.size, flawed: t.flawed, hb: t.planRejects + t.revises });
     fly(t, { k: 'archive' }, 1.2, 2.2); run(receiptFlow(t));
   }
@@ -1611,6 +1694,26 @@ function createSim(opt = {}) {
     for (const o of S.bundles) if (!o.inMaster || o.fly) updItem(o, h);
     for (const o of S.reqs) if (!o.done || o.fly) updItem(o, h);
     if (S.fx.length > 80 || (S.fx.length && S.t - S.fx[0].t > 5)) S.fx = S.fx.filter(f => S.t - f.t < 5);
+    if (opt.keepDone && S.t - (S.pruneAt || 0) >= 5) { S.pruneAt = S.t; prune(opt.keepDone); }
+  }
+  // 页面可能挂很久（第四批）：做完、回执也送到了的单只留最近 keep 张，再往前的清掉；仪表要用的、同事手上「打开验收单」指着的照留。
+  // 进过主干的合并请求只留最近 4 个，批完的改环境申请只留最近 8 张，拍板记录只留最近 200 条（仪表只看最近 20 条）。
+  // 只在页面传了 keepDone 时清（两个版本都传）；测试不传，一张不清。清的时候不抽随机数、不碰还在流程里的东西，模拟的走向不变。
+  function prune(keep) {
+    const fin = S.tickets.filter(t => t.reported && t.loc.k === 'archive' && !t.fly);
+    if (fin.length > keep) {
+      fin.sort((p, q) => p.tDone - q.tDone);
+      const hold = new Set(fin.slice(-keep));
+      fin.filter(t => S.t - t.tDone <= 300).forEach(t => hold.add(t));                        // 产出：最近 5 分钟
+      fin.filter(t => t.size !== 'S' && t.tDone >= S.effortAt).slice(-P.meterN).forEach(t => hold.add(t));   // 质量：换挡后最近 20 张中单大单
+      for (const a of S.actors) if (a.checkId) { const t = fin.find(x => x.id === a.checkId); if (t) hold.add(t); }
+      S.tickets = S.tickets.filter(t => !fin.includes(t) || hold.has(t));
+    }
+    const old = S.bundles.filter(b => b.inMaster && !b.fly);
+    if (old.length > 4) { const drop = new Set(old.slice(0, old.length - 4)); S.bundles = S.bundles.filter(b => !drop.has(b)); }
+    const doneR = S.reqs.filter(o => o.done && !o.fly);
+    if (doneR.length > 8) { const drop = new Set(doneR.slice(0, doneR.length - 8)); S.reqs = S.reqs.filter(o => !drop.has(o)); }
+    if (S.decisions.length > 200) S.decisions.splice(0, S.decisions.length - 200);
   }
   // real：这一步对应的真实秒数。不传就当 1× 速度（测试里都这样）；页面按倍速推进时传没乘倍速的那个数。
   function step(dt, real = dt) { const k = dt > 1e-9 ? real / dt : 0; while (dt > 1e-9) { const h = Math.min(0.1, dt); dt -= h; S.realT += h * k; tick(h); } }
@@ -1721,14 +1824,14 @@ const ART_SIG = {
 function artLoad(done) {
   const M = typeof ART_MANIFEST !== 'undefined' ? ART_MANIFEST : null;
   if (!M || /[?&]art=off\b/.test(location.search)) return done();
-  ART.on = true;
+  ART.on = true; document.body.classList.add('art2');                         // 第二版的界面皮（style.css 里 body.art2 开头的那些）
   const jobs = [];
   for (const [key, c] of Object.entries(M.chars || {})) {
     const e = ART.chars[key] = { scale: c.scale || 1, flipWalk: !!c.flipWalk, footY: c.footY || 236, of: c.of || null, poses: {} };
     for (const [pose, f] of Object.entries(c.poses || {})) jobs.push([f, im => { e.poses[pose] = artMips(im); }]);
   }
   for (const [room, g] of Object.entries(M.props || {})) for (const [name, it] of Object.entries(g.items || {})) {
-    jobs.push([it.file, im => { ART.props[room + '/' + name] = { size: it.size || [im.width, im.height], foot: it.foot || [1, 1], anchor: it.anchor || [im.width / 2, im.height], seats: it.seats, stickers: it.stickers, stickerSize: it.stickerSize, plate: it.plate, img: artMips(im) }; }]);
+    jobs.push([it.file, im => { ART.props[room + '/' + name] = { size: it.size || [im.width, im.height], foot: it.foot || [1, 1], anchor: it.anchor || [im.width / 2, im.height], seats: it.seats, stickers: it.stickers, stickerSize: it.stickerSize, plate: it.plate, lamp: it.lamp, img: artMips(im) }; }]);
   }
   for (const [name, f] of Object.entries(M.tiles || {})) jobs.push([f, im => { ART.tiles[name] = artMips(im); }]);
   const box = document.createElement('div'); box.id = 'artLoad';
@@ -1848,7 +1951,7 @@ function artFloors(r) {
   if (ART_FLOOR3.includes(r.zone)) return artTile(r.zone + '_floor', r.x0, r.y0, r.x1, r.y1);   // 第三批：资料室木地板、入口地砖、排队区、测试准备间防静电地板、审查台、码头
   return false;
 }
-const ART_FLOOR3 = ['data', 'gate', 'queue', 'lab', 'review', 'dock'];
+const ART_FLOOR3 = ['data', 'gate', 'queue', 'lab', 'review', 'dock', 'master', 'archive', 'receipt'];   // 第四批：主干仓库水泥地、完成柜、回执口（图没到的照旧纯色）
 // 中间一段走道：用户的工位和 Unity 项目之间（排队区、测试准备区、审查台和四间 Unity 项目之间那条竖廊）
 function artCorridor() { if (ART.on) artTile('corridor', 35, -0.4, 38, 19.9); }
 
@@ -1971,9 +2074,22 @@ function artFrame() {
 const ART_GLIDE_V = 6, ART_GLIDE_MIN = 0.6;                                   // 挪的速度（格/秒）；挪不到这么远的照旧一下子坐过去
 // 角色画在哪：坐着（或正在坐下、起身）的人和模拟坐标不同，其余照模拟坐标
 function actorXY(a) {
-  if (!ART.on || !a._sk || !a._spot) return a;
-  const k = a._sk * Math.max(0, 1 - Math.hypot(a.x - a._from.x, a.y - a._from.y) / 1.6);   // 起身走远了就不再偏
-  return k ? { x: a.x + (a._spot.x - a.x) * k, y: a.y + (a._spot.y - a.y) * k } : a;
+  if (!ART.on) return a;
+  let q = a;
+  if (a._sk && a._spot) {
+    const k = a._sk * Math.max(0, 1 - Math.hypot(a.x - a._from.x, a.y - a._from.y) / 1.6);   // 起身走远了就不再偏
+    if (k) q = { x: a.x + (a._spot.x - a.x) * k, y: a.y + (a._spot.y - a.y) * k };
+  }
+  const dy = artCorrDy(a);
+  return dy ? { x: q.x, y: q.y + dy } : q;
+}
+// 下横廊（y = 19.5）上走的人画得往后（往上）挪一点：下排房间的矮后墙就在前面半格，原来巡检狗、巡检猫走过时被墙挡得只露头（第四批）。
+// 只动画法。离走廊中线越近挪得越多，进出两头的门、走廊两端都平滑过渡，不跳；挪完仍在墙后面，墙只挡住脚
+const ART_CORR = { y: 19.5, up: 0.42, half: 0.5, x0: 10, x1: 36.5, ramp: 0.6 };
+function artCorrDy(a) {
+  const C0 = ART_CORR, d = Math.abs(a.y - C0.y); if (d >= C0.half || a.x <= C0.x0 || a.x >= C0.x1) return 0;
+  const fx = Math.min(1, (a.x - C0.x0) / C0.ramp, (C0.x1 - a.x) / C0.ramp);
+  return -C0.up * (1 - d / C0.half) * fx;
 }
 // 排序键：坐着的人紧跟在自己的椅子后面、桌子前面画（椅子、人、桌子）
 function actorKey(a) { const sp = artSeatSpot(a); return sp ? sp.y + 0.01 : actorXY(a).y + 0.01; }
@@ -2038,8 +2154,8 @@ function artSpotList() {
   // 排队区：三张工作树合成一张长桌，第 k 张工作树对应第 k 个座位，人坐在桌后；同一张单多出来的人站在长桌右端外侧（按到的先后排，三张桌共用）
   const wd = artWtDesk(), wsx = artWtSeats();
   L.queue.wt.forEach((w, k) => {
-    out.push({ at: w.stands[0], to: () => wsx[k], pose: 'sit', tag: wd.y1 - 0.3 + (k === 1 ? 0.53 : 0), icon: [wd.y1, wd.h * 0.72], clip: () => project(wd.cx, wd.y0, wd.h)[1] });
-    for (const j of [1, 2]) out.push({ at: w.stands[j], group: 'wtExtra', slots: ART_WT_EXTRA, to: n => artSlotAt(ART_WT_EXTRA, n) });
+    out.push({ at: w.stands[0], to: () => wsx[k], pose: 'sit', tag: wd.y1 - 0.3 + (k === 1 ? 0.53 : 0), up: true, icon: [wd.y1, wd.h * 0.72], clip: () => project(wd.cx, wd.y0, wd.h)[1] });
+    for (const j of [1, 2]) out.push({ at: w.stands[j], group: 'wtExtra', slots: ART_WT_EXTRA, up: true, to: n => artSlotAt(ART_WT_EXTRA, n) });
   });
   // 测试准备间：后排四台，人画在机器左沿的前面（机器正面要紧的屏、拉杆、指示灯都在右半边）；分身往右错。查证台照旧站在右侧（不在表里）
   for (const key of ['pool', 'server_gm', 'client_gm', 'env']) { const s = L.lab.stations[key]; out.push({ at: s.stand, to: spread(s.x0 + ART_EDGE, s.stand.y, 1), iconL: true }); }
@@ -2098,7 +2214,7 @@ function artSlotAt(sl, i) { if (i < sl.length) return sl[i]; const a = sl[sl.len
 function artStation(a) {
   if (!ART.on || !a._stE || a.moving) return null;
   const e = a._stE, k = a._stK || 0;
-  return { at: e.to(k), pose: e.pose, tag: k && !e.group ? null : e.tag, tagDx: e.tagDx || 0, pin: !k && !!e.pin, icon: e.icon, iconL: !!e.iconL, clip: k && !e.group ? null : e.clip, hold: e.hold };
+  return { at: e.to(k), pose: e.pose, tag: k && !e.group ? null : e.tag, tagDx: e.tagDx || 0, pin: !k && !!e.pin, up: !!e.up, icon: e.icon, iconL: !!e.iconL, clip: k && !e.group ? null : e.clip, hold: e.hold };
 }
 
 // ---------- 第三批的家具：资料室、唯一入口、排队区、测试准备间、审查台、合并码头 ----------
@@ -2398,7 +2514,8 @@ function artTagActor(a) {
   if (artColSeated(a)) { const d = artColDesk(a); return { ...a, x: q.x, y: d.y1 - 0.3 }; }          // 同事：名牌贴在桌子正面下沿
   const ss = artSeated(a) ? artSlotSeat(a) : null;
   if (ss) { const d = artTeamDesk(ss[0]); return { ...a, x: q.x, y: d.y1 - 0.3 + (ss[1] === 1 ? 0.53 : 0) }; }   // 名牌顶边贴着桌子正面下沿，中间那位下移一行
-  const st = artStation(a); if (st && st.tag != null) return { ...a, x: q.x + st.tagDx, y: st.tag, pinTag: st.pin };
+  const st = artStation(a); if (st && st.tag != null) return { ...a, x: q.x + st.tagDx, y: st.tag, pinTag: st.pin, upTag: st.up };
+  if (st && st.up) return { ...a, x: q.x, y: q.y, upTag: true };
   return q === a ? a : { ...a, x: q.x, y: q.y };
 }
 // 坐在长桌后的人：点击区只算桌面以上露出来的那截，点桌子出桌子
@@ -2439,6 +2556,112 @@ function artAreaLabels(sl, fs) {
   const k = cam.k, [bx, by] = project(sl.dev.x0, sl.y0, 0), y = by + ART_SIGN.labelY * k;
   pill(C.ui.devArea, bx + ART_SIGN.devX * k, y, fs, '#e9f6ec', '#2f7d4a', 'rgba(47,125,74,.5)');
   pill(C.ui.testRoom, bx + ART_SIGN.testX * k, by + ART_SIGN.testY * k, fs, '#e3efff', '#2a55b8', 'rgba(42,85,184,.5)');
+}
+
+// ---------- 第四批：主干仓库、完成柜、回执口的家具，走廊的站号立牌 ----------
+// 图到了就用图；没到的那一件照旧程序画（props.js 里原来的画法）。模拟坐标一处不动。
+// 主干仓库：金库门（关着 / 周四开门那几秒换成开着的那张），门框上方的灯由程序点亮；门前摞进过主干的木箱
+function artVault(open, glow, thu) {
+  const shut = artProp('master', 'vault_door'), it = (open && artProp('master', 'vault_door_open')) || shut; if (!it) return null;
+  const v = L.master.vaultBox, cx = (v.x0 + v.x1) / 2, sc = (v.x1 - v.x0) / it.foot[0];
+  artGroundShadow(v.x0, v.y0, v.x1, v.y1, 0.26);
+  if (open) { const [gx, gy, f] = artPt(it, cx, v.y1, sc, it.anchor[0], it.size[1] * 0.55); artGlow(gx, gy, 200 * f, 150 * f, '255,214,110', 0.35 + glow * 0.4); }
+  const r = artPlace(it, cx, v.y1, 0, sc);
+  const np0 = Array.isArray(it.nameplate) ? it.nameplate : [it.anchor[0], it.size[1] * 0.245, 120];   // 门框上沿那块空铭牌：写 master（主干分支的名字）
+  { const [nx, ny, f] = artPt(it, cx, v.y1, sc, np0[0], np0[1]); text('master', nx, ny + 0.5, Math.max(6, 19 * f), ART_INK, 'center', 900); }
+  if (open && it === shut) { ctx.save(); ctx.globalAlpha = 0.35 + glow * 0.3; ctx.fillStyle = '#ffe9a0'; ctx.fillRect(r[0] + r[2] * 0.3, r[1] + r[3] * 0.25, r[2] * 0.4, r[3] * 0.6); ctx.restore(); }   // 只有关着的那张：门前叠一块暖光
+  // 门框上方那盏灯：清单给了 lamp（图里的像素）就用，没给就在图的上沿正中往下一点
+  const lp = Array.isArray(it.lamp) ? it.lamp : [it.anchor[0], it.size[1] * 0.075];
+  const [lx, ly, f] = artPt(it, cx, v.y1, sc, lp[0], lp[1]), rad = Math.max(2.5, 13 * f);
+  const blink = thu && !open && Math.sin(NOW * 5) > 0;                        // 周四在等合并：琥珀色一闪一闪
+  if (open || blink) artGlow(lx, ly, rad * 4.5, rad * 4.5, open ? '255,226,120' : '255,170,60', open ? 0.75 : 0.45);
+  ctx.beginPath(); ctx.arc(lx, ly, rad, 0, 7); fillStroke(open ? '#ffe46a' : blink ? '#ffb347' : '#8a7f6a', ART_INK, Math.max(1, 3 * f));
+  return r;
+}
+// 进过主干的批：一批一只木箱，摞在金库门前两边（中间留给周四专线和两块牌子），最多 8 只
+const ART_CRATE_LID = 79;                                                    // 图里木箱盖子的前沿离 anchor 多少像素（量的第四批那张图）
+const ART_CRATES = [[41.15, 25.7], [41.95, 25.75], [44.05, 25.75], [44.85, 25.7]];
+function artCrates(n) {
+  const it = artProp('master', 'crate'); if (!it) return false;
+  const sc = 0.7 / it.foot[0], out = [];
+  for (let i = 0; i < Math.min(n, 8); i++) { const [x, y] = ART_CRATES[i % 4], lv = Math.floor(i / 4); out.push([x + (lv ? (i % 2 ? 0.05 : -0.05) : 0), y, lv]); }
+  for (const [x, y] of ART_CRATES.slice(0, Math.min(n, 4))) artGroundShadow(x - 0.35, y - 0.6, x + 0.35, y, 0.2);
+  const up = (Array.isArray(it.lid) ? it.anchor[1] - it.lid[1] : ART_CRATE_LID) * sc / 128 / ZS;   // 上面那只的底边落在下面那只盖子的前沿
+  out.sort((a, b) => a[2] - b[2] || a[1] - b[1]).forEach(([x, y, lv]) => artPlace(it, x, y, lv * up, sc));
+  return true;
+}
+// 完成柜：大文件柜顶上那块空牌子写「已完成 N」，带问题的单在牌子右边一个红点；前排一排矮归档柜
+const ART_CAB_PLATE = [0.5, 0.112, 140, 36];                                  // 没给 plate 时：横向在图的正中，纵向在图高 11% 处，约 140×36 像素（量的第四批那张图）
+function artFileCabinet(n, flawed) {
+  const it = artProp('archive', 'file_cabinet'); if (!it) return null;
+  const c = L.archive.cab, cx = (c.x0 + c.x1) / 2, sc = (c.x1 - c.x0) / it.foot[0];
+  artGroundShadow(c.x0, c.y0, c.x1, c.y1, 0.24);
+  const r = artPlace(it, cx, c.y1, 0, sc);
+  const [px, py, pw, ph] = Array.isArray(it.plate) ? it.plate : [it.size[0] * ART_CAB_PLATE[0], it.size[1] * ART_CAB_PLATE[1], ART_CAB_PLATE[2], ART_CAB_PLATE[3]];
+  const [qx, qy, f] = artPt(it, cx, c.y1, sc, px, py), w0 = pw * f, h0 = ph * f;
+  // 字照着图里那块空牌子的大小写；全景下牌子太小，字不小于 9 像素，牌子跟着字放大（奶油色、深色边，和图里的牌子一样）
+  const s = C.ui.statDone + ' ' + n, fs = Math.max(9, cam.k * 0.3, h0 * 0.56);
+  ctx.font = `800 ${fs}px system-ui,"Microsoft YaHei",sans-serif`;
+  const w = Math.max(w0, ctx.measureText(s).width + fs * 1.1), h = Math.max(h0, fs * 1.5);
+  rr(qx - w / 2, qy - h / 2, w, h, h * 0.22); fillStroke('#F7E9C9', ART_INK, Math.max(1, 3 * f));
+  text(s, qx, qy + 0.5, fs, '#2f6b3f', 'center', 900);
+  if (flawed) { const rx = qx + w / 2 + fs * 0.2, rad = Math.max(7, fs * 0.62), ry = qy - h * 0.45; ctx.beginPath(); ctx.arc(rx, ry, rad, 0, 7); fillStroke('#ff4d4d', '#fff', 1.5); text(String(flawed), rx, ry + 0.5, rad * 1.1, '#fff', 'center', 900); }
+  artBlock(qx - w / 2, qy - h / 2, w + (flawed ? fs : 0), h);                // 名牌让开这块牌子
+  return r;
+}
+function artArchiveRow() { const it = artProp('archive', 'archive_row'); if (!it) return null; const c = L.archive.cab2; artGroundShadow(c.x0, c.y0, c.x1, c.y1, 0.22); return artPlace(it, (c.x0 + c.x1) / 2, c.y1, 0, (c.x1 - c.x0) / it.foot[0]); }
+// 资料室没用上的小推车：停在完成柜这间右上角、大文件柜右边（单子都是飞进柜子的，这里没人走；项目经理的巡视点在它左前方）
+const ART_CART = { x: 26.3, y: 21.35 };
+function artCart() { const it = artProp('data', 'cart'); if (!it) return null; const p = ART_CART; artGroundShadow(p.x - 0.4, p.y - 0.5, p.x + 0.4, p.y, 0.2); return artPlace(it, p.x, p.y, 0, 1); }
+// 回执口：柜台正面朝观众，左端顶着左墙上那道递回执的口子（Bugbot 照旧在门外隔着口子取）；回执落在柜台台面的后沿（模拟里的点不动）。
+// 窗口牌立在柜台后沿上，像邮局的小窗，窗台上的信封槽正好接住落下来的回执。表示「朝飞书群开的窗口」。
+// 妥协：说明里是挂在后墙上。下排房间的后墙只有 1.05 格高，牌子挂上去要伸出墙顶压到休息角那排人的名牌；离柜台也有三格远，看不出是同一个窗口。
+// 只动画法：模拟里柜台还是竖着的那块占地（只有项目经理会进来，她的两个巡视点都在柜台右边）
+// 图里柜台台面画得浅（后沿在 anchor 上方 147 像素）：柜台的前沿摆在 y 23.87，台面后沿正好落在模拟里回执落下的那一行（y 23.5、离地 0.95）
+const ART_RCPT = { counter: { x0: 11.25, y0: 23.07, x1: 13.45, y1: 23.87 }, h: 0.95, top: 24, win: { x: 12.15, y: 23.5, w: 1.45 } };
+function artReceiptCounter() {
+  const c = ART_RCPT.counter, it = artProp('receipt', 'receipt_counter');
+  artGroundShadow(c.x0, c.y0, c.x1, c.y1, 0.22);
+  if (it) return artPlace(it, (c.x0 + c.x1) / 2, c.y1, 0, (c.x1 - c.x0) / it.foot[0]);
+  // 程序画：木色柜台，正面一整块挡板；台面上一只小铃、一摞回执信封
+  const r = artBox(c.x0, c.y0, c.x1, c.y1, ART_RCPT.h, WOOD_LT, WOOD), h = ART_RCPT.h;
+  const a = project(c.x0 + 0.15, c.y1, h * 0.8), b = project(c.x1 - 0.15, c.y1, h * 0.15); ctx.strokeStyle = 'rgba(74,59,79,.35)'; ctx.lineWidth = Math.max(1, cam.k * 0.02); ctx.strokeRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
+  box(c.x1 - 0.75, c.y0 + 0.2, c.x1 - 0.3, c.y0 + 0.5, 0.08, '#fffdf7', '#e8e0d0', h); box(c.x1 - 0.72, c.y0 + 0.22, c.x1 - 0.33, c.y0 + 0.48, 0.05, '#dbe8ff', '#b9cbe8', h + 0.08);
+  const [bx, by] = project(c.x0 + 1.5, c.y0 + 0.4, h + 0.12); ctx.beginPath(); ctx.arc(bx, by, cam.k * 0.12, Math.PI, 0); ctx.closePath(); fillStroke('#f2c14e', ART_INK, 1);
+  return r;
+}
+function artReceiptWindow() {
+  const W0 = ART_RCPT.win, it = artProp('receipt', 'receipt_window'), z0 = ART_RCPT.h;
+  if (it) {                                                                   // 窗口的底边对准柜台图里台面的后沿（没有柜台的图就按模拟的高度）
+    const sc = W0.w / it.foot[0], ct = artProp('receipt', 'receipt_counter'), c = ART_RCPT.counter;
+    const base = ct ? artPt(ct, (c.x0 + c.x1) / 2, c.y1, (c.x1 - c.x0) / ct.foot[0], ct.anchor[0] + (W0.x - (c.x0 + c.x1) / 2) * 128 * ct.foot[0] / (c.x1 - c.x0), Array.isArray(ct.top) ? ct.top[1] : ART_RCPT.top) : project(W0.x, W0.y, z0);
+    const f = cam.k / 128 * sc, dx = base[0] - it.anchor[0] * f, dy = base[1] - it.anchor[1] * f, dw = it.size[0] * f, dh = it.size[1] * f;
+    artBlit(it.img, dx, dy, dw, dh); return [dx, dy, dw, dh];
+  }
+  // 程序画：一扇带格栅的蓝色小窗，窗台上一个信封槽
+  const x0 = W0.x - W0.w / 2, x1 = W0.x + W0.w / 2, r = face(x0, x1, W0.y, z0 + 0.1, z0 + 1.0, '#cfe0ff', ART_INK, 0.06), [x, y, w, h] = r;
+  ctx.fillStyle = '#7fb0ff'; ctx.fillRect(x + w * 0.1, y + h * 0.12, w * 0.8, h * 0.62);
+  ctx.strokeStyle = '#4f7fd0'; ctx.lineWidth = Math.max(1, cam.k * 0.04); ctx.beginPath(); for (let i = 1; i < 4; i++) { ctx.moveTo(x + w * (0.1 + 0.2 * i), y + h * 0.12); ctx.lineTo(x + w * (0.1 + 0.2 * i), y + h * 0.74); } ctx.stroke();
+  face(x0 - 0.05, x1 + 0.05, W0.y + 0.02, z0, z0 + 0.1, WOOD_LT, ART_INK, 0.02);
+  return r;
+}
+// ---------- 走廊的站号立牌：一根短杆顶着橙色圆牌，数字由程序写。立在每一站门口的走廊边上，不在人走的线上 ----------
+// [x, y]：立牌占地前沿正中（世界坐标）。导览讲到哪站，哪块牌子亮起来；点了出这一站的说明
+const ART_SIGNS = { feishu: [9.4, 7.35], gate: [10.45, 2.55], plan: [16.55, 3.55], queue: [28.55, 3.55], slot: [37.45, 2.45], dock: [36.95, 19.75], archive: [27.6, 22.55], receipt: [15.6, 22.55] };
+const ART_SIGN_W = 0.8;                                                      // 立牌画多宽（格）：圆牌直径约 0.6 格，全景下和原来墙上的圆牌差不多大（清单的占地是 0.5，全景下只有 11 像素，数字看不清）
+const ART_SIGN_PLATE = [0.49, 0.37, 0.74];                                   // 没给 plate 时：圆牌中心在图宽 49%、图高 37% 处，直径约图宽的 74%（量的第四批那张图）
+function artStationSigns() { return !!artProp('common', 'station_sign'); }
+function artStationSign(zone, n, lit) {
+  const it = artProp('common', 'station_sign'), at = ART_SIGNS[zone]; if (!it || !at) return null;
+  const sc = ART_SIGN_W / it.foot[0], [x, y] = at;
+  artGroundShadow(x - ART_SIGN_W / 2, y - 0.3, x + ART_SIGN_W / 2, y, 0.2);
+  const pl = Array.isArray(it.plate) ? it.plate : [it.size[0] * ART_SIGN_PLATE[0], it.size[1] * ART_SIGN_PLATE[1], it.size[0] * ART_SIGN_PLATE[2], it.size[0] * ART_SIGN_PLATE[2]];
+  const [px, py, f] = artPt(it, x, y, sc, pl[0], pl[1]), rad = pl[2] / 2 * f;
+  if (lit) artGlow(px, py, rad * 2.6, rad * 2.6, '255,217,90', 0.55 + 0.25 * Math.sin(NOW * 6));
+  const r = artPlace(it, x, y, 0, sc);
+  if (lit) { ctx.beginPath(); ctx.arc(px, py, rad * 0.86, 0, 7); ctx.fillStyle = 'rgba(255,233,140,.9)'; ctx.fill(); }
+  text(String(n), px, py + rad * 0.06, rad * 1.25, ART_INK, 'center', 900);
+  return [r, [px - rad, py - rad, rad * 2, rad * 2]];
 }
 
 ;
@@ -3085,7 +3308,8 @@ function props() {
   const topTag = (key, o) => {
     const it = artProp('lab', ART_LAB[key]), cx = (o.x0 + o.x1) / 2, top = artTopOf('lab', ART_LAB[key], cx, o.y1, (o.x1 - o.x0) / (it ? it.foot[0] : 1)) ?? project(cx, o.y0, o.h)[1];
     const fs = Math.max(7, k * 0.23);   // 高的机器：牌子压在顶边上（不伸进上面的排队区）；矮的放在顶上。不登记成名牌要让开的地方：这一排机器的顶在屏幕上和排队区前面那一条重叠，排队区的名牌会被挤到老远
-    pill((C.stations[key] || {}).name || key, project(cx, o.y1, 0)[0], top + (o.h >= 1.5 ? fs * 0.8 : -fs * 0.35), fs, '#fffdf7', INK, 'rgba(58,51,64,.45)');
+    const pr = pill((C.stations[key] || {}).name || key, project(cx, o.y1, 0)[0], top + (o.h >= 1.5 ? fs * 0.8 : -fs * 0.35), fs, '#fffdf7', INK, 'rgba(58,51,64,.45)');
+    artBlock(...pr);                                                        // 第四批：排队区长桌坐满时，名牌压在这排牌子上；让名牌让开它们
   };
   for (const key of Object.keys(st)) add(ART.on ? st[key].y1 + 0.001 : st[key].y1 + 0.5, () => ART.on ? topTag(key, st[key]) : tag(key, st[key]));
   add(L.dock.build.y1 + 0.5, () => tag('build', L.dock.build));
@@ -3176,17 +3400,22 @@ function props() {
   }, 'station', 'build');
   // ⑦ 完成柜（带问题的单有红点）
   add(L.archive.cab.y1, () => {
+    const flawedN = S.flawedN ?? S.tickets.filter(t => t.status === 'done' && t.flawed).length;   // 做完的单会被清掉，带问题的件数由模拟另外数着
+    const ar = artFileCabinet(S.doneCount, flawedN); if (ar) return ar;   // 第二版：大文件柜的图，「已完成 N」写在柜顶的空牌子上
     const c = L.archive.cab, r = solid(c, 2.0, '#cfc8b5');
     for (let i = 0; i < 3; i++) face(c.x0 + 0.2, c.x1 - 0.2, c.y1, 0.2 + i * 0.6, 0.65 + i * 0.6, 'rgba(255,255,255,.25)', 'rgba(58,51,64,.4)');
     const [sx, sy] = project((c.x0 + c.x1) / 2, c.y0, 2.0); pill(C.ui.statDone + ' ' + S.doneCount, sx, sy - k * 0.3, Math.max(9, k * 0.36), '#7bd389');
-    const flawed = S.tickets.filter(t => t.status === 'done' && t.flawed).length;
+    const flawed = flawedN;
     if (flawed) { const [fx2, fy] = project(c.x1 - 0.2, c.y0, 2.0); ctx.beginPath(); ctx.arc(fx2, fy - k * 0.3, k * 0.24, 0, 7); fillStroke('#ff4d4d', '#fff', 1.5); text(String(flawed), fx2, fy - k * 0.29, k * 0.26, '#fff', 'center', 900); }
     return r;
   }, 'zone', 'archive');
-  add(L.archive.cab2.y1, () => { const c = L.archive.cab2, r = solid(c, 1.1, '#d8d2c0'); for (let i = 0; i < 6; i++) face(c.x0 + 0.2 + i * 1.28, c.x0 + 1.3 + i * 1.28, c.y1, 0.2, 0.9, 'rgba(255,255,255,.3)', 'rgba(58,51,64,.35)'); return r; }, 'zone', 'archive');   // 下面一排归档柜
+  if (artProp('data', 'cart')) add(ART_CART.y, () => { artCart(); return null; });   // 第二版：资料室那辆小推车停在这里
+  add(L.archive.cab2.y1, () => { const ar = artArchiveRow(); if (ar) return ar; const c = L.archive.cab2, r = solid(c, 1.1, '#d8d2c0'); for (let i = 0; i < 6; i++) face(c.x0 + 0.2 + i * 1.28, c.x0 + 1.3 + i * 1.28, c.y1, 0.2, 0.9, 'rgba(255,255,255,.3)', 'rgba(58,51,64,.35)'); return r; }, 'zone', 'archive');   // 下面一排归档柜
   // 主干仓库：后墙是大库门。平时关着、挂「周四才开」；周四的合并请求进来时门打开、亮灯
   add(L.master.vaultBox.y1, () => {                                          // 库门：码头侧门进来正对着的一座金库，平时关着
     const v = L.master.vaultBox, open = S.masterOpen !== undefined && S.t - S.masterOpen < 3.5, glow = open ? 1 - (S.t - S.masterOpen) / 3.5 : 0;
+    const ar = artVault(open, glow, S.weekday === 3 && !!S.bundle);           // 第二版：金库门的图（开门那几秒换成开着的那张），灯由程序点
+    if (ar) { const [cx, cy] = project(43, v.y1 + 0.6, 0); if (!open) pill('🔒 ' + C.ui.gateClosed, cx, cy, Math.max(8, k * 0.28), '#fffdf7', INK, 'rgba(58,51,64,.5)'); pill(C.ui.masterCount.replace('{n}', S.master), cx, cy + k * (open ? 0 : 0.55), Math.max(8, k * 0.3), '#ffd95a'); return ar; }
     solid(v, 1.6, '#8d8676');
     const r = face(v.x0 + 0.3, v.x1 - 0.3, v.y1 + 0.01, 0.05, 1.45, open ? `rgba(255,236,140,${0.6 + glow * 0.4})` : '#6b6457', INK, 0.12), [x, y, w, h] = r;
     if (open) { ctx.fillStyle = '#5a5448'; ctx.fillRect(x, y, w * 0.14, h); ctx.fillRect(x + w * 0.86, y, w * 0.14, h); ctx.beginPath(); ctx.arc(x + w / 2, y + h / 2, w * 0.6, 0, 7); ctx.fillStyle = `rgba(255,240,150,${glow * 0.35})`; ctx.fill(); }
@@ -3196,9 +3425,13 @@ function props() {
     pill(C.ui.masterCount.replace('{n}', S.master), cx, cy + k * (open ? 0 : 0.55), Math.max(8, k * 0.3), '#ffd95a');
     return [x, y, w, h];
   }, 'zone', 'master');
-  add(25, () => { for (let i = 0; i < Math.min(S.master, 8); i++) box(41.2 + (i % 4) * 0.95, 24.9 + Math.floor(i / 4) * 0.9, 41.9 + (i % 4) * 0.95, 25.4 + Math.floor(i / 4) * 0.9, 0.45, '#e8c48a', '#c99f5f'); }, 'zone', 'master');   // 进过主干的批，一批一箱
+  add(25, () => { if (artCrates(S.master)) return; for (let i = 0; i < Math.min(S.master, 8); i++) box(41.2 + (i % 4) * 0.95, 24.9 + Math.floor(i / 4) * 0.9, 41.9 + (i % 4) * 0.95, 25.4 + Math.floor(i / 4) * 0.9, 0.45, '#e8c48a', '#c99f5f'); }, 'zone', 'master');   // 进过主干的批，一批一箱
   // ⑨ 回执口：朝飞书群开的小窗口
-  add(24.2, () => {
+  // 第二版：柜台正面朝观众（左端顶着左墙上递回执的口子），窗口牌挂在后墙上、柜台正上方；有图用图，没图程序画同样的摆法
+  if (ART.on) {
+    add(ART_RCPT.counter.y1, artReceiptCounter, 'zone', 'receipt');
+    add(ART_RCPT.win.y, () => { const r = artReceiptWindow(); const pr = pill(C.zones.receipt.name, r[0] + r[2] / 2, r[1] - k * 0.22, Math.max(8, k * 0.3), '#dbe8ff', '#2a55b8'); artBlock(...pr); return r; }, 'zone', 'receipt');   // 窗口立在柜台后沿上：先画窗口，再画柜台（台面上的小铃、信封在窗口前面）
+  } else add(24.2, () => {
     const c = L.receipt.counter, r = solid(c, 0.95, '#e0cfb0');
     box(10.85, 22.9, 11.4, 24.1, 1.5, '#7fb0ff', '#4f7fd0');
     const [sx, sy] = project(11.1, 23.5, 1.7); pill(C.zones.receipt.name, sx + k * 1.0, sy - k * 0.2, Math.max(8, k * 0.34), '#dbe8ff', '#2a55b8');
@@ -3354,7 +3587,7 @@ function droneProc(u) {
 const FLOOR = { feishu: '#dcebff', gate: '#ece4fb', plan: '#fff0d4', data: '#f1e9da', queue: '#fbe9cc', lounge: '#f3e8d6', slot: '#e3f3e6', lab: '#d6ecf2', human: '#f6dcc6', review: '#dfe4fb', dock: '#eee3d3', archive: '#efece2', master: '#e4dfd3', receipt: '#e2ecfb' };
 const ACT_ICON = { noting: '📝', investigating: '🔍', tossing: '📨', checking: '🛂', sizing: '📏', scouting: '📚', briefing: '📄', planning: '📋', claiming: '📌', coding: '⌨️', static: '🧪', reviewing: '👀', rework: '🔧', cloning: '🧬', gm: '🛠️', prepGm: '📱', advise: '🧭', proofread: '✒️', rewritePlan: '📝', tellGroup: '💬', expertAsk: '🎓', refresh: '🔄', applying: '📝', waitApprove: '⏳', envChange: '⚙️', restore: '↩️', playing: '🥽', recording: '⏺️', probing: '🔎', bounce: '↩️', merging: '🔀', building: '🏭', packing: '📦', aiReview: '🤖', fixing: '🩹', tuning: '⚙️', deciding: '🖋️', accepting: '✅', clickMerge: '🖱️', approving: '✍️', reporting: '💬', bark: '🐾', meow: '🐾', worktree: '💻', compile: '🔨', switchBranch: '🔀', expertPick: '🎓', pickPlan: '⚖️', readList: '👓', splitList: '✂️', recheck: '🧐', summarize: '📝', readSummary: '📑', openMR: '📦', watching: '👀', backToDesk: '🏃' };
 const HITS = [], SIGNS = [];
-const VIEW = { sel: null, follow: null, focus: null, chips: new Map() };
+const VIEW = { sel: null, follow: null, focus: null, chips: new Map(), signs: [] };
 function hit(kind, id, r, pri) { if (r) HITS.push({ kind, id, r, pri }); }
 function roleInfo(a) { return C.roles[a.role] || C.roles.colleague; }
 // 说明卡、气泡、「谁在用」里写的名字：本体写原名，分身写「原名-a」（和名牌一个写法）
@@ -3400,10 +3633,27 @@ function roomSign(r, hgt) {
   ctx.font = `800 ${fs}px system-ui,"Microsoft YaHei",sans-serif`;
   const w = ctx.measureText(label).width + k * 0.5;
   if (r.zone === 'lounge' && ART.on && artProp('lounge', 'sofa')) sx = project(r.x1 - 0.35, r.y0, hgt)[0] - w;   // 第二版休息角：门牌挂到后墙右边（咖啡机上方），左边留给沙发上那排人的名牌
-  rr(sx, sy - k * 0.3, w, k * 0.6, k * 0.3); fillStroke(r.outside ? '#e8f1ff' : 'rgba(255,253,247,.95)', 'rgba(58,51,64,.4)', 1);
+  const at = ART.on && ROOM_SIGN_AT[r.zone];                                 // 第二版：压在家具上的门牌挪到房间左上角的墙外（第四批）
+  if (at) { const p = project(r.x0 + (at.dx || 0), r.y0 + (at.dy || 0), at.z); sx = at.right ? p[0] - w : p[0]; sy = p[1]; }
+  if (ART.on) { rr(sx, sy - k * 0.3 + 2, w, k * 0.6, k * 0.3); ctx.fillStyle = 'rgba(74,59,79,.2)'; ctx.fill(); }   // 第二版：象牙色牌子、深色边，底下一道唇
+  rr(sx, sy - k * 0.3, w, k * 0.6, k * 0.3); if (ART.on) fillStroke(r.outside ? '#EAF1FF' : '#FFF8EE', 'rgba(74,59,79,.7)', 1.5); else fillStroke(r.outside ? '#e8f1ff' : 'rgba(255,253,247,.95)', 'rgba(58,51,64,.4)', 1);
   artBlock(sx, sy - k * 0.3, w, k * 0.6);                                    // 第二版：名牌让开房间的牌子
-  text(label, sx + k * 0.25, sy, fs, r.outside ? '#2a55b8' : INK, 'left', 800);
+  VIEW.signs.push({ zone: r.zone, id: r.id, r: [sx, sy - k * 0.3, w, k * 0.6] });   // 自检用：这一帧各间门牌画在哪（tools 里查门牌压没压家具）
+  text(label, sx + k * 0.25, sy, fs, r.outside ? '#2a55b8' : ART.on ? ART_INK : INK, 'left', 800);
 }
+
+// 第二版：这几间的门牌原来压在家具上（测试准备间的机器、审查桌、码头的货架、主干仓库的金库门），挪开（第四批）。
+// dx、dy：相对房间左上角（格）；z：离地多高；right：牌子的右沿对齐这一点（挂在房间左边的走廊上空）
+const ROOM_SIGN_AT = {
+  lab: { dx: -0.05, dy: 0.05, z: 0.3, right: true },      // 测试准备间、审查台不砌墙：牌子挂在左边竖廊的上空，右沿贴着房间左沿
+  review: { dx: -0.05, dy: 0.05, z: 0.3, right: true },
+  // 合并码头、主干仓库：后墙左边是货架、正中是金库门，挂哪都压家具；挂到左墙外又正好在下横廊和竖廊的路口上空，巡检狗走过去被整个挡住。
+  // 改成放在房间左下角的地上（这两间的左下角都空着）
+  dock: { dx: 0.35, dy: 6.72, z: 0.2 },
+  master: { dx: 0.35, dy: 6.72, z: 0.2 },
+  plan: { dx: 0.35, dy: 0, z: 2.58 },                     // 方案室：抬一点，不压看板墙的上沿
+  data: { dx: 0.35, dy: 0, z: 2.32 },                     // 资料室：抬到后排书架顶上面（原来压着第一个书架的顶）
+};
 
 // ---------- 单子、包裹、申请条 ----------
 function drawTicket(t) {
@@ -3478,7 +3728,13 @@ function battery(a) {
 function drawTags() {
   const S = SIM.S, sel = VIEW.sel && VIEW.sel.kind === 'actor' ? VIEW.sel.id : null;
   const vis = S.actors.filter(a => { if ((a.role === 'human' && !S.humanOn) || artBenchProp(a)) return false; const [x, y] = project(a.x, a.y, 0); return x > -40 && x < W + 40 && y > -40 && y < H + 60; }); // 镜头外的不排
-  const tags = layoutTags(tagItems(vis.map(artTagActor), a => tagName(a, C.roles, C.ui), project, cam.k), { x0: 2, y0: 2, x1: W - 2, y1: H - 2 }, ART.blocks);   // 第二版：名牌让开门牌和后墙上的单子卡片（美术关着时这张表是空的）
+  const items = tagItems(vis.map(artTagActor), a => tagName(a, C.roles, C.ui), project, cam.k);
+  if (ART.on) items.forEach((it, i) => {                                     // 第二版：名牌前面一个家族色的小圆点（STYLE 8）；最下面一间 Unity 项目的名牌不往下挤进主干仓库
+    it.w += it.fs * TAG_DOT;
+    const a = vis[i], r = roomAt(a.x, a.y);
+    if (r && r.zone === 'slot' && r.y1 >= 20) it.y1 = Math.max(project(a.x, r.y1, 1.05)[1], it.y + it.h / 2);
+  });
+  const tags = layoutTags(items, { x0: 2, y0: 2, x1: W - 2, y1: H - 2 }, ART.blocks);   // 第二版：名牌让开门牌和后墙上的单子卡片（美术关着时这张表是空的）
   ctx.save();
   for (const t of tags) if (t.lead) {
     ctx.strokeStyle = 'rgba(58,51,64,.45)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(t.ax, t.ay); ctx.lineTo(t.x + t.w / 2, t.y + (t.y > t.ay ? 0 : t.h)); ctx.stroke();
@@ -3486,10 +3742,21 @@ function drawTags() {
   }
   vis.forEach((a, i) => {
     const t = tags[i];
+    if (ART.on) return artTag(a, t, a.id === sel);
     rr(t.x, t.y, t.w, t.h, t.h / 2); fillStroke(a.down ? 'rgba(230,230,230,.92)' : 'rgba(255,253,247,.94)', a.id === sel ? '#3d7bff' : 'rgba(58,51,64,.35)', a.id === sel ? 2 : 1);   // 分身的名牌和本体一样，只是名字后面带 -a、-b
     text(t.label, t.x + t.w / 2, t.y + t.h / 2 + 0.5, t.fs, a.down ? '#777' : INK, 'center', 700);
   });
   ctx.restore();
+}
+// 第二版的名牌：象牙色小胶囊，深棕紫细边，底下一道浅浅的唇；前面一个家族色的圆点（Claude 橙、Codex 白底银蓝边、Gemini 紫、程序灰、同事蓝、用户绿）
+const TAG_DOT = 0.85, FAM_DOT = { claude: ['#F08A24', '#B85F10'], codex: ['#FFFFFF', '#7F9CD6'], gemini: ['#8E6CFF', '#5B3FC4'], script: ['#BDB7C9', '#857D94'], human: ['#3D7BFF', '#2450B8'], user: ['#6CCB7B', '#3E8C4C'] };
+function artTag(a, t, sel) {
+  const fam = a.role === 'human' ? 'user' : roleInfo(a).family, [dc, de] = FAM_DOT[fam] || FAM_DOT.script, h = t.h, r = h / 2;
+  rr(t.x, t.y + Math.max(1, h * 0.12), t.w, h, r); ctx.fillStyle = 'rgba(74,59,79,.22)'; ctx.fill();   // 唇
+  rr(t.x, t.y, t.w, h, r); fillStroke(a.down ? '#ECE8E4' : '#FFF8EE', sel ? '#3d7bff' : 'rgba(74,59,79,.62)', sel ? 2 : 1);
+  const d = t.fs * 0.52, cx = t.x + t.fs * 0.35 + d / 2, cy = t.y + h / 2;
+  ctx.beginPath(); ctx.arc(cx, cy, d / 2, 0, 7); fillStroke(a.down ? '#cfcfcf' : dc, a.down ? '#999' : de, Math.max(1, t.fs * 0.1));
+  const dot = t.fs * TAG_DOT; text(t.label, t.x + dot + (t.w - dot) / 2 - t.fs * 0.05, cy + 0.5, t.fs, a.down ? '#777' : ART_INK, 'center', 700);
 }
 // 地面动线：沿主流程 ①→⑨ 画一条带箭头的淡色带，再回到 ①
 function drawFlow() {
@@ -3532,6 +3799,7 @@ function tourZone() {
   return null;
 }
 function drawBadges() {
+  if (ART.on && artStationSigns()) return;                                   // 第二版：站号是走廊上的立牌（立牌的图到了才这么摆，见 stationSignsInto）
   const u = cam.k, lit = tourZone();
   for (const [zone, [x, y, z, room]] of Object.entries(BADGE_AT)) {
     const n = C.zones[zone] && C.zones[zone].station; if (!n) continue;
@@ -3547,14 +3815,32 @@ function drawBadges() {
   }
 }
 const ART_BADGE8_Z = 0.4;
+// 第二版：八块站号立牌跟家具一起按前后排序画（立在地上，人走过时前后遮挡对）
+function stationSignsInto(D) {
+  if (!ART.on || !artStationSigns()) return;
+  for (const [zone, [, , , room]] of Object.entries(BADGE_AT)) {
+    const n = C.zones[zone] && C.zones[zone].station, at = ART_SIGNS[zone]; if (!n || !at) continue;
+    D.push({ key: at[1], fn: () => { const o = artStationSign(zone, n, zone === tourZone()); if (!o) return; const [r, p] = o; hit('zone', room, [Math.min(r[0], p[0]) - 2, r[1] - 2, Math.max(r[2], p[2]) + 4, r[3] + 4], 4); artBlock(p[0] - 2, p[1] - 2, p[2] + 4, p[3] + 4); } });
+  }
+}
 function bubble(sx, sy, title, body, maxW) {
   ctx.font = `600 13px system-ui,"Microsoft YaHei",sans-serif`;
   const lines = wrap(body, maxW || 220); const w = Math.min(maxW || 220, Math.max(...lines.map(l => ctx.measureText(l).width), ctx.measureText(title).width)) + 20, h = 24 + lines.length * 18;
   const x = Math.max(4, Math.min(W - w - 4, sx - w / 2)), y = Math.max(4, sy - h - 12);
+  if (ART.on) { artBalloon(x, y, w, h, sx, '#FFF8EE', ART_INK); text(title, x + 10, y + 13, 11, '#6C72E4', 'left', 800); lines.forEach((l, i) => text(l, x + 10, y + 31 + i * 18, 13, ART_INK, 'left', 600)); return; }
   rr(x, y, w, h, 12); fillStroke('#fff', INK, 2);
   ctx.beginPath(); ctx.moveTo(sx - 7, y + h - 1); ctx.lineTo(sx, y + h + 9); ctx.lineTo(sx + 7, y + h - 1); ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = INK; ctx.stroke();
   text(title, x + 10, y + 13, 11, '#3d7bff', 'left', 800);
   lines.forEach((l, i) => text(l, x + 10, y + 31 + i * 18, 13, INK, 'left', 500));
+}
+// 第二版的对话气泡：手绘感的圆角气泡，尖角和气泡一笔描出来（不在接缝处断开），底下一道淡淡的唇（风格板第 3 组）
+function artBalloon(x, y, w, h, tx, fill, line, lw = 2) {
+  const r = Math.min(14, h / 2), t = Math.max(x + r + 6, Math.min(x + w - r - 6, tx)), path = () => {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r); ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(t + 7, y + h); ctx.lineTo(tx, y + h + 10); ctx.lineTo(t - 5, y + h); ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+  };
+  ctx.save(); ctx.translate(0, 3); path(); ctx.fillStyle = 'rgba(74,59,79,.18)'; ctx.fill(); ctx.restore();
+  path(); ctx.fillStyle = fill; ctx.fill(); ctx.lineJoin = 'round'; ctx.strokeStyle = line; ctx.lineWidth = lw; ctx.stroke();
 }
 function wrap(s, maxW) { const out = []; let cur = ''; for (const ch of s) { if (ctx.measureText(cur + ch).width > maxW) { out.push(cur); cur = ch; } else cur += ch; } if (cur) out.push(cur); return out; }
 // Bugbot 回群说话、同事要后续单的气泡（几秒后消失）
@@ -3567,8 +3853,9 @@ function sayBubble(f, age) {
   ctx.font = `600 ${Math.max(10, u * 0.34)}px system-ui,"Microsoft YaHei",sans-serif`;
   const lines = wrap(msg, Math.max(120, u * 6)), fs = Math.max(10, u * 0.34), w = Math.max(...lines.map(l => ctx.measureText(l).width)) + 14, h = lines.length * fs * 1.35 + 8;
   const x = sx - w / 2, y = sy - h - 6;
-  rr(x, y, w, h, 8); fillStroke(f.key === 'followUp' ? '#ffe3e3' : '#e8f1ff', '#3d7bff', 1.5);
-  lines.forEach((l, i) => text(l, x + 7, y + 4 + fs * 0.7 + i * fs * 1.35, fs, INK, 'left', 600));
+  if (ART.on) artBalloon(x, y - 4, w, h, sx, f.key === 'followUp' ? '#FFE3DD' : '#FFF8EE', ART_INK, 1.5);   // 第二版：象牙色气泡、深色边，带尖角
+  else rr(x, y, w, h, 8), fillStroke(f.key === 'followUp' ? '#ffe3e3' : '#e8f1ff', '#3d7bff', 1.5);
+  lines.forEach((l, i) => text(l, x + 7, y - (ART.on ? 4 : 0) + 4 + fs * 0.7 + i * fs * 1.35, fs, ART.on ? ART_INK : INK, 'left', 600));
   ctx.restore();
 }
 function drawFx() {
@@ -3599,7 +3886,7 @@ function drawFx() {
 
 // ---------- 一帧 ----------
 function drawWorld() {
-  HITS.length = 0; SIGNS.length = 0;
+  HITS.length = 0; SIGNS.length = 0; VIEW.signs.length = 0;
   const S = SIM.S, mood = humanMood();
   droneUpdate();                                                             // 第二版：给这一帧在飞的东西配无人机
   ctx.fillStyle = '#efe8da'; ctx.fillRect(0, 0, W, H);
@@ -3622,6 +3909,7 @@ function drawWorld() {
   const D = [];
   for (const r of ROOMS) D.push(...wallsOf(r));
   D.push(...props());
+  stationSignsInto(D);
   for (const a of S.actors) {
     if (a.role === 'human' && !S.humanOn) continue;
     if (artBenchProp(a)) continue;                                           // 替补席：第二版长凳的图到了就是那条长凳（点长凳出它的说明）
@@ -3858,7 +4146,7 @@ function cardFor(sel) {
   }
   if (sel.kind === 'board') {
     const z = C.zones.board;
-    const rows = C.statuses.map(s => `<tr><td>${esc(s.name)}</td><td>${esc(s.owner)}</td><td>${S.tickets.filter(t => t.status === s.key).length}</td></tr>`).join('');
+    const rows = C.statuses.map(s => `<tr><td>${esc(s.name)}</td><td>${esc(s.owner)}</td><td>${s.key === 'done' ? S.doneCount : S.tickets.filter(t => t.status === s.key).length}</td></tr>`).join('');
     return `<h3>${esc(z.name)}</h3>${sec(u.cardWhat, z.what)}${sec(u.cardRule, z.rule)}${sec(u.cardWhy, z.why)}<table>${rows}</table>${conceptBtn('harness')}`;
   }
   if (sel.kind === 'ticket') {
@@ -4101,7 +4389,7 @@ function resize(cv) {
 }
 function main() {
   const cv = $('cv'); ctx = cv.getContext('2d');
-  SIM = createSim({ seed: (Date.now() % 100000) + 1, auto: true, firstAuto: 4, content: C, logCap: 3000, ...(ART.on ? { params: { drone: DRONE } } : {}) });   // 第二版：远距离的单子由无人机送（第一版、?art=off 不给）   // 页面可能挂很久：日志只留最近 3000 条
+  SIM = createSim({ seed: (Date.now() % 100000) + 1, auto: true, firstAuto: 4, content: C, logCap: 3000, keepDone: 60, ...(ART.on ? { params: { drone: DRONE } } : {}) });   // 第二版：远距离的单子由无人机送（第一版、?art=off 不给）   // 页面可能挂很久：日志只留最近 3000 条
   rerollHuman();
   if (/[?&]debug=1/.test(location.search)) window.__FT = { SIM, HITS, VIEW, onPick, tourGo, tourEnd, cam, openReport, fitAll, drawWorld, props, refreshCard, ART, DR };
   initUI(); resize(cv); Object.assign(cam, fitAll()); initInput(cv);
