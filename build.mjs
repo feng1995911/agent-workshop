@@ -52,7 +52,7 @@ for (const room of dirs(join(ART, 'props'))) {
     ...(Array.isArray(it.stickers) ? { stickers: it.stickers, stickerSize: it.stickerSize ?? 28 } : {}) }; }   // 长桌上笔记本贴纸的中心（图里的像素）和边长
   man.props[room] = { cell: m.cell || 128, items };
 }
-for (const name of ['mint_mat', 'esd_blue', 'peach_carpet', 'corridor']) {
+for (const name of ['mint_mat', 'esd_blue', 'peach_carpet', 'corridor', 'feishu_floor']) {
   const src = join(ART, 'tiles', name + '.png'); if (existsSync(src)) man.tiles[name] = take(src, `tiles/${name}.png`);
 }
 rmSync(OUT, { recursive: true, force: true });

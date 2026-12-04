@@ -10,8 +10,8 @@ const ART_INK = '#4A3B4F', WOOD = '#C9A77A', WOOD_DK = '#9A7650', WOOD_LT = '#E2
 // 用户不在这张表里：他的 act 画的是坐着抬手指点，只在工位上处理件的时候用（见 artPose）；起身转圈看人时站着，不然就成了坐在地上指人
 const ART_SIG = {
   lead: '*', play: ['playing', 'recording'], review: ['reviewing', 'recheck'], bugbot: ['noting', 'tossing', 'reporting', 'tellGroup'],
-  dog: ['bark'], cat: ['meow'], fix_sol: ['fixing', 'rework'], merge: ['merging', 'tuning'],
-  advisor_plan: ['advise'], advisor_copy: ['proofread'], expert: ['expertPick'], mika: ['readList', 'splitList'],
+  dog: ['bark'], cat: ['meow'], fix_sol: ['fixing', 'rework'], merge: ['merging'],                 // 合并-Sol：在货架前、审核台上合并时举印章；写审核汇总时站着
+  advisor_plan: ['advise'], advisor_copy: ['proofread'], expert: ['expertPick'], mika: ['tuning'],   // 项目经理-Opus 在模拟里只干一件事：站在看板墙前调流程（读验收列表是采集-Haiku，拆意见是主程）
   scout_haiku: ['scouting'], scout_sonnet: ['scouting'], scout_luna: ['scouting'], fe_opus: ['worktree'], fe_sonnet: ['worktree'],
   logic_astra: ['worktree'], senior_astra: ['worktree'],
 };
@@ -141,6 +141,7 @@ function artFloors(r) {
     ctx.strokeStyle = 'rgba(154,118,80,.35)'; ctx.lineWidth = Math.max(1, cam.k * 0.03); ctx.strokeRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
     return true;
   }
+  if (r.zone === 'feishu') return artTile('feishu_floor', r.x0, r.y0, r.x1, r.y1);   // 飞书群：浅蓝灰地毯；墙和群聊大屏照旧程序画
   return false;
 }
 // 中间一段走道：用户的工位和 Unity 项目之间（排队区、测试准备区、审查台和四间 Unity 项目之间那条竖廊）
@@ -166,7 +167,28 @@ function artPh(a) { if (a._ph === undefined) { let h = 0; for (const ch of Strin
 // 坐在桌后干活：Unity 项目开发区长桌后的座位上（桌子挡住腿，见 STYLE 7.1），或者用户坐在自己的椅子上
 // 同事坐在飞书群的桌子后面（有贴图才这么摆；没有贴图照旧程序画）。ART_COL_SIT：人画在桌子后沿往后多少格，桌面挡住腰以下
 const ART_COL_SIT = 0.19, ART_COL_DESK_H = 0.7;                             // 桌子画矮一点（模拟里 0.85），露出手和胸口
+// 办公桌的图（feishu/col_desk_a、col_desk_b）到了就用图，两款按桌子的序号交替（a、b、a、b）；只到了一款就都用那一款
+// 人的脚底落在桌子正面底边上方 ART_COL_FOOT_UP 像素（图里的像素，一格 128）那一行，横向对准清单的 seats
+const ART_COL_FOOT_UP = 92;
+function artColDeskImg(di) { const a = artProp('feishu', 'col_desk_a'), b = artProp('feishu', 'col_desk_b'); return (di % 2 ? b || a : a || b) || null; }
 function artColDesk(a) { return COL_ROLES.includes(a.role) && a.group != null && L.groups[a.group] ? L.groups[a.group].desks[a.desk] : null; }
+function artColSeat(a) {                                                      // 坐在哪（世界坐标）
+  const d = artColDesk(a), it = artColDeskImg(a.desk), cx = (d.x0 + d.x1) / 2;
+  if (!it) return { x: cx, y: d.y0 - ART_COL_SIT };
+  const sc = (d.x1 - d.x0) / it.foot[0], seat = Array.isArray(it.seats) && it.seats.length ? it.seats[0] : it.anchor[0];
+  return { x: cx + (seat - it.anchor[0]) / 128 * sc, y: d.y1 - ART_COL_FOOT_UP * sc / 128 / YS };
+}
+function artColDeskTopY(d, di) {                                              // 桌面前沿在屏幕上的 y（点击区只算这条线以上露出来的那截）
+  const it = artColDeskImg(di), cx = (d.x0 + d.x1) / 2;
+  if (!it) return project(cx, d.y0, ART_COL_DESK_H)[1];
+  const sc = (d.x1 - d.x0) / it.foot[0]; return project(cx, d.y1, 0)[1] - 80 * cam.k / 128 * sc;   // 正面挡板约 80 像素高
+}
+function artDrawColDesk(d, di) {
+  const it = artColDeskImg(di); if (!it) return null;
+  const sc = (d.x1 - d.x0) / it.foot[0];
+  artGroundShadow(d.x0, d.y0, d.x1, d.y1, 0.2);
+  return artPlace(it, (d.x0 + d.x1) / 2, d.y1, 0, sc);
+}
 function artColSeated(a) { return !!artColDesk(a) && !!charArt(a); }
 function artSeated(a) {
   if (a.role === 'human') return !!a.seated && !!artProp('human', 'user_chair');
@@ -211,7 +233,7 @@ function artSeatY() { return L.human.desk.y0 - 0.32; }
 function artSeatSpot(a) {
   if (!ART.on) return null;
   if (a.role === 'human') return a.seated && artProp('human', 'user_chair') ? { x: L.human.chair.x, y: artSeatY() } : null;
-  if (artColSeated(a)) { const d = artColDesk(a); return { x: (d.x0 + d.x1) / 2, y: d.y0 - ART_COL_SIT }; }
+  if (artColSeated(a)) return artColSeat(a);
   if (a.role === 'review' && !a.moving) for (const sl of L.slots) if (Math.hypot(a.x - sl.rev.x, a.y - sl.rev.y) < 0.15) return { x: sl.rev.x + 0.25, y: sl.rev.y + 0.3 };   // 审查站在长桌右端外侧，别压住桌角；往前半步，头顶的图标不碰墙根的盆栽
   if (!artSeated(a)) return null;
   const [sl, k] = artSlotSeat(a);
@@ -425,7 +447,7 @@ function artTagActor(a) {
 function artHitRect(a, r) {
   if (!ART.on || !artSeated(a) || a.role === 'human') return r;
   const cd = artColDesk(a), ss = cd ? null : artSlotSeat(a); if (!cd && !ss) return r;
-  const bottom = Math.min(r[1] + r[3], cd ? project((cd.x0 + cd.x1) / 2, cd.y0, ART_COL_DESK_H)[1] : artDeskTopY(ss[0]));
+  const bottom = Math.min(r[1] + r[3], cd ? artColDeskTopY(cd, a.desk) : artDeskTopY(ss[0]));
   return [r[0], r[1], r[2], Math.max(4, bottom - r[1])];
 }
 // 头顶图标（转圈、动作图标、Zz）画在哪：坐在长桌后的人头顶就是后墙上的牌子，图标挪到他面前的桌子正面

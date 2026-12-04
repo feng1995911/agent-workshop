@@ -67,6 +67,7 @@ function props() {
     g.desks.forEach((d, di) => add(d.y1, () => {
       const col = SIM.A[`col${gi}${di}`];
       if (col && ART.on && artColSeated(col)) {                               // 第二版、同事有贴图：人坐在桌后，桌子正面一整块挡板挡住腰以下；桌上一台背对观众的笔记本，不挡脸（STYLE 7.1）
+        const ri = artDrawColDesk(d, di); if (ri) return ri;                  // 办公桌的图到了：两款交替
         const h = ART_COL_DESK_H; artGroundShadow(d.x0, d.y0, d.x1, d.y1, 0.2);
         const r = artBox(d.x0, d.y0, d.x1, d.y1, h, '#e8d8bc', '#d9c4a3'), cx = (d.x0 + d.x1) / 2, ly = d.y0 + 0.36;
         face(cx - 0.3, cx + 0.3, ly, h, h + 0.28, '#8a90a0', ART_INK, 0.03);
