@@ -31,7 +31,7 @@ function wallsOf(r) {
     if (r.id === 'receipt' && side === 'x0') gaps.push([22.9, 24.1]);
     out.push({ key: r.y0, fn: () => { for (const [a, b] of segs(r.y0, r.y1, gaps)) box(x - th, a, x + th, b, hgt, topC, art ? WOOD_DK : shade(faceC, -0.08), 0, line); } });
   }
-  if (!r.outside) out.push({ key: r.y1 + 0.02, fn: () => { for (const [a, b] of segs(r.x0, r.x1, gapsOn('y', r.y1))) box(a, r.y1 - 0.16, b, r.y1, 0.25, topC, faceC, 0, line); } });
+  if (!r.outside && !art) out.push({ key: r.y1 + 0.02, fn: () => { for (const [a, b] of segs(r.x0, r.x1, gapsOn('y', r.y1))) box(a, r.y1 - 0.16, b, r.y1, 0.25, topC, faceC, 0, line); } });
   return out;
 }
 function roomSign(r, hgt) {
@@ -42,7 +42,7 @@ function roomSign(r, hgt) {
   else label = C.zones[r.zone].name;
   const [sx, sy] = project(r.x0 + 0.35, r.y0, hgt);
   const fs = Math.max(9, k * (r.zone === 'slot' ? 0.32 : 0.42));            // Unity 项目的门牌小一号，别盖住桌上的屏幕
-  if (r.zone === 'slot' && artPlate(label, sx, sy, fs)) return;             // 第二版：木牌门牌
+  if (r.zone === 'slot' && artPlateAt(r, label, fs)) return;                // 第二版：木牌门牌，挂在后墙左上角
   ctx.font = `800 ${fs}px system-ui,"Microsoft YaHei",sans-serif`;
   const w = ctx.measureText(label).width + k * 0.5;
   rr(sx, sy - k * 0.3, w, k * 0.6, k * 0.3); fillStroke(r.outside ? '#e8f1ff' : 'rgba(255,253,247,.95)', 'rgba(58,51,64,.4)', 1);
@@ -52,7 +52,7 @@ function roomSign(r, hgt) {
 // ---------- 单子、包裹、申请条 ----------
 function drawTicket(t) {
   if (t.loc.k === 'col' && !t.fly) return drawAsk(t);
-  const [sx, sy] = project(t.x, t.y, t.z), u = cam.k, sz = t.sized ? { S: 0.85, M: 1, L: 1.18 }[t.size] : 0.9;
+  const [sx, sy] = project(...artTicketXYZ(t)), u = cam.k, sz = t.sized ? { S: 0.85, M: 1, L: 1.18 }[t.size] : 0.9;
   const w = u * 0.5 * sz, h = u * 0.62 * sz;
   ctx.save(); if (VIEW.follow && VIEW.follow !== t.id) ctx.globalAlpha = 0.35;
   rr(sx - w / 2, sy - h, w, h, u * 0.06); fillStroke(t.sized ? SIZE_COL[t.size] : '#fffbe8', INK, Math.max(1, u * 0.05));
@@ -97,7 +97,7 @@ function drawReq(o) {
 // ---------- 角色上方：圈、图标、名牌、气泡 ----------
 function headTop(a) { return charHeight(a.role) + 0.15; }
 function overlay(a) {
-  const q = actorXY(a), u = cam.k, [sx, sy] = project(q.x, q.y, headTop(a) + 0.15);
+  const u = cam.k, [sx, sy] = artOverlayAt(a, headTop(a) + 0.15);
   if (a.role === 'human' && !SIM.S.humanOn) return;
   if (a.down) battery(a);                                                    // 没额度：身上只带一个小电池标记（整家见底的提示在顶栏）
   else if (a.stuck) text('Zz', sx + u * 0.3, sy - u * 0.2 - Math.abs(Math.sin(NOW * 2)) * u * 0.2, u * 0.45, '#6b6bb5', 'center', 900);
@@ -120,7 +120,7 @@ function battery(a) {
 function drawTags() {
   const S = SIM.S, sel = VIEW.sel && VIEW.sel.kind === 'actor' ? VIEW.sel.id : null;
   const vis = S.actors.filter(a => { if (a.role === 'human' && !S.humanOn) return false; const [x, y] = project(a.x, a.y, 0); return x > -40 && x < W + 40 && y > -40 && y < H + 60; }); // 镜头外的不排
-  const tags = layoutTags(tagItems(vis.map(a => { const q = actorXY(a); return q === a ? a : { ...a, x: q.x, y: q.y }; }), a => tagName(a, C.roles, C.ui), project, cam.k), { x0: 2, y0: 2, x1: W - 2, y1: H - 2 });
+  const tags = layoutTags(tagItems(vis.map(artTagActor), a => tagName(a, C.roles, C.ui), project, cam.k), { x0: 2, y0: 2, x1: W - 2, y1: H - 2 });
   ctx.save();
   for (const t of tags) if (t.lead) {
     ctx.strokeStyle = 'rgba(58,51,64,.45)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(t.ax, t.ay); ctx.lineTo(t.x + t.w / 2, t.y + (t.y > t.ay ? 0 : t.h)); ctx.stroke();
@@ -266,7 +266,7 @@ function drawWorld() {
       if (VIEW.follow) { const t = S.tickets.find(x => x.id === VIEW.follow); if (!(t && t.loc.k === 'actor' && t.loc.a === a.id)) al *= 0.45; }
       ctx.globalAlpha = al; drawChar(a, sx, sy, cam.k, mood); ctx.restore();
       const u = cam.k, ht = charHeight(a.role) * ZS;
-      hit('actor', a.id, [sx - u * 0.6, sy - u * ht - u * 0.1, u * 1.2, u * ht + u * 0.25], 2);
+      hit('actor', a.id, artHitRect(a, [sx - u * 0.6, sy - u * ht - u * 0.1, u * 1.2, u * ht + u * 0.25]), 2);
     } });
   }
   for (const t of S.tickets) if (!(t.loc.k === 'archive' && !t.fly)) D.push({ key: t.y + 0.3, fn: () => drawTicket(t) });

@@ -149,14 +149,20 @@ function props() {
   // ⑤ Unity 项目：开发区（靠走廊）+ 隔板（下实上玻璃，留门洞）+ 实测间（头显台、录屏灯、出图口）
   L.slots.forEach((sl, i) => {
     const t = S.slots[i], r = ROOM[sl.room];
-    add(sl.desk.y1, () => {
+    if (ART.on) {                                                             // 第二版：团队长桌摆在座位前面，人坐在桌后（椅子、人、桌子）
+      const td = artTeamDesk(sl);
+      add(td.y1, () => {
+        const rr2 = artDrawTeamDesk(sl);
+        if (t && t.waitPlay) { const [px, py] = project(td.cx, td.y1, td.h * 0.45); pill('⏳ ' + C.acts.waitPlay, px, py, Math.max(7, k * 0.26), '#ffe9a8'); }   // 等试玩：贴在桌子正面
+        return rr2;
+      }, 'station', 'desk:' + i);
+      if (artProp('unity', 'chair')) for (const p of artTeamSeats(sl)) add(p.y - 0.02, () => artChair(p), 'station', 'desk:' + i);
+    } else add(sl.desk.y1, () => {
       const busy = S.actors.some(a => t && a.tk === t.id && a.at === 'desk' && a.act);
-      let rr2 = artDevDesk(sl, busy);                                                                 // 有贴图：开发桌和双屏是一张图，屏幕上的动静程序叠
-      if (!rr2) { rr2 = solid(sl.desk, 0.8, '#d9b98a'); unityScreen(sl.desk.x0 + 1.75, sl.desk.x1 - 0.1, sl.desk.y0 + 0.15, 0.8, busy); }   // 屏幕放在桌子右边，别被门牌挡住
+      const rr2 = solid(sl.desk, 0.8, '#d9b98a'); unityScreen(sl.desk.x0 + 1.75, sl.desk.x1 - 0.1, sl.desk.y0 + 0.15, 0.8, busy);   // 屏幕放在桌子右边，别被门牌挡住
       if (t && t.waitPlay) { const [px, py] = project(sl.desk.x1 - 0.5, sl.desk.y1 - 0.2, 1.15); pill('⏳ ' + C.acts.waitPlay, px, py, Math.max(7, k * 0.28), '#ffe9a8'); }
       return rr2;
     }, 'station', 'desk:' + i);
-    if (artProp('unity', 'chair')) for (const p of sl.seats) add(p.y - 0.02, () => artChair(p), 'station', 'desk:' + i);   // 开发桌前三把椅子（第二版才有）
     for (const d of artDecor(sl)) add(d.key, d.fn, d.kind, d.id);
     for (const [y0, y1] of [[sl.y0, sl.wallDoor[0]], [sl.wallDoor[1], sl.y0 + 5]]) add(y0 + 0.01, () => {
       // 斜俯视下竖着的墙只看得到顶面一条：加厚一点，下半截木色实心，上半截淡蓝玻璃带框
@@ -172,6 +178,7 @@ function props() {
     });
     add(sl.wallDoor[0] + 0.005, () => { flat(sl.wall - 0.2, sl.wallDoor[0], sl.wall + 0.2, sl.wallDoor[1], '#f2c94c', 0.02, '#8a6d1a'); return null; });   // 门洞地面一道黄色门槛，一眼看出这里隔开了
     add(sl.y0 + 0.03, () => {                                                                                       // 隔板上的门楣：开发区 / 实测间
+      if (ART.on) return artAreaLabels(sl, Math.max(7, k * 0.24));
       const [dx, dy] = project(sl.wall - 1.1, sl.y0 + 0.15, 1.75), [tx, ty] = project(sl.wall + 1.65, sl.y0 + 0.15, 1.75), fs = Math.max(7, k * 0.24);
       pill(C.ui.devArea, dx, dy, fs, '#e9f6ec', '#2f7d4a', 'rgba(47,125,74,.5)'); pill(C.ui.testRoom, tx, ty, fs, '#e3efff', '#2a55b8', 'rgba(42,85,184,.5)');
     });
@@ -197,6 +204,7 @@ function props() {
       return rb;
     }, 'station', 'headset:' + i);
     add(sl.y0 + 0.02, () => {
+      if (ART.on) return artSlotLamp(sl, t, S.slotBranch[i]);                // 第二版：后墙上的牌子各占一块，谁也不盖谁
       const [sx, sy] = project(sl.lamp.x + 0.25, sl.lamp.y, sl.lamp.z), rad = Math.max(4, k * 0.26);
       ctx.beginPath(); ctx.arc(sx, sy, rad, 0, 7); fillStroke(t ? '#ff5d5d' : '#4cd17a', INK, 1.5);
       if (t) pill('#' + t.id + ' ' + t.size, sx + k * 1.1, sy, Math.max(8, k * 0.32), '#fff', INK);

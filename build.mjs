@@ -48,7 +48,7 @@ for (const key of dirs(join(ART, 'chars'))) {
 for (const room of dirs(join(ART, 'props'))) {
   const m = readJSON(join(ART, 'props', room, 'manifest.json')); if (!m || !Array.isArray(m.items) || !safe(room)) continue;
   const items = {};
-  for (const it of m.items) { const src = join(ART, 'props', room, it.file || ''); if (it.file && safe(it.file) && existsSync(src)) items[it.name] = { file: take(src, `props/${room}/${it.file}`), size: it.size, foot: it.foot, anchor: it.anchor }; }
+  for (const it of m.items) { const src = join(ART, 'props', room, it.file || ''); if (it.file && safe(it.file) && existsSync(src)) items[it.name] = { file: take(src, `props/${room}/${it.file}`), size: it.size, foot: it.foot, anchor: it.anchor, ...(Array.isArray(it.seats) ? { seats: it.seats } : {}) }; }
   man.props[room] = { cell: m.cell || 128, items };
 }
 for (const name of ['mint_mat', 'esd_blue', 'peach_carpet', 'corridor']) {

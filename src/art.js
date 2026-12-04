@@ -27,7 +27,7 @@ function artLoad(done) {
     for (const [pose, f] of Object.entries(c.poses || {})) jobs.push([f, im => { e.poses[pose] = artMips(im); }]);
   }
   for (const [room, g] of Object.entries(M.props || {})) for (const [name, it] of Object.entries(g.items || {})) {
-    jobs.push([it.file, im => { ART.props[room + '/' + name] = { size: it.size || [im.width, im.height], foot: it.foot || [1, 1], anchor: it.anchor || [im.width / 2, im.height], img: artMips(im) }; }]);
+    jobs.push([it.file, im => { ART.props[room + '/' + name] = { size: it.size || [im.width, im.height], foot: it.foot || [1, 1], anchor: it.anchor || [im.width / 2, im.height], seats: it.seats, img: artMips(im) }; }]);
   }
   for (const [name, f] of Object.entries(M.tiles || {})) jobs.push([f, im => { ART.tiles[name] = artMips(im); }]);
   const box = document.createElement('div'); box.id = 'artLoad';
@@ -160,18 +160,16 @@ function artFloors(r) {
 function artCorridor() { if (ART.on) artTile('corridor', 35, -0.4, 38, 19.9); }
 
 // ---------- 墙（程序画，按风格文档收拾：木色、深棕紫描边、有厚度） ----------
-function artWallStyle(r) { return ART.on && (r.zone === 'slot') && (ART.props['unity/dev_desk'] || ART.tiles.mint_mat); }
+function artWallStyle(r) { return ART.on && r.zone === 'slot'; }
 function artBox(x0, y0, x1, y1, h, top, front, z0 = 0) { return box(x0, y0, x1, y1, h, top, front, z0, ART_INK); }
 
 // ---------- 角色 ----------
 function charArt(role) { if (!ART.on) return null; const e = ART.chars[role]; return e && e.poses.stand ? e : null; }
 function artPh(a) { if (a._ph === undefined) { let h = 0; for (const ch of String(a.id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; a._ph = (h % 1000) / 1000; } return a._ph; }
-// 在 Unity 项目开发桌前的位子上干活（那里摆着椅子），或者用户坐在自己的椅子上
+// 坐在桌后干活：Unity 项目开发区长桌后的座位上（桌子挡住腿，见 STYLE 7.1），或者用户坐在自己的椅子上
 function artSeated(a) {
   if (a.role === 'human') return !!a.seated && !!artProp('human', 'user_chair');
-  if (a.at !== 'desk' || a.moving || !artProp('unity', 'chair')) return false;
-  for (const sl of L.slots) for (const s of sl.seats) if (Math.hypot(a.x - s.x, a.y - s.y) < 0.2) return true;
-  return false;
+  return a.at === 'desk' && !a.moving && artSlotSeat(a) !== null;
 }
 function artOnPad(a) {
   if (a.moving || !artProp('unity', 'vr_pad')) return false;
@@ -181,7 +179,7 @@ function artSig(a) { const s = ART_SIG[a.role]; return s === '*' || (s && s.incl
 function artPose(a, e) {
   const P = e.poses;
   if (a.down && P.down) return 'down';
-  if (a.moving) { const i = Math.floor(NOW * 4 + artPh(a) * 2) % 2; return P['walk_' + (i + 1)] ? 'walk_' + (i + 1) : 'stand'; }
+  if (a.moving && !(a.role === 'human' && a.seated)) { const i = Math.floor(NOW * 4 + artPh(a) * 2) % 2; return P['walk_' + (i + 1)] ? 'walk_' + (i + 1) : 'stand'; }   // 用户坐下那一刻模拟还没清 moving，按坐着算
   if (artSeated(a) && P.sit) return a.role === 'human' && a.act && P.act ? 'act' : 'sit';   // 用户坐着处理件：抬手指点；手上没件：手放膝上
   if (a.act && !a.stuck && !a.down && artSig(a) && P.act) return 'act';
   return 'stand';
@@ -204,41 +202,69 @@ function drawCharArt(a, sx, sy, u) {
   return true;
 }
 // 用户坐下时连人带椅往桌前挪：模拟里的椅子点在桌后一格多，画的时候拉到桌后沿，桌面挡住腿，才像坐在桌前
-function artSeatY() { return L.human.desk.y0 - 0.22; }
+function artSeatY() { return L.human.desk.y0 - 0.32; }
+// 坐下时人画在哪：用户是桌后沿那把椅子；开发区是长桌后、按清单 seats 摆的座位。不坐的返回 null
+function artSeatSpot(a) {
+  if (!ART.on) return null;
+  if (a.role === 'human') return a.seated && artProp('human', 'user_chair') ? { x: L.human.chair.x, y: artSeatY() } : null;
+  if (a.role === 'review' && !a.moving) for (const sl of L.slots) if (Math.hypot(a.x - sl.rev.x, a.y - sl.rev.y) < 0.15) return { x: sl.rev.x + 0.25, y: sl.rev.y };   // 审查站在长桌右端外侧，别压住桌角
+  if (!artSeated(a)) return null;
+  const [sl, k] = artSlotSeat(a);
+  return artTeamSeats(sl)[k];
+}
+// 坐下、起身时在模拟坐标和座位之间平滑过渡（约 0.15 秒），不跳
 function artFrame() {
   if (!ART.on) return;
   const dt = Math.min(0.1, Math.max(0, NOW - ART.lastT)); ART.lastT = NOW;
-  const h = SIM.A.human, tgt = h && h.seated && artProp('human', 'user_chair') ? 1 : 0;
-  ART.seat += (tgt - ART.seat) * Math.min(1, dt * 7); if (Math.abs(tgt - ART.seat) < 0.01) ART.seat = tgt;
+  for (const a of SIM.S.actors) {
+    const sp = artSeatSpot(a);
+    if (sp) { a._spot = sp; a._from = { x: a.x, y: a.y }; }                  // _from：坐下时模拟里的位置（用户是椅子点，开发区是座位点）
+    const tgt = sp ? 1 : 0; a._sk = a._sk || 0;
+    a._sk += (tgt - a._sk) * Math.min(1, dt * 7); if (Math.abs(tgt - a._sk) < 0.01) a._sk = tgt;
+  }
 }
-// 角色画在哪：只有用户坐着时和模拟坐标不同
+// 角色画在哪：坐着（或正在坐下、起身）的人和模拟坐标不同，其余照模拟坐标
 function actorXY(a) {
-  if (!ART.on || a.role !== 'human' || !ART.seat) return a;
-  const c = L.human.chair, k = ART.seat * Math.max(0, 1 - Math.hypot(a.x - c.x, a.y - c.y) / 1.5);
-  return k ? { x: a.x, y: a.y + (artSeatY() - c.y) * k } : a;
+  if (!ART.on || !a._sk || !a._spot) return a;
+  const k = a._sk * Math.max(0, 1 - Math.hypot(a.x - a._from.x, a.y - a._from.y) / 1.6);   // 起身走远了就不再偏
+  return k ? { x: a.x + (a._spot.x - a.x) * k, y: a.y + (a._spot.y - a.y) * k } : a;
 }
-function actorKey(a) { return a.role === 'human' && a.seated && artProp('human', 'user_chair') ? artSeatY() + 0.01 : actorXY(a).y + 0.01; }
+// 排序键：坐着的人紧跟在自己的椅子后面、桌子前面画（椅子、人、桌子）
+function actorKey(a) { const sp = artSeatSpot(a); return sp ? sp.y + 0.01 : actorXY(a).y + 0.01; }
 
 // ---------- 四间 Unity 项目 ----------
-// 返回要加进排序表的东西（每件一个 {key, fn, kind, id}）；缺图的那件返回 null，由 props.js 照第一版画
-const ART_DESK_SCR = [[36, 63, 179, 120], [208, 63, 354, 120]];               // 开发桌两块屏幕在图里的位置
-function artDevDesk(sl, busy) {
-  const it = artProp('unity', 'dev_desk'); if (!it) return null;
-  const d = sl.desk, sc = (d.x1 - d.x0) / it.foot[0], cx = (d.x0 + d.x1) / 2;
+// 开发区：一张团队长桌摆在三个座位前面，人坐在桌后、脸朝观众，每人面前一台背对观众的笔记本（STYLE 7.1）。
+// 长桌的图 unity/team_desk 到了就用图，没到就程序画一张同样占地的木色长桌。模拟和布局的坐标都不动。
+const TEAM_DESK = { w: 3.6, d: 0.75, h: 0.66, seats: [95, 248, 401], anchor: 248 };   // 没有图时的占地和座位（和清单规格一致）
+function artTeamDesk(sl) {                                                    // 长桌的占地：前沿正中在座位前面
+  const cx = sl.dev.x0 + 2.25, y0 = sl.y0 + 1.9;
+  return { cx, x0: cx - TEAM_DESK.w / 2, x1: cx + TEAM_DESK.w / 2, y0, y1: y0 + TEAM_DESK.d, h: TEAM_DESK.h };
+}
+// 三个座位：横向按清单 seats（图里的像素位置）摆，纵向在桌后沿后面一点，桌面刚好挡到腰
+function artTeamSeats(sl) {
+  const d = artTeamDesk(sl), it = artProp('unity', 'team_desk');
+  const seats = it && Array.isArray(it.seats) && it.seats.length ? it.seats : TEAM_DESK.seats, ax = it ? it.anchor[0] : TEAM_DESK.anchor, sc = it ? d.x1 - d.x0 : 0;
+  return seats.map(px => ({ x: d.cx + (px - ax) / 128 * (it ? sc / it.foot[0] : 1), y: d.y1 - 0.8 }));    // 桌面后沿挡到腰；下巴高过笔记本，脸不被挡
+}
+// 这个人坐在哪一间的第几个座位（模拟里的座位点，离得近才算）
+function artSlotSeat(a) {
+  for (const sl of L.slots) for (let k = 0; k < sl.seats.length; k++) if (Math.hypot(a.x - sl.seats[k].x, a.y - sl.seats[k].y) < 0.2) return [sl, k];
+  return null;
+}
+// 桌面后沿在屏幕上的 y：坐着的人点击区只算这条线以上露出来的那截
+function artDeskTopY(sl) { const d = artTeamDesk(sl); return project(d.cx, d.y0, d.h)[1]; }
+function artDrawTeamDesk(sl) {
+  const d = artTeamDesk(sl), it = artProp('unity', 'team_desk');
   artGroundShadow(d.x0, d.y0, d.x1, d.y1);
-  const [gx, gy, f] = artPt(it, cx, d.y1, sc, 195, 92);
-  artGlow(gx, gy, 190 * f, 90 * f, '150,200,255', busy ? 0.32 : 0.14);
-  const r = artPlace(it, cx, d.y1, 0, sc);
-  for (const [i, [x0, y0, x1, y1]] of ART_DESK_SCR.entries()) {
-    const [ax, ay] = artPt(it, cx, d.y1, sc, x0, y0), [bx, by] = artPt(it, cx, d.y1, sc, x1, y1), w = bx - ax, h = by - ay;
-    ctx.save(); ctx.beginPath(); ctx.rect(ax, ay, w, h); ctx.clip();
-    if (busy) {                                                               // 在写：一道扫描光从上往下走，左上角亮一颗绿灯
-      const t = (NOW * 0.7 + i * 0.37) % 1, yy = ay + t * h;
-      const g = ctx.createLinearGradient(0, yy - h * 0.25, 0, yy + 2); g.addColorStop(0, 'rgba(190,230,255,0)'); g.addColorStop(1, 'rgba(210,240,255,.45)');
-      ctx.fillStyle = g; ctx.fillRect(ax, yy - h * 0.25, w, h * 0.25 + 2);
-      if (i === 0 && Math.sin(NOW * 6) > -0.3) { ctx.fillStyle = '#7dff9b'; ctx.beginPath(); ctx.arc(ax + w * 0.06, ay + h * 0.1, Math.max(1.2, h * 0.05), 0, 7); ctx.fill(); }
-    } else { ctx.fillStyle = 'rgba(40,32,60,.28)'; ctx.fillRect(ax, ay, w, h); }   // 没人写：屏幕暗一点
-    ctx.restore();
+  if (it) return artPlace(it, d.cx, d.y1, 0, (d.x1 - d.x0) / it.foot[0]);
+  // 程序画：木色长桌，正面是整块挡板（看不到桌下的腿），桌面上每个座位前一台背对观众的笔记本
+  const r = artBox(d.x0, d.y0, d.x1, d.y1, d.h, WOOD_LT, WOOD);
+  const a = project(d.x0 + 0.12, d.y1, d.h * 0.78), b = project(d.x1 - 0.12, d.y1, d.h * 0.12);
+  ctx.strokeStyle = 'rgba(74,59,79,.35)'; ctx.lineWidth = Math.max(1, cam.k * 0.02); ctx.strokeRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
+  for (const s of artTeamSeats(sl)) {
+    const ly = d.y0 + 0.42, lid = face(s.x - 0.3, s.x + 0.3, ly, d.h, d.h + 0.3, '#6b6f7d', ART_INK, 0.03);
+    ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.beginPath(); ctx.arc(lid[0] + lid[2] / 2, lid[1] + lid[3] * 0.45, Math.max(1, lid[3] * 0.12), 0, 7); ctx.fill();
+    flat(s.x - 0.32, ly, s.x + 0.32, ly + 0.2, '#8a8e9a', d.h + 0.005);   // 键盘那一截
   }
   return r;
 }
@@ -258,7 +284,7 @@ function artPad(sl, play) {
 }
 function artCamera(sl, on) {
   const it = artProp('unity', 'camera'); if (!it) return null;
-  const p = sl.rec, sc = 0.85;
+  const p = { x: sl.rec.x, y: sl.y0 + 1.25 }, sc = 0.85;                       // 比模拟的录屏点往前挪：三脚架顶不顶到后墙上的牌子
   artGroundShadow(p.x - 0.35, p.y - 0.3, p.x + 0.35, p.y + 0.15, 0.18);
   const r = artPlace(it, p.x, p.y + 0.2, 0, sc);
   const [lx, ly, f] = artPt(it, p.x, p.y + 0.2, sc, 87, 59), rad = Math.max(1.5, 7 * f);
@@ -276,24 +302,48 @@ function artPhotoSlot(sl) {
   return rb;
 }
 function artDecor(sl) {
-  const out = [], hs = artProp('unity', 'headset_stand'), pl = artProp('unity', 'plant'), wb = artProp('unity', 'whiteboard');
+  const out = [], hs = artProp('unity', 'headset_stand'), pl = artProp('unity', 'plant');
   const x0 = sl.dev.x0;
-  if (hs) { const p = { x: sl.wall + 0.75, y: sl.y0 + 0.95 }; out.push({ key: p.y, fn: () => { artGroundShadow(p.x - 0.3, p.y - 0.35, p.x + 0.3, p.y, 0.18); return artPlace(hs, p.x, p.y, 0, 0.8); }, kind: 'station', id: 'headset:' + L.slots.indexOf(sl) }); }
+  if (hs) { const p = { x: sl.wall + 0.75, y: sl.y0 + 1.1 }; out.push({ key: p.y, fn: () => { artGroundShadow(p.x - 0.3, p.y - 0.35, p.x + 0.3, p.y, 0.18); return artPlace(hs, p.x, p.y, 0, 0.8); }, kind: 'station', id: 'headset:' + L.slots.indexOf(sl) }); }
   if (pl) { const p = { x: x0 + 4.27, y: sl.y0 + 1.05 }; out.push({ key: p.y, fn: () => { artGroundShadow(p.x - 0.25, p.y - 0.3, p.x + 0.25, p.y, 0.18); artPlace(pl, p.x, p.y, 0, 0.62); return null; } }); }
-  // 白板挂在后墙上：只有最上面那间的后墙够高；下面三间的后墙是矮隔断，挂上去会挡住上一间
-  if (wb && sl.y0 === 0) out.push({ key: 0.005, fn: () => { artPlace(wb, x0 + 2.3, 0, 0.98, 0.7, 128, 176); return null; } });
+  // 白板不挂了：后墙前面空出来的地方留给门牌、占用灯、单号牌和分支小牌（STYLE 7.1 第 6 条）
   return out;
 }
-// 门牌：木牌底，上面写房间名；字比牌宽时牌子等比放大
-function artPlate(label, sx, sy, fs) {
+// 后墙上的七样东西各占一块，都画在墙面上（不伸到墙顶上面去盖上一间），谁也不盖谁（STYLE 7.1 第 6 条）。
+// 位置以这一间开发区墙根的左端为原点，x 单位是格，y 是屏幕上的格（负数往上）：
+//   开发区那半面墙：门牌（左上，高 0.62 格）、单子卡片、「开发区」；
+//   实测间那半面墙：上一行占用灯、单号牌、分支小牌，下一行左边「实测间」（右边留给体验台上那位头顶的图标）。
+const ART_SIGN = { plateX: 0.2, plateY: -0.5, plateYTall: -1.7, plateH: 0.62, ticketX: 2.5, ticketBottom: -0.22, devX: 3.65, labelY: -0.5,
+  lampX: 5.0, lampY: -0.66, pillX: 5.3, idY: -0.66, testX: 5.55, testY: -0.3 };
+// 门牌：木牌两头（带铆钉）不拉，只把中间一段横向拉长到放得下字
+function artPlate(label, sx, sy, fs, tall) {
   const it = artProp('unity', 'plate'); if (!it) return false;
-  fs = Math.max(9, Math.min(fs, cam.k * 0.24));                              // 牌子上的字比第一版的胶囊小一号，牌子才不会大过墙
+  const k = cam.k, H = ART_SIGN.plateH * k, f = H / it.size[1];
+  fs = Math.max(8, Math.min(fs, H * 0.42));
   ctx.font = `800 ${fs}px system-ui,"Microsoft YaHei",sans-serif`;
-  const tw = ctx.measureText(label).width, f = Math.max(cam.k / 128 * 0.6, (tw + fs * 1.2) / 150);
-  const w = it.size[0] * f, h = it.size[1] * f, cx = sx + w / 2 - 6 * f;
-  artBlit(it.img, cx - w / 2, sy - 55 * f, w, h);
-  text(label, cx, sy + 0.5, fs, '#4A3B4F', 'center', 800);
+  const tw = ctx.measureText(label).width, cap = 52, mid = it.size[0] - cap * 2;
+  const midW = Math.max(mid * f, tw + fs * 0.6 - (cap - 22) * f * 2), x = sx, y = sy - H / 2;
+  const lv = artLevel(it.img, it.size[0] * f), s = lv.s, c = lv.c, ih = it.size[1] * s;
+  ctx.drawImage(c, 0, 0, cap * s, ih, x, y, cap * f, H);
+  ctx.drawImage(c, cap * s, 0, mid * s, ih, x + cap * f - 0.5, y, midW + 1, H);
+  ctx.drawImage(c, (cap + mid) * s, 0, cap * s, ih, x + cap * f + midW, y, cap * f, H);
+  text(label, x + cap * f + midW / 2, sy + H * 0.03, fs, '#4A3B4F', 'center', 800);
   return true;
+}
+function artPlateAt(r, label, fs) {
+  const [bx, by] = project(r.x0 + ART_SIGN.plateX, r.y0, 0), tall = r.y0 === 0;
+  return artPlate(label, bx, by + (tall ? ART_SIGN.plateYTall : ART_SIGN.plateY) * cam.k, fs, tall);
+}
+// 占用灯、单号牌、分支小牌
+function artSlotLamp(sl, t, br) {
+  const k = cam.k, [bx, by] = project(sl.dev.x0, sl.y0, 0), lx = bx + ART_SIGN.lampX * k, ly = by + ART_SIGN.lampY * k, rad = Math.max(4, k * 0.22);
+  ctx.beginPath(); ctx.arc(lx, ly, rad, 0, 7); fillStroke(t ? '#ff5d5d' : '#4cd17a', INK, 1.5);
+  let x = bx + ART_SIGN.pillX * k; const y = by + ART_SIGN.idY * k;        // 单号牌、分支小牌在同一行，左对齐依次排
+  const pillL = (label, fs, bg, fg, bd) => { ctx.font = `700 ${fs}px system-ui,"Microsoft YaHei",sans-serif`; const w = ctx.measureText(label).width + fs * 0.9; pill(label, x + w / 2, y, fs, bg, fg, bd); x += w + k * 0.1; };
+  if (t) pillL('#' + t.id + ' ' + t.size, Math.max(8, k * 0.27), '#fff', INK);
+  const bl = br === 'dev' ? C.ui.branchDev : C.ui.branchTask.replace('{n}', br.slice(1));
+  pillL('⑂ ' + bl, Math.max(7, k * 0.21), br === 'dev' ? '#eef3ff' : '#fff1dc', INK, 'rgba(58,51,64,.4)');
+  return [lx - rad, ly - rad, rad * 2, rad * 2];
 }
 
 // ---------- 用户的工位 ----------
@@ -324,4 +374,42 @@ function artTray(key) {
   const r = artBox(o.x0, o.y0, o.x1, o.y1, 0.4, WOOD_LT, WOOD);
   artPlace(it, p.x, p.y + 0.12, 0.4, 1.05);
   return r;
+}
+
+// ---------- 名牌、点击区 ----------
+// 名牌位置：坐在开发区长桌后的三个人，名牌放到桌子正面下方，中间那位下移一行（STYLE 7.1 第 5 条）；
+// 用户坐着时名牌放到桌子右边，不盖屏幕和托盘。其余照模拟坐标（tags.mjs 再负责错开）
+function artTagActor(a) {
+  const q = actorXY(a);
+  if (!ART.on) return a;
+  if (a.role === 'human' && a.seated && artProp('human', 'user_chair')) { const d = L.human.desk; return { ...a, seated: false, x: d.x1 + 0.85, y: d.y1 - 1.55 }; }
+  const ss = artSeated(a) ? artSlotSeat(a) : null;
+  if (ss) { const d = artTeamDesk(ss[0]); return { ...a, x: q.x, y: d.y1 - 0.3 + (ss[1] === 1 ? 0.53 : 0) }; }   // 名牌顶边贴着桌子正面下沿，中间那位下移一行
+  return q === a ? a : { ...a, x: q.x, y: q.y };
+}
+// 坐在长桌后的人：点击区只算桌面以上露出来的那截，点桌子出桌子
+function artHitRect(a, r) {
+  if (!ART.on || !artSeated(a) || a.role === 'human') return r;
+  const ss = artSlotSeat(a); if (!ss) return r;
+  const bottom = Math.min(r[1] + r[3], artDeskTopY(ss[0]));
+  return [r[0], r[1], r[2], Math.max(4, bottom - r[1])];
+}
+// 头顶图标（转圈、动作图标、Zz）画在哪：坐在长桌后的人头顶就是后墙上的牌子，图标挪到他面前的桌子正面
+function artOverlayAt(a, z) {
+  const q = actorXY(a);
+  if (ART.on && artSeated(a) && a.role !== 'human') { const ss = artSlotSeat(a); if (ss) { const d = artTeamDesk(ss[0]); return project(q.x - 0.12, d.y1, d.h * 0.42); } }
+  return project(q.x, q.y, z);
+}
+// 落在 Unity 项目里的单子卡片：模拟的 tspot 在墙顶上方，画的时候往下挪到后墙面上（飞过来的路上逐渐挪过去，不跳）
+function artTicketXYZ(t) {
+  if (!ART.on || t.loc.k !== 'slot' || t.fly) return [t.x, t.y, t.z];
+  const sl = L.slots[t.loc.i], p = sl.tspot, w = Math.max(0, 1 - Math.hypot(t.x - p.x, t.y - p.y, t.z - p.z) / 1.5);
+  const z = ((p.y - sl.y0) * YS - ART_SIGN.ticketBottom) / ZS;               // 卡片底边在墙根上方 0.22 格
+  return [t.x + (sl.dev.x0 + ART_SIGN.ticketX - p.x) * w, t.y, t.z + (z - p.z) * w];
+}
+// 「开发区」「实测间」两个标签：贴在两半面墙上
+function artAreaLabels(sl, fs) {
+  const k = cam.k, [bx, by] = project(sl.dev.x0, sl.y0, 0), y = by + ART_SIGN.labelY * k;
+  pill(C.ui.devArea, bx + ART_SIGN.devX * k, y, fs, '#e9f6ec', '#2f7d4a', 'rgba(47,125,74,.5)');
+  pill(C.ui.testRoom, bx + ART_SIGN.testX * k, by + ART_SIGN.testY * k, fs, '#e3efff', '#2a55b8', 'rgba(42,85,184,.5)');
 }
