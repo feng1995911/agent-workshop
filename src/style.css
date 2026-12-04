@@ -104,3 +104,8 @@ button.reset.blink{animation:blink .7s infinite;background:#ffd95a}
 
 /* 顶栏多了「今天周几」：窄屏时收紧间距、去掉「速度」两个字，保证标题露出来 */
 @media (max-width:1400px){#top .row1{gap:6px}#top .row1 button{padding:3px 8px}#speedLbl{display:none}#weekday{padding:2px 6px}}
+#artLoad{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:#f6efe2}
+#artLoad .al{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:15px;color:#4a3b4f}
+#artLoad i{display:block;width:240px;height:12px;border:2px solid #4a3b4f;border-radius:999px;background:#fffdf7;overflow:hidden}
+#artLoad s{display:block;height:100%;width:0;background:#f08a24;transition:width .15s}
+#artLoad span{font-size:12px;opacity:.6}

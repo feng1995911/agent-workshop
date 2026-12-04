@@ -12,14 +12,16 @@ function wallsOf(r) {
   const out = []; if (r.open) { SIGNS.push([r, 0.2]); return out; }      // 测试准备区、审查台不砌墙
   // 工位之间的隔断矮一点，免得挡住下一间；下排房间（y0 = 20）的后墙也矮一点，下横廊上走的小人才看得见（P1）
   const top = r.y0 === 0, hgt = r.outside ? 1.6 : top ? 2.4 : r.zone === 'slot' ? 1.0 : r.y0 === 20 ? 1.05 : 1.8;
-  const faceC = r.outside ? '#c6dafa' : '#efe1c6', topC = r.outside ? '#8fb0e8' : '#c4ac84', th = 0.2;
+  const art = artWallStyle(r);                                              // 第二版的 Unity 项目：木色墙、深棕紫描边
+  const faceC = art ? WOOD : r.outside ? '#c6dafa' : '#efe1c6', topC = art ? WOOD_LT : r.outside ? '#8fb0e8' : '#c4ac84', th = 0.2, line = art ? ART_INK : undefined;
   const gapsOn = (axis, v) => r.doors.filter(d => d[axis] === v).map(d => axis === 'y' ? [d.x - 0.85, d.x + 0.85] : [d.y - 0.85, d.y + 0.85]);
   const segs = (a, b, gaps) => { let s = [[a, b]]; for (const [g0, g1] of gaps) s = s.flatMap(([p, q]) => (g1 <= p || g0 >= q) ? [[p, q]] : [[p, g0], [g1, q]].filter(([u, v]) => v - u > 0.05)); return s; };
   out.push({ key: r.y0 - 0.01, fn: () => {
     ctx.save(); if (!top && !r.outside) ctx.globalAlpha = 0.92;
     for (const [a, b] of segs(r.x0, r.x1, gapsOn('y', r.y0))) {
-      box(a, r.y0 - 0.3, b, r.y0, hgt, topC, faceC);
-      const p0 = project(a, r.y0, hgt * 0.18), p1 = project(b, r.y0, 0); ctx.fillStyle = 'rgba(120,90,60,.18)'; ctx.fillRect(p0[0], p0[1], p1[0] - p0[0], p1[1] - p0[1]); // 踢脚线
+      box(a, r.y0 - 0.3, b, r.y0, hgt, topC, faceC, 0, line);
+      const p0 = project(a, r.y0, art ? 0.14 : hgt * 0.18), p1 = project(b, r.y0, 0); ctx.fillStyle = art ? WOOD_DK : 'rgba(120,90,60,.18)'; ctx.fillRect(p0[0], p0[1], p1[0] - p0[0], p1[1] - p0[1]); // 踢脚线
+      if (art) { ctx.strokeStyle = ART_INK; ctx.lineWidth = 1; ctx.strokeRect(p0[0], p0[1], p1[0] - p0[0], p1[1] - p0[1]); }
     }
     ctx.restore(); SIGNS.push([r, hgt]);
   } });
@@ -27,9 +29,9 @@ function wallsOf(r) {
     const x = r[side], gaps = gapsOn('x', x);
     if (r.id === 'gate' && side === 'x0') gaps.push([2.85, 4.0]);
     if (r.id === 'receipt' && side === 'x0') gaps.push([22.9, 24.1]);
-    out.push({ key: r.y0, fn: () => { for (const [a, b] of segs(r.y0, r.y1, gaps)) box(x - th, a, x + th, b, hgt, topC, shade(faceC, -0.08)); } });
+    out.push({ key: r.y0, fn: () => { for (const [a, b] of segs(r.y0, r.y1, gaps)) box(x - th, a, x + th, b, hgt, topC, art ? WOOD_DK : shade(faceC, -0.08), 0, line); } });
   }
-  if (!r.outside) out.push({ key: r.y1 + 0.02, fn: () => { for (const [a, b] of segs(r.x0, r.x1, gapsOn('y', r.y1))) box(a, r.y1 - 0.16, b, r.y1, 0.25, topC, faceC); } });
+  if (!r.outside) out.push({ key: r.y1 + 0.02, fn: () => { for (const [a, b] of segs(r.x0, r.x1, gapsOn('y', r.y1))) box(a, r.y1 - 0.16, b, r.y1, 0.25, topC, faceC, 0, line); } });
   return out;
 }
 function roomSign(r, hgt) {
@@ -40,6 +42,7 @@ function roomSign(r, hgt) {
   else label = C.zones[r.zone].name;
   const [sx, sy] = project(r.x0 + 0.35, r.y0, hgt);
   const fs = Math.max(9, k * (r.zone === 'slot' ? 0.32 : 0.42));            // Unity 项目的门牌小一号，别盖住桌上的屏幕
+  if (r.zone === 'slot' && artPlate(label, sx, sy, fs)) return;             // 第二版：木牌门牌
   ctx.font = `800 ${fs}px system-ui,"Microsoft YaHei",sans-serif`;
   const w = ctx.measureText(label).width + k * 0.5;
   rr(sx, sy - k * 0.3, w, k * 0.6, k * 0.3); fillStroke(r.outside ? '#e8f1ff' : 'rgba(255,253,247,.95)', 'rgba(58,51,64,.4)', 1);
@@ -94,7 +97,7 @@ function drawReq(o) {
 // ---------- 角色上方：圈、图标、名牌、气泡 ----------
 function headTop(a) { return charHeight(a.role) + 0.15; }
 function overlay(a) {
-  const u = cam.k, [sx, sy] = project(a.x, a.y, headTop(a) + 0.15);
+  const q = actorXY(a), u = cam.k, [sx, sy] = project(q.x, q.y, headTop(a) + 0.15);
   if (a.role === 'human' && !SIM.S.humanOn) return;
   if (a.down) battery(a);                                                    // 没额度：身上只带一个小电池标记（整家见底的提示在顶栏）
   else if (a.stuck) text('Zz', sx + u * 0.3, sy - u * 0.2 - Math.abs(Math.sin(NOW * 2)) * u * 0.2, u * 0.45, '#6b6bb5', 'center', 900);
@@ -108,7 +111,7 @@ function overlay(a) {
 }
 // 躺倒时身上的小电池：空的，带一格红
 function battery(a) {
-  const u = cam.k, [bx, by] = project(a.x + 0.35, a.y, 0.75), w = Math.max(9, u * 0.42), h = w * 0.5;
+  const q = actorXY(a), u = cam.k, [bx, by] = project(q.x + 0.35, q.y, 0.75), w = Math.max(9, u * 0.42), h = w * 0.5;
   rr(bx - w / 2, by - h / 2, w, h, h * 0.2); fillStroke('#fff', INK, Math.max(1, u * 0.04));
   ctx.fillStyle = INK; ctx.fillRect(bx + w / 2, by - h * 0.2, w * 0.1, h * 0.4);
   ctx.fillStyle = '#ff4d4d'; ctx.fillRect(bx - w / 2 + 2, by - h / 2 + 2, Math.max(1.5, w * 0.16), h - 4);
@@ -117,7 +120,7 @@ function battery(a) {
 function drawTags() {
   const S = SIM.S, sel = VIEW.sel && VIEW.sel.kind === 'actor' ? VIEW.sel.id : null;
   const vis = S.actors.filter(a => { if (a.role === 'human' && !S.humanOn) return false; const [x, y] = project(a.x, a.y, 0); return x > -40 && x < W + 40 && y > -40 && y < H + 60; }); // 镜头外的不排
-  const tags = layoutTags(tagItems(vis, a => tagName(a, C.roles, C.ui), project, cam.k), { x0: 2, y0: 2, x1: W - 2, y1: H - 2 });
+  const tags = layoutTags(tagItems(vis.map(a => { const q = actorXY(a); return q === a ? a : { ...a, x: q.x, y: q.y }; }), a => tagName(a, C.roles, C.ui), project, cam.k), { x0: 2, y0: 2, x1: W - 2, y1: H - 2 });
   ctx.save();
   for (const t of tags) if (t.lead) {
     ctx.strokeStyle = 'rgba(58,51,64,.45)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(t.ax, t.ay); ctx.lineTo(t.x + t.w / 2, t.y + (t.y > t.ay ? 0 : t.h)); ctx.stroke();
@@ -197,7 +200,7 @@ function sayBubble(f, age) {
   const a = f.a && SIM.A[f.a]; if (!a) return;
   const t = f.id && SIM.S.tickets.find(x => x.id === f.id);
   let msg = f.text ? f.text : f.key === 'followUp' ? C.stats.followUp : (C.ui[f.key] || '').replace('{n}', f.id).replace('{text}', t ? askOf(t).done || '' : '');
-  const u = cam.k, [sx, sy] = project(a.x, a.y, headTop(a) + 0.5);
+  const q = actorXY(a), u = cam.k, [sx, sy] = project(q.x, q.y, headTop(a) + 0.5);
   ctx.save(); ctx.globalAlpha = Math.min(1, (3.5 - age) * 2);
   ctx.font = `600 ${Math.max(10, u * 0.34)}px system-ui,"Microsoft YaHei",sans-serif`;
   const lines = wrap(msg, Math.max(120, u * 6)), fs = Math.max(10, u * 0.34), w = Math.max(...lines.map(l => ctx.measureText(l).width)) + 14, h = lines.length * fs * 1.35 + 8;
@@ -242,8 +245,10 @@ function drawWorld() {
   flat(10.6, -0.4, BOUNDS.x1, 28.2, '#e8e0d0');
   floorGrid({ x0: 10.6, y0: 0, x1: BOUNDS.x1, y1: 28 }, 'rgba(120,100,70,.06)');
   for (const r of ROOMS) if (!r.outside && !r.open) shadow(r.x0, r.y0, r.x1, r.y1, 1.2, 0.07);   // 房间外墙的落地影
+  artFrame(); artCorridor();
   for (const r of ROOMS) {
     const rect = flat(r.x0, r.y0, r.x1, r.y1, r.zone === 'human' ? '#ece3d3' : FLOOR[r.zone]);    // 人的工位是开放区：外圈是走道地面，隔板里铺地毯
+    if (artFloors(r)) { hit('zone', r.id, rect, 0); continue; }             // 第二版：铺材质（不画格纹）
     floorGrid(r, r.outside ? 'rgba(61,123,255,.08)' : 'rgba(110,80,40,.08)');
     if (r.zone === 'human') { const p = L.human.pen; flat(p.x0 + 0.1, p.y0 + 0.1, p.x1 - 0.1, p.y1 - 0.1, FLOOR.human, 0, 'rgba(160,90,60,.3)'); }
     if (r.zone === 'slot') { const sl = L.slots[r.slot]; flat(sl.test.x0, sl.test.y0, sl.test.x1, sl.test.y1, '#dbe6f7'); floorGrid(sl.test, 'rgba(42,85,184,.08)'); }   // 实测间换一种地面
@@ -255,8 +260,8 @@ function drawWorld() {
   D.push(...props());
   for (const a of S.actors) {
     if (a.role === 'human' && !S.humanOn) continue;
-    D.push({ key: a.y + 0.01, fn: () => {
-      const [sx, sy] = project(a.x, a.y, 0);
+    D.push({ key: actorKey(a), fn: () => {
+      const q = actorXY(a), [sx, sy] = project(q.x, q.y, 0);
       ctx.save(); let al = a.clone ? 0.7 : 1; if (a.clone) al *= Math.min(1, (S.t - a.born) * 2 + 0.2);
       if (VIEW.follow) { const t = S.tickets.find(x => x.id === VIEW.follow); if (!(t && t.loc.k === 'actor' && t.loc.a === a.id)) al *= 0.45; }
       ctx.globalAlpha = al; drawChar(a, sx, sy, cam.k, mood); ctx.restore();
@@ -269,6 +274,7 @@ function drawWorld() {
   for (const o of S.reqs) D.push({ key: o.y + 0.3, fn: () => drawReq(o) });
   D.sort((p, q) => p.key - q.key);
   for (const d of D) d.fn();
+  artLight();                                                                // 第二版：整个画面从左上来一层很淡的暖光（名牌、站号画在它上面）
   for (const [r, h] of SIGNS) roomSign(r, h);
   drawBadges();
   for (const a of S.actors) overlay(a);

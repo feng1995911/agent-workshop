@@ -150,14 +150,22 @@ function props() {
   L.slots.forEach((sl, i) => {
     const t = S.slots[i], r = ROOM[sl.room];
     add(sl.desk.y1, () => {
-      const rr2 = solid(sl.desk, 0.8, '#d9b98a');
       const busy = S.actors.some(a => t && a.tk === t.id && a.at === 'desk' && a.act);
-      unityScreen(sl.desk.x0 + 1.75, sl.desk.x1 - 0.1, sl.desk.y0 + 0.15, 0.8, busy);                 // 屏幕放在桌子右边，别被门牌挡住
+      let rr2 = artDevDesk(sl, busy);                                                                 // 有贴图：开发桌和双屏是一张图，屏幕上的动静程序叠
+      if (!rr2) { rr2 = solid(sl.desk, 0.8, '#d9b98a'); unityScreen(sl.desk.x0 + 1.75, sl.desk.x1 - 0.1, sl.desk.y0 + 0.15, 0.8, busy); }   // 屏幕放在桌子右边，别被门牌挡住
       if (t && t.waitPlay) { const [px, py] = project(sl.desk.x1 - 0.5, sl.desk.y1 - 0.2, 1.15); pill('⏳ ' + C.acts.waitPlay, px, py, Math.max(7, k * 0.28), '#ffe9a8'); }
       return rr2;
     }, 'station', 'desk:' + i);
+    if (artProp('unity', 'chair')) for (const p of sl.seats) add(p.y - 0.02, () => artChair(p), 'station', 'desk:' + i);   // 开发桌前三把椅子（第二版才有）
+    for (const d of artDecor(sl)) add(d.key, d.fn, d.kind, d.id);
     for (const [y0, y1] of [[sl.y0, sl.wallDoor[0]], [sl.wallDoor[1], sl.y0 + 5]]) add(y0 + 0.01, () => {
       // 斜俯视下竖着的墙只看得到顶面一条：加厚一点，下半截木色实心，上半截淡蓝玻璃带框
+      if (artWallStyle(r)) {                                                                        // 第二版：木色下半截、淡蓝玻璃，深棕紫描边
+        artBox(sl.wall - 0.2, y0, sl.wall + 0.2, y1, 0.7, WOOD_LT, WOOD);
+        artBox(sl.wall - 0.2, y0, sl.wall + 0.2, y1, 0.6, 'rgba(205,232,250,.62)', 'rgba(190,224,246,.5)', 0.7);
+        const a = project(sl.wall - 0.12, y0 + 0.15, 1.28), b = project(sl.wall + 0.12, y1 - 0.15, 1.28); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = Math.max(1, cam.k * 0.03); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+        return null;
+      }
       box(sl.wall - 0.2, y0, sl.wall + 0.2, y1, 0.7, '#8c7350', '#b39a72');
       box(sl.wall - 0.2, y0, sl.wall + 0.2, y1, 1.3, 'rgba(110,175,225,.72)', 'rgba(150,200,240,.6)', 0.7, '#3f6a94');
       return null;
@@ -167,20 +175,23 @@ function props() {
       const [dx, dy] = project(sl.wall - 1.1, sl.y0 + 0.15, 1.75), [tx, ty] = project(sl.wall + 1.65, sl.y0 + 0.15, 1.75), fs = Math.max(7, k * 0.24);
       pill(C.ui.devArea, dx, dy, fs, '#e9f6ec', '#2f7d4a', 'rgba(47,125,74,.5)'); pill(C.ui.testRoom, tx, ty, fs, '#e3efff', '#2a55b8', 'rgba(42,85,184,.5)');
     });
-    add(sl.pad.y + 0.35, () => {
+    add(artProp('unity', 'vr_pad') ? sl.pad.y - 0.75 : sl.pad.y + 0.35, () => {                    // 贴图的体验台有厚度，人站在台面上：台子要先画
       const play = S.actors.find(a => a.role === 'play' && (a.act === 'playing' || a.act === 'recording') && Math.hypot(a.x - sl.pad.x, a.y - sl.pad.y) < 0.6);
+      const ar = artPad(sl, play); if (ar) return ar;
       shadow(sl.pad.x - 0.7, sl.pad.y - 0.5, sl.pad.x + 0.7, sl.pad.y + 0.5, 0.1, 0.08);
       ellipseAt(sl.pad.x, sl.pad.y, 0.12, 0.72, 0.72, play ? `rgba(110,240,255,${0.55 + 0.3 * Math.sin(NOW * 8)})` : '#cfd8e6', OUT);
       const [sx, sy] = project(sl.pad.x, sl.pad.y, 0); return [sx - k * 0.8, sy - k * 0.6, k * 1.6, k * 1.2];
     }, 'station', 'headset:' + i);
     add(sl.rec.y + 0.05, () => {                                                                                    // 录屏灯：实测录屏时亮
       const on = S.actors.some(a => a.role === 'play' && a.act === 'recording' && a.tk === (t && t.id)) || S.actors.some(a => a.role === 'play' && a.act === 'playing' && Math.hypot(a.x - sl.pad.x, a.y - sl.pad.y) < 0.6);
+      if (artCamera(sl, on)) return;
       solid({ x0: sl.rec.x - 0.05, y0: sl.rec.y - 0.05, x1: sl.rec.x + 0.05, y1: sl.rec.y + 0.05 }, sl.rec.z, '#555');
       const [lx, ly] = project(sl.rec.x, sl.rec.y, sl.rec.z + 0.15); ctx.beginPath(); ctx.arc(lx, ly, Math.max(3, k * 0.16), 0, 7);
       fillStroke(on ? (Math.sin(NOW * 8) > 0 ? '#ff3b3b' : '#b00') : '#5a3a3a', OUT, 1);
       if (on) { ctx.beginPath(); ctx.arc(lx, ly, k * 0.32, 0, 7); ctx.fillStyle = 'rgba(255,60,60,.18)'; ctx.fill(); }
     }, 'station', 'headset:' + i);
     add(sl.out.y + 0.25, () => {                                                                                    // 出截图和录屏的口子
+      const ar = artPhotoSlot(sl); if (ar) return ar;
       const o = sl.out, rb = solid({ x0: o.x - 0.3, y0: o.y - 0.22, x1: o.x + 0.3, y1: o.y + 0.22 }, 0.65, '#cfd6e2');
       const [sx, sy] = project(o.x, o.y + 0.22, 0.42); ctx.fillStyle = '#2b2b36'; ctx.fillRect(sx - k * 0.2, sy - k * 0.04, k * 0.4, k * 0.08);
       return rb;
@@ -198,13 +209,18 @@ function props() {
   const mood = humanMood(), H = L.human;
   for (const pt of PARTITIONS) {
     const side = pt.x1 - pt.x0 < 0.5, key = side ? pt.y0 + 0.05 : (pt.y0 < H.desk.y0 ? pt.y0 : pt.y1);
-    add(key, () => box(pt.x0, pt.y0, pt.x1, pt.y1, 0.72, '#8f9db4', side ? '#aab6c9' : '#bcc7d8'), 'zone', 'human');
+    add(key, () => ART.on && artProp('human', 'standing_desk') ? artBox(pt.x0, pt.y0, pt.x1, pt.y1, 0.72, WOOD_LT, side ? '#E6D8C2' : '#EFE3CF') : box(pt.x0, pt.y0, pt.x1, pt.y1, 0.72, '#8f9db4', side ? '#aab6c9' : '#bcc7d8'), 'zone', 'human');
   }
   add(H.pen.y0 - 0.02, () => sign(C.zones.human.name, H.pen.x0 + 1.3, H.pen.y0, 1.2, '#3d4f6b', '#fff'), 'zone', 'human');
   const away = !S.humanOn || !SIM.A.human.seated;                          // 人离开座位时椅子空着
-  add(H.chair.y - 0.15, () => chairBack(H.chair, away), 'actor', 'human');
-  add(H.chair.y + 0.05, () => chairSeat(H.chair, away), 'actor', 'human');
+  if (artProp('human', 'user_chair')) add(artSeatY() - 0.02, () => artChair({ x: H.chair.x, y: artSeatY() }, 'human', 'user_chair'), 'actor', 'human');   // 第二版：椅子推到桌后沿，顺序是椅子、人、桌子
+  else {
+    add(H.chair.y - 0.15, () => chairBack(H.chair, away), 'actor', 'human');
+    add(H.chair.y + 0.05, () => chairSeat(H.chair, away), 'actor', 'human');
+  }
   add(H.desk.y1, () => {
+    const cans0 = Math.max({ calm: 0, busy: 0, swamped: 1, fried: 4, off: 0 }[mood], S.effort === 'grind' && S.humanOn ? 1 : 0);
+    const ar = artHumanDesk(mood, S.humanOn, cans0); if (ar) return ar;
     const d = H.desk, r = liftDesk(d, 0.8, '#e6d2b0');
     for (const [x0, x1] of [[d.x0 + 0.1, d.x0 + 1.3], [d.x1 - 1.3, d.x1 - 0.1]]) box(x0, d.y0 + 0.12, x1, d.y0 + 0.26, 0.85, '#2b2b36', S.humanOn ? (mood === 'fried' ? '#ffb0b0' : '#9fd0ff') : '#3a3a44', 0.8);
     // 饮料罐：忙不过来时越堆越多；努力程度调到卷时桌上常备一罐（P1）
@@ -215,7 +231,7 @@ function props() {
   for (const key of ['confirm', 'review', 'merge', 'env']) {
     const p = H.trays[key];
     add(p.y + 0.3, () => {
-      const r = solid({ x0: p.x - 0.5, y0: p.y - 0.28, x1: p.x + 0.5, y1: p.y + 0.3 }, 0.45, key === 'env' ? '#ffe9a8' : '#fffaf0');
+      const r = artTray(key) || solid({ x0: p.x - 0.5, y0: p.y - 0.28, x1: p.x + 0.5, y1: p.y + 0.3 }, 0.45, key === 'env' ? '#ffe9a8' : '#fffaf0');
       const n = S.trays[key].length;
       const [bx, by] = project(p.x + 0.5, p.y - 0.28, 0.5 + Math.min(n, 12) * 0.13);
       pill(String(n), bx, by - k * 0.2, Math.max(9, k * 0.34), n ? '#ff6b6b' : '#ddd', n ? '#fff' : INK);

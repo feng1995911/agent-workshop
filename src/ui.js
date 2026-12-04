@@ -428,7 +428,7 @@ function drawFocus() {
 function drawSelBubble() {
   const s = VIEW.sel; if (!s || s.kind !== 'actor') return;
   const a = SIM.A[s.id]; if (!a || (a.role === 'human' && !SIM.S.humanOn)) return;
-  const r = roleInfo(a), [sx, sy] = project(a.x, a.y, headTop(a) + 0.7);
+  const r = roleInfo(a), q = actorXY(a), [sx, sy] = project(q.x, q.y, headTop(a) + 0.7);
   bubble(sx, sy, r.name + ' · ' + nowOf(a), r.say);
 }
 function drawTourBubble() {
@@ -448,7 +448,7 @@ function main() {
   const cv = $('cv'); ctx = cv.getContext('2d');
   SIM = createSim({ seed: (Date.now() % 100000) + 1, auto: true, firstAuto: 4, content: C, logCap: 3000 });   // 页面可能挂很久：日志只留最近 3000 条
   rerollHuman();
-  if (/[?&]debug=1/.test(location.search)) window.__FT = { SIM, HITS, VIEW, onPick, tourGo, tourEnd, cam, openReport, fitAll, drawWorld, props, refreshCard };
+  if (/[?&]debug=1/.test(location.search)) window.__FT = { SIM, HITS, VIEW, onPick, tourGo, tourEnd, cam, openReport, fitAll, drawWorld, props, refreshCard, ART };
   initUI(); resize(cv); Object.assign(cam, fitAll()); initInput(cv);
   let full = true;
   window.addEventListener('resize', () => { full = !camTarget && Math.abs(cam.k - fitAll().k) < 0.6; resize(cv); if (full) Object.assign(cam, fitAll()); });
@@ -464,4 +464,4 @@ function main() {
   }
   requestAnimationFrame(frame);
 }
-window.addEventListener('DOMContentLoaded', main);
+window.addEventListener('DOMContentLoaded', () => artLoad(main));           // 第二版先等贴图到齐（第一版没有贴图，直接开跑）

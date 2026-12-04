@@ -14,7 +14,11 @@ const MODEL_SCALE = { Opus: 1.1, Sonnet: 1, Haiku: 0.86, Fable: 1.05 };
 const COL_SHIRTS = ['#ff8fa3', '#5cc8a8', '#ffb347', '#8fb7ff', '#c49bff', '#f6d365', '#7bd389', '#ff9f6b', '#9ad0ec', '#e58fd1', '#6fc3b2', '#f2a65a'];
 const COL_HAIR = ['#8a5a3c', '#3a3340', '#c27a4a', '#3a3340', '#6b4a3a', '#2c2c2c', '#9b6b43', '#3a3340', '#5a3a2a', '#2c2c2c', '#7a4a2c', '#3a3340'];
 function charScale(role) { const lk = LOOKS[role]; return lk ? (MODEL_SCALE[lk.model] || 1) : 1; }
-function charHeight(role) { return role === 'dog' ? 1.15 : role === 'cat' ? 1.0 : role === 'bench' ? 1.4 : role === 'human' ? 2.35 : role === 'expert' ? 2.55 : 2.05 * charScale(role); }
+function charHeight(role) {
+  const h = artCharHeight(role); if (h) return h;                           // 有贴图：按贴图站高
+  const v = role === 'dog' ? 1.15 : role === 'cat' ? 1.0 : role === 'bench' ? 1.4 : role === 'human' ? 2.35 : role === 'expert' ? 2.55 : 2.05 * charScale(role);
+  return ART.on ? v * ART_PROC : v;                                         // 贴图模式下没贴图的角色缩到和贴图角色一样高
+}
 
 function celestial(kind, x, y, u) {
   if (kind === 'Astra') star(x, y, 0.15 * u, 5, 0.45, '#ffd84a');
@@ -302,9 +306,11 @@ function drawBench(u) {
 function drawChar(a, sx, sy, u, mood) {
   const role = a.role, lk = LOOKS[role];
   const sc = lk ? (MODEL_SCALE[lk.model] || 1) : 1, face = a.face || 1;
+  if (ART.on && role !== 'bench' && drawCharArt(a, sx, sy, u)) return;      // 有贴图的角色用贴图画
   const bob = a.moving ? -Math.abs(Math.sin(NOW * 11 + (a.x + a.y) * 3)) * 0.12 * u : 0;
   ctx.save(); ctx.translate(sx, sy);
-  ctx.beginPath(); ctx.ellipse(0.08 * u, 0.02 * u, 0.5 * u * sc, 0.15 * u, 0, 0, 7); ctx.fillStyle = 'rgba(50,35,25,.22)'; ctx.fill();
+  if (ART.on) { artShadowAt(0.08 * u, 0.02 * u, 0.42 * u * sc, 0.15 * u, 0.24); ctx.scale(ART_PROC, ART_PROC); }   // 软投影；程序画的角色缩到贴图角色的个头
+  else { ctx.beginPath(); ctx.ellipse(0.08 * u, 0.02 * u, 0.5 * u * sc, 0.15 * u, 0, 0, 7); ctx.fillStyle = 'rgba(50,35,25,.22)'; ctx.fill(); }
   ctx.translate(0, bob);
   if (role === 'bench') { drawBench(u); ctx.restore(); return; }
   if (a.down) { ctx.translate(-0.3 * u, -0.25 * u); ctx.rotate(-Math.PI / 2 * face); }   // 没额度：原地躺倒
