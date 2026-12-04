@@ -1,0 +1,279 @@
+// 场景：地面、墙、器具、角色、单子、特效、名牌。每帧重画，同时登记可点区域。
+const FLOOR = { feishu: '#dcebff', gate: '#ece4fb', plan: '#fff0d4', data: '#f1e9da', queue: '#fbe9cc', lounge: '#f3e8d6', slot: '#e3f3e6', lab: '#d6ecf2', human: '#f6dcc6', review: '#dfe4fb', dock: '#eee3d3', archive: '#efece2', master: '#e4dfd3', receipt: '#e2ecfb' };
+const ACT_ICON = { noting: '📝', investigating: '🔍', tossing: '📨', checking: '🛂', sizing: '📏', scouting: '📚', briefing: '📄', planning: '📋', claiming: '📌', coding: '⌨️', static: '🧪', reviewing: '👀', rework: '🔧', cloning: '🧬', gm: '🛠️', prepGm: '📱', advise: '🧭', proofread: '✒️', rewritePlan: '📝', tellGroup: '💬', expertAsk: '🎓', refresh: '🔄', applying: '📝', waitApprove: '⏳', envChange: '⚙️', restore: '↩️', playing: '🥽', recording: '⏺️', probing: '🔎', bounce: '↩️', merging: '🔀', building: '🏭', packing: '📦', aiReview: '🤖', fixing: '🩹', tuning: '⚙️', deciding: '🖋️', accepting: '✅', clickMerge: '🖱️', approving: '✍️', reporting: '💬', bark: '🐾', meow: '🐾', worktree: '💻', compile: '🔨', switchBranch: '🔀', expertPick: '🎓', pickPlan: '⚖️', readList: '👓', splitList: '✂️', recheck: '🧐', summarize: '📝', readSummary: '📑', openMR: '📦', watching: '👀', backToDesk: '🏃' };
+const HITS = [], SIGNS = [];
+const VIEW = { sel: null, follow: null, focus: null, chips: new Map() };
+function hit(kind, id, r, pri) { if (r) HITS.push({ kind, id, r, pri }); }
+function roleInfo(a) { return C.roles[a.role] || C.roles.colleague; }
+function actLabel(k) { return C.acts[k] || C.ui[k] || (k === 'bark' ? C.ui.bark : k); }
+function groupLetter(g) { return 'ABC'[g]; }
+
+function wallsOf(r) {
+  const out = []; if (r.open) { SIGNS.push([r, 0.2]); return out; }      // 测试准备区、审查台不砌墙
+  // 工位之间的隔断矮一点，免得挡住下一间；下排房间（y0 = 20）的后墙也矮一点，下横廊上走的小人才看得见（P1）
+  const top = r.y0 === 0, hgt = r.outside ? 1.6 : top ? 2.4 : r.zone === 'slot' ? 1.0 : r.y0 === 20 ? 1.05 : 1.8;
+  const faceC = r.outside ? '#c6dafa' : '#efe1c6', topC = r.outside ? '#8fb0e8' : '#c4ac84', th = 0.2;
+  const gapsOn = (axis, v) => r.doors.filter(d => d[axis] === v).map(d => axis === 'y' ? [d.x - 0.85, d.x + 0.85] : [d.y - 0.85, d.y + 0.85]);
+  const segs = (a, b, gaps) => { let s = [[a, b]]; for (const [g0, g1] of gaps) s = s.flatMap(([p, q]) => (g1 <= p || g0 >= q) ? [[p, q]] : [[p, g0], [g1, q]].filter(([u, v]) => v - u > 0.05)); return s; };
+  out.push({ key: r.y0 - 0.01, fn: () => {
+    ctx.save(); if (!top && !r.outside) ctx.globalAlpha = 0.92;
+    for (const [a, b] of segs(r.x0, r.x1, gapsOn('y', r.y0))) {
+      box(a, r.y0 - 0.3, b, r.y0, hgt, topC, faceC);
+      const p0 = project(a, r.y0, hgt * 0.18), p1 = project(b, r.y0, 0); ctx.fillStyle = 'rgba(120,90,60,.18)'; ctx.fillRect(p0[0], p0[1], p1[0] - p0[0], p1[1] - p0[1]); // 踢脚线
+    }
+    ctx.restore(); SIGNS.push([r, hgt]);
+  } });
+  for (const side of ['x0', 'x1']) {
+    const x = r[side], gaps = gapsOn('x', x);
+    if (r.id === 'gate' && side === 'x0') gaps.push([2.85, 4.0]);
+    if (r.id === 'receipt' && side === 'x0') gaps.push([22.9, 24.1]);
+    out.push({ key: r.y0, fn: () => { for (const [a, b] of segs(r.y0, r.y1, gaps)) box(x - th, a, x + th, b, hgt, topC, shade(faceC, -0.08)); } });
+  }
+  if (!r.outside) out.push({ key: r.y1 + 0.02, fn: () => { for (const [a, b] of segs(r.x0, r.x1, gapsOn('y', r.y1))) box(a, r.y1 - 0.16, b, r.y1, 0.25, topC, faceC); } });
+  return out;
+}
+function roomSign(r, hgt) {
+  const k = cam.k; let label;
+  if (r.zone === 'feishu') label = C.ui.group + ' ' + groupLetter(r.group);
+  else if (r.zone === 'slot') label = C.ui.slot + ' ' + (r.slot + 1);
+  else if (r.zone === 'human' || r.zone === 'gate' || r.zone === 'receipt') return;
+  else label = C.zones[r.zone].name;
+  const [sx, sy] = project(r.x0 + 0.35, r.y0, hgt);
+  const fs = Math.max(9, k * (r.zone === 'slot' ? 0.32 : 0.42));            // Unity 项目的门牌小一号，别盖住桌上的屏幕
+  ctx.font = `800 ${fs}px system-ui,"Microsoft YaHei",sans-serif`;
+  const w = ctx.measureText(label).width + k * 0.5;
+  rr(sx, sy - k * 0.3, w, k * 0.6, k * 0.3); fillStroke(r.outside ? '#e8f1ff' : 'rgba(255,253,247,.95)', 'rgba(58,51,64,.4)', 1);
+  text(label, sx + k * 0.25, sy, fs, r.outside ? '#2a55b8' : INK, 'left', 800);
+}
+
+// ---------- 单子、包裹、申请条 ----------
+function drawTicket(t) {
+  if (t.loc.k === 'col' && !t.fly) return drawAsk(t);
+  const [sx, sy] = project(t.x, t.y, t.z), u = cam.k, sz = t.sized ? { S: 0.85, M: 1, L: 1.18 }[t.size] : 0.9;
+  const w = u * 0.5 * sz, h = u * 0.62 * sz;
+  ctx.save(); if (VIEW.follow && VIEW.follow !== t.id) ctx.globalAlpha = 0.35;
+  rr(sx - w / 2, sy - h, w, h, u * 0.06); fillStroke(t.sized ? SIZE_COL[t.size] : '#fffbe8', INK, Math.max(1, u * 0.05));
+  ctx.fillStyle = 'rgba(58,51,64,.45)'; for (let i = 0; i < 2; i++) ctx.fillRect(sx - w * 0.3, sy - h * 0.72 + i * h * 0.2, w * 0.6, Math.max(1, u * 0.04));
+  if (t.sized) { const r = u * 0.2 * sz; ctx.beginPath(); ctx.arc(sx + w * 0.45, sy - h, r, 0, 7); fillStroke('#fff', INK, 1); text(t.size, sx + w * 0.45, sy - h + 0.5, r * 1.3, INK, 'center', 900); }
+  if (t.report && t.status !== 'done') { ctx.beginPath(); ctx.arc(sx - w * 0.45, sy - h, u * 0.13, 0, 7); fillStroke('#fff', INK, 1); text('📎', sx - w * 0.45, sy - h, u * 0.18); }
+  if (t.expert) star(sx - w * 0.5, sy - h * 0.35, u * 0.14, 5, 0.45, '#ffd84a');                       // 专家评过
+  const tagFs = Math.max(7, u * 0.24);
+  if (t.status === 'iterate' || (t.revises && t.status === 'in_review' && t.loc.k !== 'tray')) pill(C.ui.iterRound.replace('{n}', t.revises), sx, sy - h - u * 0.35, tagFs, '#ffe3e3', '#c0392b', 'rgba(192,57,43,.5)');
+  else if (t.codeReady && t.loc.k === 'queue') pill(C.ui.codeReady, sx, sy - h - u * 0.35, tagFs, '#d9f7e0', '#2f7d4a', 'rgba(47,125,74,.5)');
+  else if (t.wtActive && t.status === 'in_progress') pill(C.ui.worktreeTag, sx, sy - h - u * 0.35, tagFs, '#eef3ff', '#2a55b8', 'rgba(42,85,184,.5)');
+  if (VIEW.iterHL && t.status === 'iterate') { ctx.beginPath(); ctx.arc(sx, sy - h / 2, u * 0.65 + Math.sin(NOW * 6) * u * 0.08, 0, 7); ctx.strokeStyle = '#ff6b6b'; ctx.lineWidth = 3; ctx.stroke(); }
+  ctx.restore();
+  hit('ticket', t.id, [sx - w / 2 - 3, sy - h - 3, w + 6, h + 6], 3);
+}
+function drawAsk(t) {
+  const [sx, sy] = project(t.x, t.y, t.z), u = cam.k;
+  rr(sx - u * 0.35, sy - u * 0.28, u * 0.7, u * 0.5, u * 0.2); fillStroke('#fff', INK, Math.max(1, u * 0.05));
+  text('…', sx, sy - u * 0.05, u * 0.4, INK, 'center', 900);
+  hit('ticket', t.id, [sx - u * 0.4, sy - u * 0.35, u * 0.8, u * 0.6], 3);
+}
+function drawBundle(b) {
+  if (b.inMaster && !b.fly) return;
+  const [sx, sy] = project(b.x, b.y, b.z), u = cam.k, s = b.packed ? 1 : 0.6;
+  ctx.save(); if (VIEW.follow) ctx.globalAlpha = 0.35;
+  rr(sx - u * 0.6 * s, sy - u * 0.9 * s, u * 1.2 * s, u * 0.9 * s, u * 0.08); fillStroke('#e8c48a', INK, 1.5);
+  ctx.fillStyle = '#c99f5f'; ctx.fillRect(sx - u * 0.08, sy - u * 0.9 * s, u * 0.16, u * 0.9 * s);
+  text('MR', sx, sy - u * 0.45 * s, u * 0.32 * s, INK, 'center', 900);
+  pill(C.ui.weekN.replace('{n}', b.week) + ' · ' + b.n, sx, sy + u * 0.2, Math.max(7, u * 0.24), '#fff1dc', INK, 'rgba(58,51,64,.4)');
+  const atHuman = SIM.S.trays.merge.includes(b);                              // 送到人的「待合并」之后是一份汇总，不是还在审
+  if (!b.inMaster && (b.round || atHuman)) pill(atHuman ? C.ui.summary : C.ui.aiRound.replace('{n}', b.round), atHuman ? sx : sx + u * 2.0, atHuman ? sy - u * 1.2 : sy - u * 0.22, Math.max(8, u * 0.3), atHuman ? '#fff1dc' : '#e8fff0', atHuman ? INK : '#2f7d4a');   // 在审核台上时标签放右边，别压住货架的牌子
+  ctx.restore();
+  hit('bundle', b.id, [sx - u * 0.6, sy - u * 0.9, u * 1.2, u * 0.9], 3);
+}
+function drawReq(o) {
+  if (o.done && !o.fly) return;
+  const [sx, sy] = project(o.x, o.y, o.z), u = cam.k;
+  rr(sx - u * 0.28, sy - u * 0.4, u * 0.56, u * 0.4, u * 0.05); fillStroke('#ffe9a8', INK, 1.2); text('⚙', sx, sy - u * 0.2, u * 0.26);
+  hit('req', o.id, [sx - u * 0.3, sy - u * 0.42, u * 0.6, u * 0.44], 3);
+}
+
+// ---------- 角色上方：圈、图标、名牌、气泡 ----------
+function headTop(a) { return charHeight(a.role) + 0.15; }
+function overlay(a) {
+  const u = cam.k, [sx, sy] = project(a.x, a.y, headTop(a) + 0.15);
+  if (a.role === 'human' && !SIM.S.humanOn) return;
+  if (a.down) battery(a);                                                    // 没额度：身上只带一个小电池标记（整家见底的提示在顶栏）
+  else if (a.stuck) text('Zz', sx + u * 0.3, sy - u * 0.2 - Math.abs(Math.sin(NOW * 2)) * u * 0.2, u * 0.45, '#6b6bb5', 'center', 900);
+  else if (a.act && ACT_ICON[a.act]) {
+    ctx.beginPath(); ctx.arc(sx, sy - u * 0.1, u * 0.2, NOW * 5, NOW * 5 + 4.2); ctx.strokeStyle = '#3d7bff'; ctx.lineWidth = Math.max(1.5, u * 0.06); ctx.stroke();
+    if (a.prog) { ctx.beginPath(); ctx.arc(sx, sy - u * 0.1, u * 0.09, -Math.PI / 2, -Math.PI / 2 + a.prog * Math.PI * 2); ctx.lineTo(sx, sy - u * 0.1); ctx.fillStyle = 'rgba(61,123,255,.5)'; ctx.fill(); }
+    text(ACT_ICON[a.act], sx + u * 0.45, sy - u * 0.12, u * 0.36, INK);
+  }
+  if (a.watchedAt && SIM.S.t - a.watchedAt < 3 && a.act) { ctx.beginPath(); ctx.ellipse(sx + u * 0.55, sy + u * 0.35 + ((SIM.S.t - a.watchedAt) % 1) * u * 0.25, u * 0.07, u * 0.11, 0, 0, 7); fillStroke('#8fd3ff', OUT, 1); }   // 被人盯着冒一滴汗（P1）
+  if (a.check && SIM.S.t - a.check < 5) { ctx.beginPath(); ctx.arc(sx, sy - u * 0.2, u * 0.26, 0, 7); fillStroke('#2ecc71', INK, 1.5); text('✓', sx, sy - u * 0.18, u * 0.34, '#fff', 'center', 900); hit('check', a.id, [sx - u * 0.3, sy - u * 0.5, u * 0.6, u * 0.6], 3); }
+}
+// 躺倒时身上的小电池：空的，带一格红
+function battery(a) {
+  const u = cam.k, [bx, by] = project(a.x + 0.35, a.y, 0.75), w = Math.max(9, u * 0.42), h = w * 0.5;
+  rr(bx - w / 2, by - h / 2, w, h, h * 0.2); fillStroke('#fff', INK, Math.max(1, u * 0.04));
+  ctx.fillStyle = INK; ctx.fillRect(bx + w / 2, by - h * 0.2, w * 0.1, h * 0.4);
+  ctx.fillStyle = '#ff4d4d'; ctx.fillRect(bx - w / 2 + 2, by - h / 2 + 2, Math.max(1.5, w * 0.16), h - 4);
+}
+// 名牌：每个 NPC 都带（分身也带）。位置由 tags.mjs 的纯函数排开，离本人远了拉一条细线
+function drawTags() {
+  const S = SIM.S, sel = VIEW.sel && VIEW.sel.kind === 'actor' ? VIEW.sel.id : null;
+  const vis = S.actors.filter(a => { if (a.role === 'human' && !S.humanOn) return false; const [x, y] = project(a.x, a.y, 0); return x > -40 && x < W + 40 && y > -40 && y < H + 60; }); // 镜头外的不排
+  const tags = layoutTags(tagItems(vis, a => tagName(a, C.roles, C.ui), project, cam.k), { x0: 2, y0: 2, x1: W - 2, y1: H - 2 });
+  ctx.save();
+  for (const t of tags) if (t.lead) {
+    ctx.strokeStyle = 'rgba(58,51,64,.45)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(t.ax, t.ay); ctx.lineTo(t.x + t.w / 2, t.y + (t.y > t.ay ? 0 : t.h)); ctx.stroke();
+    ctx.beginPath(); ctx.arc(t.ax, t.ay, 1.8, 0, 7); ctx.fillStyle = 'rgba(58,51,64,.6)'; ctx.fill();
+  }
+  vis.forEach((a, i) => {
+    const t = tags[i];
+    rr(t.x, t.y, t.w, t.h, t.h / 2); fillStroke(a.clone ? 'rgba(236,242,252,.78)' : a.down ? 'rgba(230,230,230,.92)' : 'rgba(255,253,247,.94)', a.id === sel ? '#3d7bff' : a.clone ? 'rgba(58,51,64,.2)' : 'rgba(58,51,64,.35)', a.id === sel ? 2 : 1);
+    text(t.label, t.x + t.w / 2, t.y + t.h / 2 + 0.5, t.fs, a.down ? '#777' : a.clone ? '#5a5466' : INK, 'center', a.clone ? 600 : 700);
+  });
+  ctx.restore();
+}
+// 地面动线：沿主流程 ①→⑨ 画一条带箭头的淡色带，再回到 ①
+function drawFlow() {
+  const u = cam.k, pts = FLOW.map(([x, y]) => project(x, y, 0.01));
+  ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+  ctx.strokeStyle = 'rgba(255,170,60,.22)'; ctx.lineWidth = u * 0.95; ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,150,40,.35)'; ctx.lineWidth = Math.max(1, u * 0.05); ctx.setLineDash([u * 0.5, u * 0.35]); ctx.lineDashOffset = -NOW * u * 0.8; ctx.stroke(); ctx.setLineDash([]);
+  // 箭头：每 3 格一个，顺着 ①→⑨ 的方向往前流（next：下一个箭头离这一段起点还有多远，随时间变大，箭头才是往前走）
+  let next = flowArrowStart(NOW);
+  for (let i = 1; i < FLOW.length; i++) {
+    const [x0, y0] = FLOW[i - 1], [x1, y1] = FLOW[i], len = Math.hypot(x1 - x0, y1 - y0);
+    let d = next;
+    for (; d < len; d += FLOW_GAP) {
+      const f = d / len, [cx, cy] = project(x0 + (x1 - x0) * f, y0 + (y1 - y0) * f, 0.01), an = Math.atan2((y1 - y0) * YS, x1 - x0);
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(an); ctx.beginPath(); ctx.moveTo(-u * 0.22, -u * 0.26); ctx.lineTo(u * 0.12, 0); ctx.lineTo(-u * 0.22, u * 0.26);
+      ctx.strokeStyle = 'rgba(230,120,20,.55)'; ctx.lineWidth = Math.max(1.5, u * 0.09); ctx.stroke(); ctx.restore();
+    }
+    next = d - len;
+  }
+  ctx.restore();
+}
+// 周四专线：AI 审核台 → 主干仓库的库门，紫色虚线，平时淡、周四亮
+function drawThuLine() {
+  const u = cam.k, pts = FLOW_THU.map(([x, y]) => project(x, y, 0.02)), thu = SIM.S.weekday === 3;
+  ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+  ctx.strokeStyle = thu ? 'rgba(124,77,255,.75)' : 'rgba(124,77,255,.35)'; ctx.lineWidth = Math.max(2, u * 0.14); ctx.setLineDash([u * 0.35, u * 0.25]); ctx.lineDashOffset = -NOW * u * (thu ? 1 : 0.3); ctx.stroke(); ctx.setLineDash([]);
+  const [mx, my] = pts[3]; pill(C.ui.flowThu, mx, my - u * 0.45, Math.max(8, u * 0.28), thu ? '#7c4dff' : '#ece4ff', thu ? '#fff' : '#5b3fc4', 'rgba(124,77,255,.6)');
+  ctx.restore();
+}
+// 九站的圆形站号：立在每站的后墙上（工位列立在第一间）；导览走到哪站，哪站亮起来；点了出这一站的说明
+const BADGE_AT = { feishu: [8.2, 0, 2.0, 'feishuA'], gate: [14.4, 0, 2.75, 'gate'], plan: [26.3, 0, 2.75, 'plan'], queue: [34.3, 0, 2.75, 'queue'], slot: [45.3, 0, 2.75, 'slot0'], dock: [35.0, 20, 1.5, 'dock'], archive: [26.4, 20, 1.5, 'archive'], receipt: [14.4, 20, 1.5, 'receipt'] };
+function tourZone() {
+  if (tourI < 0) return null;
+  const f = C.tour[tourI].focus, [k, id] = f.split(':');
+  if (k === 'zone') return id;
+  if (k === 'role') return id === 'bugbot' ? 'feishu' : id === 'expert' ? 'plan' : null;
+  if (k === 'station') return (C.stations[id] || {}).where || null;         // 讲到某张台子时，亮它所在那一站
+  return null;
+}
+function drawBadges() {
+  const u = cam.k, lit = tourZone();
+  for (const [zone, [x, y, z, room]] of Object.entries(BADGE_AT)) {
+    const n = C.zones[zone] && C.zones[zone].station; if (!n) continue;
+    const [sx, sy] = project(x, y, z), on = zone === lit, r = Math.max(8, u * (on ? 0.5 : 0.36)) * (on ? 1 + 0.08 * Math.sin(NOW * 6) : 1);
+    if (on) { ctx.beginPath(); ctx.arc(sx, sy, r * 1.55, 0, 7); ctx.fillStyle = 'rgba(255,217,90,.45)'; ctx.fill(); }
+    ctx.beginPath(); ctx.arc(sx, sy, r, 0, 7); fillStroke(on ? '#ffd95a' : '#ff9a3c', '#fff', Math.max(1.5, u * 0.06));
+    ctx.beginPath(); ctx.arc(sx, sy, r + Math.max(1, u * 0.03), 0, 7); ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.stroke();
+    text(String(n), sx, sy + 0.5, r * 1.15, on ? INK : '#fff', 'center', 900);
+    hit('zone', room, [sx - r - 2, sy - r - 2, r * 2 + 4, r * 2 + 4], 4);
+  }
+}
+function bubble(sx, sy, title, body, maxW) {
+  ctx.font = `600 13px system-ui,"Microsoft YaHei",sans-serif`;
+  const lines = wrap(body, maxW || 220); const w = Math.min(maxW || 220, Math.max(...lines.map(l => ctx.measureText(l).width), ctx.measureText(title).width)) + 20, h = 24 + lines.length * 18;
+  const x = Math.max(4, Math.min(W - w - 4, sx - w / 2)), y = Math.max(4, sy - h - 12);
+  rr(x, y, w, h, 12); fillStroke('#fff', INK, 2);
+  ctx.beginPath(); ctx.moveTo(sx - 7, y + h - 1); ctx.lineTo(sx, y + h + 9); ctx.lineTo(sx + 7, y + h - 1); ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = INK; ctx.stroke();
+  text(title, x + 10, y + 13, 11, '#3d7bff', 'left', 800);
+  lines.forEach((l, i) => text(l, x + 10, y + 31 + i * 18, 13, INK, 'left', 500));
+}
+function wrap(s, maxW) { const out = []; let cur = ''; for (const ch of s) { if (ctx.measureText(cur + ch).width > maxW) { out.push(cur); cur = ch; } else cur += ch; } if (cur) out.push(cur); return out; }
+// Bugbot 回群说话、同事要后续单的气泡（几秒后消失）
+function sayBubble(f, age) {
+  const a = f.a && SIM.A[f.a]; if (!a) return;
+  const t = f.id && SIM.S.tickets.find(x => x.id === f.id);
+  let msg = f.text ? f.text : f.key === 'followUp' ? C.stats.followUp : (C.ui[f.key] || '').replace('{n}', f.id).replace('{text}', t ? askOf(t).done || '' : '');
+  const u = cam.k, [sx, sy] = project(a.x, a.y, headTop(a) + 0.5);
+  ctx.save(); ctx.globalAlpha = Math.min(1, (3.5 - age) * 2);
+  ctx.font = `600 ${Math.max(10, u * 0.34)}px system-ui,"Microsoft YaHei",sans-serif`;
+  const lines = wrap(msg, Math.max(120, u * 6)), fs = Math.max(10, u * 0.34), w = Math.max(...lines.map(l => ctx.measureText(l).width)) + 14, h = lines.length * fs * 1.35 + 8;
+  const x = sx - w / 2, y = sy - h - 6;
+  rr(x, y, w, h, 8); fillStroke(f.key === 'followUp' ? '#ffe3e3' : '#e8f1ff', '#3d7bff', 1.5);
+  lines.forEach((l, i) => text(l, x + 7, y + 4 + fs * 0.7 + i * fs * 1.35, fs, INK, 'left', 600));
+  ctx.restore();
+}
+function drawFx() {
+  const S = SIM.S, u = cam.k;
+  for (const f of S.fx) {
+    const age = S.t - f.t;
+    if (f.k === 'say') { if (age < 3.5) sayBubble(f, age); continue; }
+    if (age > 1.6) continue;
+    const a = f.a && SIM.A[f.a], x = a ? a.x : f.x, y = a ? a.y : f.y, [sx, sy] = project(x, y, 2.5 + age * 0.6);
+    ctx.globalAlpha = Math.max(0, 1 - age / 1.6);
+    if (f.k === 'stamp') { ctx.beginPath(); ctx.arc(sx, sy, u * (0.3 + age * 0.4), 0, 7); ctx.strokeStyle = '#e74c3c'; ctx.lineWidth = 3; ctx.stroke(); text('✓', sx, sy, u * 0.4, '#e74c3c', 'center', 900); }
+    else if (f.k === 'size') pill(f.size, sx, sy - u * 0.3, u * { S: 0.4, M: 0.5, L: 0.62 }[f.size], SIZE_COL[f.size]);
+    else if (f.k === 'shot' || f.k === 'preview') { const [px, py] = project(x, y, 1); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(px - u, py - u * 1.4, u * 2, u * 1.8); pill(C.acts.shot, sx, sy, u * 0.34, '#fff'); }
+    else if (f.k === 'bark') pill(C.ui.bark, sx, sy, u * 0.42, '#ffd95a');
+    else if (f.k === 'meow') { const [mx, my] = project(x, y, 1.6 + age * 0.4); pill(C.ui.meow, mx, my, Math.max(10, u * 0.42), '#d8e4ff', '#2a55b8', '#3d7bff'); }
+    else if (f.k === 'woken') text('!', sx, sy, u * 0.6, '#e74c3c', 'center', 900);
+    else if (f.k === 'fail') { ctx.beginPath(); ctx.arc(sx, sy, u * 0.3, 0, 7); fillStroke('#ff6b6b', INK, 1.5); text('✗', sx, sy, u * 0.4, '#fff', 'center', 900); }
+    else if (f.k === 'brief') { rr(sx - u * 0.2, sy - u * 0.25, u * 0.4, u * 0.5, u * 0.04); fillStroke('#fff', INK, 1); }
+    else if (f.k === 'pop') { const pool = L.lab.stations.pool, [px, py] = project(pool.x0 + 1.1, pool.y0 + 0.2, pool.h + 0.5 + age * 1.2); ctx.beginPath(); ctx.arc(px, py, u * 0.14, 0, 7); fillStroke('#ffe3cc', INK, 1); }
+    else if (f.k === 'pick') { const [px, py] = project(x, y, 2.6 + age * 0.4); pill('⭐ ' + C.ui.pickBadge, px, py, u * 0.36, '#ffd95a'); }
+    else if (f.k === 'sameBranch') { const sl = L.slots[f.i]; const [px, py] = project(sl.lamp.x + 1.6, sl.lamp.y, 2.3 + age * 0.3); pill(C.ui.sameBranch, px, py, u * 0.3, '#d9f7e0', '#2f7d4a'); }
+    else if (f.k === 'ready') pill('✓ ' + C.ui.codeReady, sx, sy, u * 0.28, '#d9f7e0', '#2f7d4a');
+    else if (f.k === 'bins') { const d = L.dock; [['fix', f.fix], ['skip', f.skip], ['left', f.left]].forEach(([b, n], j) => { for (let i = 0; i < n; i++) { const u2 = Math.min(1, age / (0.5 + i * 0.12 + j * 0.1)), p0 = d.aiTop, p1 = d.bins[b]; const [bx, by] = project(p0.x + (p1.x - p0.x) * u2, p0.y + (p1.y - p0.y) * u2, 1.5 + Math.sin(u2 * Math.PI) * 0.8 - u2 * 1.1); ctx.fillStyle = '#fffdf7'; ctx.fillRect(bx - u * 0.12, by - u * 0.08, u * 0.24, u * 0.16); ctx.strokeStyle = INK; ctx.strokeRect(bx - u * 0.12, by - u * 0.08, u * 0.24, u * 0.16); } }); }
+    else if (f.k === 'boxes') { const s = L.dock.shelf, pk = L.dock.build; for (let i = 0; i < f.n; i++) { const u2 = Math.min(1, age / (0.5 + i * 0.15)), x0 = s.x0 + 0.6 + i * 0.93, x1 = (pk.x0 + pk.x1) / 2, y0 = s.y0 + 0.4, y1 = (pk.y0 + pk.y1) / 2; const [bx, by] = project(x0 + (x1 - x0) * u2, y0 + (y1 - y0) * u2, 1.6 + Math.sin(u2 * Math.PI) * 1.2); ctx.globalAlpha = u2 < 1 ? 1 : Math.max(0, 1 - (age - 1)); rr(bx - u * 0.25, by - u * 0.25, u * 0.5, u * 0.4, 3); fillStroke('#f0cf98', INK, 1); } }
+    ctx.globalAlpha = 1;
+  }
+}
+
+// ---------- 一帧 ----------
+function drawWorld() {
+  HITS.length = 0; SIGNS.length = 0;
+  const S = SIM.S, mood = humanMood();
+  ctx.fillStyle = '#efe8da'; ctx.fillRect(0, 0, W, H);
+  flat(-0.6, -0.4, 9.6, 27.6, '#e6f1ff');
+  flat(9.6, -0.4, 10.6, 28.2, '#e0dacd');
+  flat(10.6, -0.4, BOUNDS.x1, 28.2, '#e8e0d0');
+  floorGrid({ x0: 10.6, y0: 0, x1: BOUNDS.x1, y1: 28 }, 'rgba(120,100,70,.06)');
+  for (const r of ROOMS) if (!r.outside && !r.open) shadow(r.x0, r.y0, r.x1, r.y1, 1.2, 0.07);   // 房间外墙的落地影
+  for (const r of ROOMS) {
+    const rect = flat(r.x0, r.y0, r.x1, r.y1, r.zone === 'human' ? '#ece3d3' : FLOOR[r.zone]);    // 人的工位是开放区：外圈是走道地面，隔板里铺地毯
+    floorGrid(r, r.outside ? 'rgba(61,123,255,.08)' : 'rgba(110,80,40,.08)');
+    if (r.zone === 'human') { const p = L.human.pen; flat(p.x0 + 0.1, p.y0 + 0.1, p.x1 - 0.1, p.y1 - 0.1, FLOOR.human, 0, 'rgba(160,90,60,.3)'); }
+    if (r.zone === 'slot') { const sl = L.slots[r.slot]; flat(sl.test.x0, sl.test.y0, sl.test.x1, sl.test.y1, '#dbe6f7'); floorGrid(sl.test, 'rgba(42,85,184,.08)'); }   // 实测间换一种地面
+    hit('zone', r.id, rect, 0);
+  }
+  drawFlow(); drawThuLine();
+  const D = [];
+  for (const r of ROOMS) D.push(...wallsOf(r));
+  D.push(...props());
+  for (const a of S.actors) {
+    if (a.role === 'human' && !S.humanOn) continue;
+    D.push({ key: a.y + 0.01, fn: () => {
+      const [sx, sy] = project(a.x, a.y, 0);
+      ctx.save(); let al = a.clone ? 0.7 : 1; if (a.clone) al *= Math.min(1, (S.t - a.born) * 2 + 0.2);
+      if (VIEW.follow) { const t = S.tickets.find(x => x.id === VIEW.follow); if (!(t && t.loc.k === 'actor' && t.loc.a === a.id)) al *= 0.45; }
+      ctx.globalAlpha = al; drawChar(a, sx, sy, cam.k, mood); ctx.restore();
+      const u = cam.k, ht = charHeight(a.role) * ZS;
+      hit('actor', a.id, [sx - u * 0.6, sy - u * ht - u * 0.1, u * 1.2, u * ht + u * 0.25], 2);
+    } });
+  }
+  for (const t of S.tickets) if (!(t.loc.k === 'archive' && !t.fly)) D.push({ key: t.y + 0.3, fn: () => drawTicket(t) });
+  for (const b of S.bundles) D.push({ key: b.y + 0.3, fn: () => drawBundle(b) });
+  for (const o of S.reqs) D.push({ key: o.y + 0.3, fn: () => drawReq(o) });
+  D.sort((p, q) => p.key - q.key);
+  for (const d of D) d.fn();
+  for (const [r, h] of SIGNS) roomSign(r, h);
+  drawBadges();
+  for (const a of S.actors) overlay(a);
+  drawTags();
+  drawFx();
+  const b = SIM.A.human; const [sx, sy] = project(b.x + 2.6, b.y + 0.2, 2.6);
+  pill((mood === 'fried' ? '💦 ' : mood === 'off' ? '🌙 ' : '') + C.humanMoods[mood], sx, sy, Math.max(9, cam.k * 0.36), mood === 'fried' ? '#ffb0b0' : mood === 'swamped' ? '#ffd0d0' : mood === 'off' ? '#ddd' : '#fff');
+}

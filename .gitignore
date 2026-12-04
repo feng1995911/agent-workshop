@@ -1,0 +1,5 @@
+# 形象参考图和各轮截图只留本地，不进公开仓库
+ref/
+shots/
+node_modules/
+*.zip
