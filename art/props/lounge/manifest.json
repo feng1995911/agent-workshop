@@ -1,0 +1,80 @@
+{
+  "room": "lounge",
+  "cell": 128,
+  "items": [
+    {
+      "name": "sofa",
+      "file": "sofa.png",
+      "size": [
+        480,
+        216
+      ],
+      "foot": [
+        3.6,
+        0.9
+      ],
+      "anchor": [
+        240,
+        208
+      ],
+      "seats": [
+        86,
+        240,
+        394
+      ]
+    },
+    {
+      "name": "bench",
+      "file": "bench.png",
+      "size": [
+        480,
+        184
+      ],
+      "foot": [
+        3.6,
+        0.7
+      ],
+      "anchor": [
+        240,
+        176
+      ],
+      "seats": [
+        86,
+        240,
+        394
+      ]
+    },
+    {
+      "name": "tea_table",
+      "file": "tea_table.png",
+      "size": [
+        432,
+        136
+      ],
+      "foot": [
+        3.2,
+        0.5
+      ],
+      "anchor": [
+        216,
+        128
+      ]
+    },
+    {
+      "name": "coffee_machine",
+      "file": "coffee_machine.png",
+      "size": [
+        128,
+        216
+      ],
+      "foot": [
+        1,
+        0.7
+      ],
+      "anchor": [
+        64,
+        208
+      ]
+    }
+  ]
+}

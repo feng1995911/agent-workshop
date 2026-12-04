@@ -14,8 +14,10 @@ ROOM_ITEMS = {
     "unity": set("dev_desk team_desk chair whiteboard vr_pad headset_stand camera photo_slot plant plate".split()),
     "human": set("standing_desk user_chair tray_green tray_orange tray_pink tray_purple can".split()),
     "feishu": {"col_desk_a", "col_desk_b"},
+    "plan": {"command_desk", "pick_table", "expert_desk", "expert_chair", "cushion", "inbox", "blueprints"},
+    "lounge": {"sofa", "bench", "tea_table", "coffee_machine"},
 }
-TILE_NAMES = ("mint_mat", "esd_blue", "peach_carpet", "corridor", "feishu_floor")
+TILE_NAMES = ("mint_mat", "esd_blue", "peach_carpet", "corridor", "feishu_floor", "plan_floor", "lounge_floor")
 MIN_PADDING = 4
 MAX_SEAM_DELTA = 6
 MAX_OUTLINE_RATIO = 1.5

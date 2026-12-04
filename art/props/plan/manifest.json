@@ -1,0 +1,126 @@
+{
+  "room": "plan",
+  "cell": 128,
+  "items": [
+    {
+      "name": "command_desk",
+      "file": "command_desk.png",
+      "size": [
+        720,
+        240
+      ],
+      "foot": [
+        5.4,
+        0.9
+      ],
+      "anchor": [
+        360,
+        232
+      ],
+      "seats": [
+        185,
+        360,
+        535
+      ]
+    },
+    {
+      "name": "pick_table",
+      "file": "pick_table.png",
+      "size": [
+        392,
+        152
+      ],
+      "foot": [
+        2.8,
+        0.65
+      ],
+      "anchor": [
+        196,
+        144
+      ]
+    },
+    {
+      "name": "expert_desk",
+      "file": "expert_desk.png",
+      "size": [
+        224,
+        200
+      ],
+      "foot": [
+        1.5,
+        0.55
+      ],
+      "anchor": [
+        112,
+        192
+      ],
+      "seats": [
+        105
+      ]
+    },
+    {
+      "name": "expert_chair",
+      "file": "expert_chair.png",
+      "size": [
+        128,
+        216
+      ],
+      "foot": [
+        1,
+        1
+      ],
+      "anchor": [
+        64,
+        208
+      ]
+    },
+    {
+      "name": "cushion",
+      "file": "cushion.png",
+      "size": [
+        128,
+        72
+      ],
+      "foot": [
+        1,
+        0.6
+      ],
+      "anchor": [
+        64,
+        64
+      ]
+    },
+    {
+      "name": "inbox",
+      "file": "inbox.png",
+      "size": [
+        96,
+        128
+      ],
+      "foot": [
+        0.6,
+        0.5
+      ],
+      "anchor": [
+        48,
+        120
+      ]
+    },
+    {
+      "name": "blueprints",
+      "file": "blueprints.png",
+      "size": [
+        104,
+        152
+      ],
+      "foot": [
+        0.7,
+        0.7
+      ],
+      "anchor": [
+        52,
+        144
+      ]
+    }
+  ]
+}
