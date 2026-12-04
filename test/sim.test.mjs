@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createSim } from '../src/sim.mjs';
 import { fitView, projectWith, flowArrowStart, FLOW_GAP } from '../src/camera.mjs';
-import { BOUNDS, ROOMS, L as LAYOUT, FLOW, roomAt } from '../src/layout.mjs';
+import { BOUNDS, ROOMS, L as LAYOUT, FLOW, roomAt, blocked } from '../src/layout.mjs';
 import { tagItems, tagName, layoutTags, overlapRatio } from '../src/tags.mjs';
 import { MAIN, AUX, MASTER, SLOTDOORS, rows as LAYOUT_ROWS } from '../tools/layout-check.mjs';
 import { FAMILY_OF, MODEL_OF, PARAMS, DRONE } from '../src/params.mjs';
@@ -1001,7 +1001,48 @@ test('T61 无人机送单：给了 P.drone，3 格以上的时长 = 0.25 + 距�
   assert.ok(nd > 100 && n >= nd, `飞了 ${n} 趟，无人机 ${nd} 趟`);
 });
 
+// 指纹重录过一次（铺开第二批）：休息角补位子、项目经理改固定巡视点和调流程的点、Bugbot 改站桌子右前方，模拟的走法变了；
+// 另修了一处：刚派了活的同一帧又被叫去休息时，去休息角的路线会盖掉去干活的路线。
+// 原来是 f4f2d6b6、15994217。
 test('T62 不给无人机参数：模拟和加无人机之前一模一样（两个种子各跑 900 秒，逐帧的位置、状态、飞行时长揉成的指纹不变）', () => {
-  assert.equal(digest(7, 900), 'f4f2d6b6');
-  assert.equal(digest(11, 900), '15994217');
+  assert.equal(digest(7, 900), '1afbd5d8');
+  assert.equal(digest(11, 900), '16349e47');
+});
+
+test('T63 休息角不叠人：来休息的本体各占一个位子（不重号、停在自己的位子上），满了就留在岗位上；没人停在门口；位子彼此相隔 1.15 格以上；没人在休息角里干活', () => {
+  const LG = LAYOUT.lounge;
+  for (let i = 0; i < LG.spots.length; i++) for (let j = i + 1; j < LG.spots.length; j++) {
+    const d = Math.hypot(LG.spots[i].x - LG.spots[j].x, LG.spots[i].y - LG.spots[j].y);
+    if (i >= LG.sitN || j >= LG.sitN || Math.abs(LG.spots[i].y - LG.spots[j].y) < 0.01) assert.ok(d >= 1.15 - 1e-9, `位子 ${i}、${j} 只隔 ${d.toFixed(2)} 格`);
+  }
+  const fast = { pace: { base: 4, per: 1.5, over: 3, max: 30, pauseAt: 20, resumeAt: 16, jitter: 0.15 } };
+  for (const [seed, params] of [[41, {}], [99, {}], [1, fast], [7, fast]]) {   // 种子 99 原来在 886 秒碰上「刚派活又被叫去休息」
+    const sim = createSim({ seed, content, auto: true, firstAuto: 1, params }), S = sim.S;
+    for (let i = 0; i < 9000; i++) {
+      sim.step(0.1);
+      const here = S.actors.filter(a => (a.atLounge || a.toLounge) && !a.clone);
+      const ks = here.map(a => a.loungeSpot);
+      assert.equal(new Set(ks).size, ks.length, `种子 ${seed} ${S.t.toFixed(1)}s 两个人占了同一个位子：${here.map(a => a.id + ':' + a.loungeSpot).join(' ')}`);
+      for (const a of here) assert.ok(a.loungeSpot != null && a.loungeSpot < LG.spots.length);
+      for (const a of S.actors.filter(a => a.atLounge)) { const q = LG.spots[a.loungeSpot]; assert.ok(Math.hypot(a.x - q.x, a.y - q.y) < 0.05 || a.moving, `${a.id} 没停在自己的位子上`); }
+      const work = S.actors.filter(a => a.act && !a.moving && roomAt(a.x, a.y) && roomAt(a.x, a.y).id === 'lounge');   // 刚派了活的同一帧又被叫去休息：路线被盖掉，人走到休息角在那里干活
+      assert.equal(work.length, 0, `种子 ${seed} ${S.t.toFixed(1)}s 有人在休息角里干活：${work.map(a => a.id + ' ' + a.act).join(' ')}`);
+      const still = S.actors.filter(a => !a.clone && !a.moving && Math.hypot(a.x - LG.door.x, a.y - LG.door.y) < 0.3);
+      assert.equal(still.length, 0, `种子 ${seed} ${S.t.toFixed(1)}s 有人停在休息角门口：${still.map(a => a.id).join(' ')}`);
+    }
+  }
+});
+
+test('T64 项目经理只停在固定的点：看板墙下调流程，或者各房间两三个巡视点；巡视点都在各自房间里、不在家具占地里', () => {
+  const ok = [LAYOUT.plan.boardFront, ...Object.values(LAYOUT.mikaSpots).flat()];
+  for (const [r, ps] of Object.entries(LAYOUT.mikaSpots)) for (const q of ps) { const rm = roomAt(q.x, q.y); assert.ok(rm && rm.id === r && !blocked(q.x, q.y), `${r} 的巡视点 (${q.x}, ${q.y}) 不在这间房里或在家具占地里`); }
+  for (const r of LAYOUT.mikaStops) assert.ok(LAYOUT.mikaSpots[r] && LAYOUT.mikaSpots[r].length >= 1, `${r} 没有巡视点`);
+  const sim = createSim({ seed: 5, content, auto: true, firstAuto: 1 }), S = sim.S, m = S.actors.find(a => a.id === 'mika');
+  let stops = 0, was = true;
+  for (let i = 0; i < 9000; i++) {
+    sim.step(0.1);
+    if (!m.moving && was && !m.down && !m.stuck) { stops++; assert.ok(ok.some(q => Math.hypot(m.x - q.x, m.y - q.y) < 0.05), `项目经理停在 (${m.x.toFixed(2)}, ${m.y.toFixed(2)})，不是固定的点`); }
+    was = m.moving;
+  }
+  assert.ok(stops > 20, `只停了 ${stops} 次`);
 });

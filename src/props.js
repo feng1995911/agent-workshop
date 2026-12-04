@@ -93,32 +93,60 @@ function props() {
   // ③ 方案室：看板墙、多屏桌、收件盘、两位军师的位子
   add(0.01, drawBoard, 'board', 'board');
   add(L.plan.desk.y1, () => {
-    const d = L.plan.desk, r = solid(d, 0.8, '#d9b98a'), on = leadsBusy();
+    const d = L.plan.desk, on = leadsBusy(), it = artProp('plan', 'command_desk');
+    if (it) { artGroundShadow(d.x0, d.y0, d.x1, d.y1); return artPlace(it, (d.x0 + d.x1) / 2, d.y1, 0, (d.x1 - d.x0) / it.foot[0]); }   // 第二版：指挥台的图（主程站在它后面）
+    const r = solid(d, 0.8, '#d9b98a');
     for (let i = 0; i < 3; i++) { const x = d.x0 + 0.4 + i * 1.7; monitor(x, x + 1.2, d.y0 + 0.2, 0.8, on, i % 2 ? '#9fdcf0' : '#bff0c8'); }
     return r;
   }, 'zone', 'plan');
-  add(5.5, () => solid({ x0: 17.3, y0: 4.9, x1: 18.2, y1: 5.5 }, 0.6, '#f3eee4'), 'zone', 'plan');
-  for (const p of L.plan.advisors) add(p.y - 0.05, () => ellipseAt(p.x, p.y, 0.02, 0.55, 0.4, '#d9ccf2', 'rgba(58,51,64,.3)'));
+  add(5.5, () => {                                                          // 收件盘
+    const it = artProp('plan', 'inbox'); if (it) { artGroundShadow(17.45, 5.05, 18.05, 5.5, 0.2); return artPlace(it, 17.75, 5.5, 0, 1); }
+    return solid({ x0: 17.3, y0: 4.9, x1: 18.2, y1: 5.5 }, 0.6, '#f3eee4');
+  }, 'zone', 'plan');
+  // 图纸桶：放在右后角的墙根（看板墙右边、军师后面），不挡路
+  if (artProp('plan', 'blueprints')) add(0.85, () => { artGroundShadow(26.25, 0.45, 26.85, 0.85, 0.18); artPlace(artProp('plan', 'blueprints'), 26.55, 0.85, 0, 1); return null; });
+  const advBack = ART.on && artProp('plan', 'expert_chair') && artExpertDesk() ? ART_ADV_BACK : 0;
+  for (const p of L.plan.advisors) add(p.y - advBack - 0.05, () => {        // 军师站的软垫（第二版有专家的高背椅时往后挪一点，和站点表一致）
+    const it = artProp('plan', 'cushion'), back = advBack;
+    if (it) { artPlace(it, p.x, p.y - back + it.foot[1] / 2, 0, 1); return null; }
+    ellipseAt(p.x, p.y, 0.02, 0.55, 0.4, '#d9ccf2', 'rgba(58,51,64,.3)');
+  });
   // 方案评选桌：几份方案摆开（主程的、军师的对照、专家的），评完专家那份盖「推荐」
   add(L.plan.picktable.y1, () => {
-    const d = L.plan.picktable, r = solid(d, 0.8, '#e8d2a8'), busy = actAt('picktable').length;
+    const d = L.plan.picktable, busy = actAt('picktable').length, it = artProp('plan', 'pick_table');
     const pf = S.fx.filter(f => f.k === 'pick' && S.t - f.t < 4).pop();
-    if (busy || pf) {
-      [['#ffd9a8', 0], ['#e2d6fb', 1], ['#ffe58a', 2]].forEach(([c, i]) => { const x = d.x0 + 0.35 + i * 0.85; box(x, d.y0 + 0.15, x + 0.6, d.y0 + 0.5, 0.03, c, shade(c, -0.2), 0.8); });
-      if (pf) { const [bx, by] = project(d.x0 + 0.35 + 2 * 0.85 + 0.3, d.y0 + 0.3, 1.05); pill(C.ui.pickBadge, bx, by - k * 0.25, Math.max(8, k * 0.3), '#ff6b6b', '#fff', '#fff'); }
+    let r;
+    if (it) {                                                                 // 第二版：评选桌的图；几份方案照旧程序画，摊在桌面上（图里桌面在第 12～55 行）
+      const sc = (d.x1 - d.x0) / it.foot[0], cx = (d.x0 + d.x1) / 2;
+      artGroundShadow(d.x0, d.y0, d.x1, d.y1); r = artPlace(it, cx, d.y1, 0, sc);
+      if (busy || pf) [['#ffd9a8', -112], ['#e2d6fb', 0], ['#ffe58a', 112]].forEach(([c, px], i) => {
+        const [qx, qy, f] = artPt(it, cx, d.y1, sc, it.anchor[0] + px, 33), w = 74 * f, h = 30 * f;
+        rr(qx - w / 2, qy - h / 2, w, h, 2 * f); fillStroke(c, 'rgba(74,59,79,.7)', Math.max(1, 2 * f));
+        ctx.fillStyle = 'rgba(74,59,79,.35)'; for (let j = 0; j < 2; j++) ctx.fillRect(qx - w * 0.32, qy - h * 0.18 + j * h * 0.32, w * 0.64, Math.max(1, 2.5 * f));
+        if (pf && i === 2) pill(C.ui.pickBadge, qx, qy - h - k * 0.2, Math.max(8, k * 0.3), '#ff6b6b', '#fff', '#fff');
+      });
+    } else {
+      r = solid(d, 0.8, '#e8d2a8');
+      if (busy || pf) {
+        [['#ffd9a8', 0], ['#e2d6fb', 1], ['#ffe58a', 2]].forEach(([c, i]) => { const x = d.x0 + 0.35 + i * 0.85; box(x, d.y0 + 0.15, x + 0.6, d.y0 + 0.5, 0.03, c, shade(c, -0.2), 0.8); });
+        if (pf) { const [bx, by] = project(d.x0 + 0.35 + 2 * 0.85 + 0.3, d.y0 + 0.3, 1.05); pill(C.ui.pickBadge, bx, by - k * 0.25, Math.max(8, k * 0.3), '#ff6b6b', '#fff', '#fff'); }
+      }
     }
     const [lx, ly] = project((d.x0 + d.x1) / 2, d.y1, 0.02); pill(C.stations.picktable.name, lx, ly + k * 0.3, Math.max(7, k * 0.25), '#fffdf7', INK, 'rgba(58,51,64,.4)');
     return r;
   }, 'station', 'picktable');
-  // 专家-Fable 的位子：小桌、金色奖杯（P1 小摆设）、软垫
-  add(L.plan.expertDesk.y1, () => {
+  // 专家-Fable 的位子：小桌、金色奖杯（P1 小摆设）、软垫。第二版有图时：高背椅在她身后、小桌在她前面（只动画法，见 artExpertDesk）
+  const exD = ART.on && artExpertDesk(), exChair = ART.on && artProp('plan', 'expert_chair');
+  if (exD) add(exD.y1, () => { const it = artProp('plan', 'expert_desk'); artGroundShadow(exD.x0, exD.y0, exD.x1, exD.y1); return artPlace(it, (exD.x0 + exD.x1) / 2, exD.y1, 0, (exD.x1 - exD.x0) / it.foot[0]); }, 'actor', 'expert');
+  if (exD && exChair) { const s0 = artSpotList().find(e => e.at === L.plan.expertSeat), q = s0 ? s0.to(0) : L.plan.expertSeat; add(q.y - ART_CHAIR_BACK, () => { const y = q.y - ART_CHAIR_BACK; artGroundShadow(q.x - 0.4, y - 0.7, q.x + 0.4, y, 0.2); artPlace(exChair, q.x, y, 0, 1); return null; }); }
+  if (!exD) add(L.plan.expertDesk.y1, () => {
     const d = L.plan.expertDesk, r = solid(d, 0.7, '#7a2f5a');
     const [cx, cy] = project(d.x0 + 0.35, d.y0 + 0.25, 0.72); ctx.fillStyle = '#f2c14e'; ctx.strokeStyle = OUT; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(cx - k * 0.14, cy - k * 0.36); ctx.lineTo(cx + k * 0.14, cy - k * 0.36); ctx.lineTo(cx + k * 0.08, cy - k * 0.12); ctx.lineTo(cx - k * 0.08, cy - k * 0.12); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillRect(cx - k * 0.03, cy - k * 0.12, k * 0.06, k * 0.1); ctx.fillRect(cx - k * 0.1, cy - k * 0.03, k * 0.2, k * 0.04);
     box(d.x1 - 0.65, d.y0 + 0.1, d.x1 - 0.15, d.y0 + 0.4, 0.05, '#fff3d6', '#e0c890', 0.7);
     return r;
   }, 'actor', 'expert');
-  add(L.plan.expertSeat.y - 0.05, () => ellipseAt(L.plan.expertSeat.x, L.plan.expertSeat.y, 0.02, 0.5, 0.36, '#f2d38a', 'rgba(58,51,64,.3)'));
+  if (!(exD && exChair)) add(L.plan.expertSeat.y - 0.05, () => ellipseAt(L.plan.expertSeat.x, L.plan.expertSeat.y, 0.02, 0.5, 0.36, '#f2d38a', 'rgba(58,51,64,.3)'));
   // 资料室：七排货架
   for (const [key, s] of Object.entries(L.data.shelves)) add(s.y1, () => {
     const [col, ic] = SHELF_LOOK[key], busy = actAt('shelf:' + key).length;
@@ -151,10 +179,18 @@ function props() {
     if (i === 1) { const [lx, ly] = project((d.x0 + d.x1) / 2, d.y1, 0.02); pill(C.stations.worktree.name, lx, ly + k * 0.3, Math.max(7, k * 0.25), '#fffdf7', INK, 'rgba(58,51,64,.4)'); }
     return r;
   }, 'station', 'worktree:' + i));
-  // 休息角
-  add(L.lounge.sofa.y1, () => { const s = L.lounge.sofa; solid({ x0: s.x0, y0: s.y0 - 0.3, x1: s.x1, y1: s.y0 }, 1.05, '#a37cb8'); return solid(s, 0.5, '#c9a3d9'); }, 'zone', 'lounge');
-  add(L.lounge.coffee.y1, () => { const c = L.lounge.coffee, r = solid(c, 1.3, '#5b5560'); const [sx, sy] = project((c.x0 + c.x1) / 2, (c.y0 + c.y1) / 2, 1.5 + (NOW % 1.5) * 0.5); ctx.globalAlpha = 0.5 * (1 - (NOW % 1.5) / 1.5); text('~', sx, sy, k * 0.6, '#999'); ctx.globalAlpha = 1; return r; }, 'zone', 'lounge');
-  for (const [role, p] of Object.entries(L.lounge.seats)) if (role !== 'bench') add(p.y - 0.05, () => { ellipseAt(p.x, p.y, 0, 0.45, 0.32, '#e7d3b8', 'rgba(58,51,64,.25)'); });
+  // 休息角（第二批）：后墙一张沙发、中间一条替补席长凳，各自前面一张茶几；咖啡机在右后角。有图用图，没图程序画同样占地的
+  const LG = L.lounge, lp = (name, o, fb) => add(o.y1, () => {
+    const it = artProp('lounge', name);
+    if (it) { artGroundShadow(o.x0, o.y0, o.x1, o.y1, 0.2); return artPlace(it, (o.x0 + o.x1) / 2, o.y1, 0, (o.x1 - o.x0) / it.foot[0]); }
+    return fb(o);
+  }, ...(name === 'bench' && artProp('lounge', 'bench') ? ['actor', 'bench'] : ['zone', 'lounge']));   // 点替补席长凳出「替补席」的说明
+  lp('sofa', LG.sofa, o => { solid({ x0: o.x0, y0: o.y0, x1: o.x1, y1: o.y0 + 0.25 }, 1.05, '#a37cb8'); return solid({ x0: o.x0, y0: o.y0 + 0.25, x1: o.x1, y1: o.y1 }, 0.5, '#c9a3d9'); });
+  lp('bench', LG.bench, o => { solid({ x0: o.x0, y0: o.y0, x1: o.x1, y1: o.y0 + 0.15 }, 0.85, '#b08a5e'); return solid({ x0: o.x0, y0: o.y0 + 0.15, x1: o.x1, y1: o.y1 }, 0.45, '#c9a77a'); });
+  for (const o of [LG.tea, LG.tea2]) lp('tea_table', o, o => solid(o, 0.45, '#d9b98a'));
+  lp('coffee_machine', LG.coffee, o => solid(o, 1.3, '#5b5560'));
+  add(LG.coffee.y1 + 0.001, () => { const c = LG.coffee, [sx, sy] = project((c.x0 + c.x1) / 2, (c.y0 + c.y1) / 2, 1.5 + (NOW % 1.5) * 0.5); ctx.globalAlpha = 0.5 * (1 - (NOW % 1.5) / 1.5); text('~', sx, sy, k * 0.6, '#999'); ctx.globalAlpha = 1; });
+  if (!(ART.on && artProp('lounge', 'tea_table'))) for (const p of LG.spots.slice(0, LG.sitN)) add(p.y - 0.05, () => { ellipseAt(p.x, p.y, 0, 0.45, 0.32, '#e7d3b8', 'rgba(58,51,64,.25)'); });   // 第一版：坐的六个位子在茶几前面放坐垫
   // ⑤ Unity 项目：开发区（靠走廊）+ 隔板（下实上玻璃，留门洞）+ 实测间（头显台、录屏灯、出图口）
   L.slots.forEach((sl, i) => {
     const t = S.slots[i], r = ROOM[sl.room];
@@ -376,8 +412,9 @@ function props() {
 }
 function leadsBusy() { return SIM.S.actors.some(a => a.role === 'lead' && a.act); }
 
+// 看板墙：第二版主程站在指挥台后面时，下沿从 0.35 抬到 1.1，站着的人的头不盖住它
 function drawBoard() {
-  const S = SIM.S, bd = L.plan.board, r = face(bd.x0, bd.x1, 0, 0.35, 2.15, '#fffdf7', INK, 0.08), [x0, y0, w, h] = r;
+  const S = SIM.S, bd = L.plan.board, up = ART.on && artProp('plan', 'command_desk'), r = face(bd.x0, bd.x1, 0, up ? 1.1 : 0.35, 2.15, '#fffdf7', INK, 0.08), [x0, y0, w, h] = r;
   const cw = w / 10, live = new Set();
   C.statuses.forEach((st, i) => {
     const x = x0 + i * cw; ctx.fillStyle = i % 2 ? 'rgba(58,51,64,.04)' : 'rgba(58,51,64,.09)'; ctx.fillRect(x + 1, y0 + 2, cw - 2, h - 4);

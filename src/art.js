@@ -142,6 +142,8 @@ function artFloors(r) {
     return true;
   }
   if (r.zone === 'feishu') return artTile('feishu_floor', r.x0, r.y0, r.x1, r.y1);   // 飞书群：浅蓝灰地毯；墙和群聊大屏照旧程序画
+  if (r.zone === 'plan') return artTile('plan_floor', r.x0, r.y0, r.x1, r.y1);        // 方案室：暖色木地板
+  if (r.zone === 'lounge') return artTile('lounge_floor', r.x0, r.y0, r.x1, r.y1);    // 休息角：短绒地毯
   return false;
 }
 // 中间一段走道：用户的工位和 Unity 项目之间（排队区、测试准备区、审查台和四间 Unity 项目之间那条竖廊）
@@ -206,6 +208,8 @@ function artPose(a, e) {
   const P = e.poses;
   if (a.down && P.down) return 'down';
   if (a.moving && !(a.role === 'human' && a.seated)) { const i = Math.floor(NOW * 4 + artPh(a) * 2) % 2; return P['walk_' + (i + 1)] ? 'walk_' + (i + 1) : 'stand'; }   // 用户坐下那一刻模拟还没清 moving，按坐着算
+  const st = artStation(a);                                                  // 站点表：主程在指挥台后举指挥棒、专家坐在小桌后、休息角坐在茶几后
+  if (st && st.pose && P[st.pose] && !(a.stuck && st.pose === 'act')) return st.pose;
   if (artSeated(a) && P.sit) return a.role === 'human' && a.act && P.act ? 'act' : 'sit';   // 用户坐着处理件：抬手指点；手上没件：手放膝上
   if (a.act && !a.stuck && !a.down && artSig(a) && P.act) return 'act';
   return P.stand ? 'stand' : P.sit ? 'sit' : Object.keys(P)[0];               // 只画了一帧的（同事只有 sit）就用那一帧
@@ -237,6 +241,7 @@ function artSeatSpot(a) {
   if (a.role === 'human') return a.seated && artProp('human', 'user_chair') ? { x: L.human.chair.x, y: artSeatY() } : null;
   if (artColSeated(a)) return artColSeat(a);
   if (a.role === 'review' && !a.moving) for (const sl of L.slots) if (Math.hypot(a.x - sl.rev.x, a.y - sl.rev.y) < 0.15) return { x: sl.rev.x + 0.25, y: sl.rev.y + 0.3 };   // 审查站在长桌右端外侧，别压住桌角；往前半步，头顶的图标不碰墙根的盆栽
+  const st = artStation(a); if (st) return st.at;                            // 站点表（方案室、休息角）
   if (!artSeated(a)) return null;
   const [sl, k] = artSlotSeat(a);
   return artTeamSeats(sl)[k];
@@ -247,6 +252,7 @@ function artBlock(x, y, w, h) { if (ART.on) ART.blocks.push({ x, y, w, h }); }
 function artFrame() {
   ART.blocks.length = 0;
   if (!ART.on) return;
+  artStationFrame();
   const dt = Math.min(0.1, Math.max(0, NOW - ART.lastT)); ART.lastT = NOW;
   for (const a of SIM.S.actors) {
     const sp = artSeatSpot(a);
@@ -263,6 +269,75 @@ function actorXY(a) {
 }
 // 排序键：坐着的人紧跟在自己的椅子后面、桌子前面画（椅子、人、桌子）
 function actorKey(a) { const sp = artSeatSpot(a); return sp ? sp.y + 0.01 : actorXY(a).y + 0.01; }
+
+// ---------- 站点表：模拟里的站点 → 画的位置和姿势（第二批） ----------
+// 人停在模拟里某个站点上（离它不到 r 格、没在走）时，画的时候平滑挪到表里的位置、换成表里的姿势（actorXY 负责过渡）；模拟坐标不动。
+// 同一个站点来了第二、第三个人（分身），按到的先后依次往旁边错 1.2 格（dx：往哪边错，0 表示左右交替）。
+// 每项：at 模拟里的点；to(k) 第 k 个人画在哪；pose 姿势（不写就照原来的规矩）；need 这几件家具的图都到了才这么摆，
+// 没到就照旧按模拟坐标画（家具也照旧程序画）；tag 名牌的世界 y；icon 头顶图标画在哪 [y, z]；clip() 点击区只算这条屏幕线以上；
+// hold 手上的单子放在哪 [y, z]（站在桌后的人举在头顶会盖住脸，改成立在桌子前沿）。
+// 这一批填方案室和休息角，后面几间往表里加。
+const ART_SPREAD = 1.2, ART_ADV_BACK = 0.35, ART_CHAIR_BACK = 0.3;   // 军师软垫往后挪、专家的高背椅在她身后多远（格）
+function artSpotList() {
+  if (ART.spots) return ART.spots;
+  const out = [], P = L.plan, LG = L.lounge;
+  const spread = (x, y, dx) => k => ({ x: x + (dx ? dx * k : (k % 2 ? 1 : -1) * Math.ceil(k / 2)) * ART_SPREAD, y });
+  const deskPx = (it, d, px) => (d.x0 + d.x1) / 2 + (px - it.anchor[0]) / 128 * ((d.x1 - d.x0) / it.foot[0]);
+  const behind = (it, d) => (d.x1 - d.x0) / it.foot[0] * it.foot[1] + 0.3;   // 人的脚落在桌子正面后面多少格：桌深 + 离后沿 0.3 格
+  const topY = (d, it, h) => () => project((d.x0 + d.x1) / 2, d.y1, 0)[1] - (it.foot[1] * YS + h * ZS) * cam.k;   // 桌面后沿在屏幕上的 y
+  // 方案室：主程和分身站在指挥台后面，桌子挡住腰以下，脸朝观众，举着指挥棒；三个座位按清单的 seats 摆（第四个在桌子左外侧，照旧站着）
+  const cd = artProp('plan', 'command_desk');
+  if (cd && Array.isArray(cd.seats) && cd.seats.length >= 3) {
+    const d = P.desk, by = d.y1 - behind(cd, d), order = [0, 1, 2].sort((i, j) => P.seats[i].x - P.seats[j].x), px = cd.seats.slice().sort((u, v) => u - v);
+    order.forEach((si, n) => {
+      const x = deskPx(cd, d, px[n]);
+      out.push({ at: P.seats[si], to: spread(x, by, 0), pose: 'act', tag: d.y1 - 0.3 + (n === 1 ? 0.53 : 0), icon: [d.y1, 0.34], clip: topY(d, cd, 0.8), hold: [d.y1 - 0.05, 0.62] });
+    });
+  }
+  // 方案评选桌：主程、专家照旧站在桌后；分身来了往两边错开（主程往左、专家往右）
+  out.push({ at: P.pickLead, to: spread(P.pickLead.x, P.pickLead.y, -1) }, { at: P.pickExpert, to: spread(P.pickExpert.x, P.pickExpert.y, 1) });
+  // 专家坐在自己的小桌后面，身后是高背椅（只动画法：小桌画在她的模拟座位前面，见 artExpertDesk）；她的分身待命时站在小桌左边
+  const ed = artProp('plan', 'expert_desk'), ex = artExpertDesk();
+  if (ed && ex) {
+    const sx = deskPx(ed, ex, Array.isArray(ed.seats) && ed.seats.length ? ed.seats[0] : ed.anchor[0]);
+    out.push({ at: P.expertSeat, to: spread(sx, ex.y1 - behind(ed, ex), 1), pose: 'sit', tag: ex.y1 - 0.3, icon: [ex.y1, 0.3], clip: topY(ex, ed, 0.7), hold: [ex.y1 - 0.05, 0.62] });
+    out.push({ at: { x: P.expertSeat.x - 0.8, y: P.expertSeat.y + 0.4 }, to: spread(ex.x0 - 0.75, ex.y1 - 0.5, -1) });
+  }
+  // 两位军师照旧站在各自的软垫上；专家的高背椅比她的头高出一截，软垫画的时候往后挪一点，椅背不顶到军师的脚
+  if (ed && ex && artProp('plan', 'expert_chair')) for (const q of P.advisors) out.push({ at: q, to: spread(q.x, q.y - ART_ADV_BACK, 0) });
+  // 休息角：沙发、长凳上坐三个人，前面的茶几挡住腿和鞋（脚底落在茶几正面底边上方 67 像素）；模拟里他们站在茶几前面，画的时候挪到茶几后面坐下
+  const tt = artProp('lounge', 'tea_table');
+  for (const [name, tea, first] of [['sofa', LG.tea, 0], ['bench', LG.tea2, 3]]) {
+    const it = artProp('lounge', name), f = LG[name]; if (!it || !tt) continue;
+    const seats = Array.isArray(it.seats) && it.seats.length >= 3 ? it.seats : [it.anchor[0] - 154, it.anchor[0], it.anchor[0] + 154];
+    const y = tea.y1 - 67 / 128 / YS;
+    // 名牌：长凳上的放在前面茶几的正面下沿；沙发上的放在头顶上方的后墙上（放茶几下沿会落在长凳那排人的脸上），中间那位再往上错开一行
+    const tag = i => first ? tea.y1 - 0.3 + (i === 1 ? 0.53 : 0) : y - 2.71 - (i === 1 ? 0.53 : 0);
+    for (let i = 0; i < 3; i++) out.push({ at: LG.spots[first + i], to: spread(deskPx(it, f, seats[i]), y, 1), pose: 'sit', tag: tag(i), clip: topY(tea, tt, 0.55) });
+  }
+  return (ART.spots = out);
+}
+// 替补席（只摆着的那位）：长凳的图到了，它就是那条长凳，不再单独画人和名牌
+function artBenchProp(a) { return a.role === 'bench' && !!artProp('lounge', 'bench'); }
+// 专家的小桌画在哪（只动画法）：布局里小桌在她座位后面 0.55 格，人坐在桌前就背对它；画的时候挪到座位前面，人坐在桌后
+function artExpertDesk() { const it = artProp('plan', 'expert_desk'); if (!it) return null; const s = L.plan.expertSeat, d = L.plan.expertDesk, w = d.x1 - d.x0, y1 = s.y + it.foot[1] + 0.3; return { x0: s.x - w / 2 + 0.05, x1: s.x + w / 2 + 0.05, y0: y1 - it.foot[1], y1 }; }
+// 每帧：谁停在哪个站点、第几个到的（先到的画在原位，后到的往旁边错）
+function artStationFrame() {
+  const L0 = artSpotList(), occ = new Map();
+  for (const a of SIM.S.actors) {
+    let e = null;
+    if (!a.moving) for (const s of L0) if (Math.abs(a.x - s.at.x) < 0.15 && Math.abs(a.y - s.at.y) < 0.15) { e = s; break; }
+    if (e !== a._stE) { a._stE = e; a._stAt = NOW; }
+    if (e) { if (!occ.has(e)) occ.set(e, []); occ.get(e).push(a); }
+  }
+  for (const L1 of occ.values()) { L1.sort((p, q) => p._stAt - q._stAt || (p.clone ? 1 : 0) - (q.clone ? 1 : 0)); L1.forEach((a, k) => { a._stK = k; }); }
+}
+// 这个人这一帧在站点表里的哪一项：{ at: 画的位置, pose, tag, icon, clip }，不在返回 null
+function artStation(a) {
+  if (!ART.on || !a._stE || a.moving) return null;
+  const e = a._stE, k = a._stK || 0;
+  return { at: e.to(k), pose: e.pose, tag: k ? null : e.tag, icon: e.icon, clip: k ? null : e.clip, hold: e.hold };
+}
 
 // ---------- 四间 Unity 项目 ----------
 // 开发区：一张团队长桌摆在三个座位前面，人坐在桌后、脸朝观众，每人面前一台背对观众的笔记本（STYLE 7.1）。
@@ -443,10 +518,13 @@ function artTagActor(a) {
   if (artColSeated(a)) { const d = artColDesk(a); return { ...a, x: q.x, y: d.y1 - 0.3 }; }          // 同事：名牌贴在桌子正面下沿
   const ss = artSeated(a) ? artSlotSeat(a) : null;
   if (ss) { const d = artTeamDesk(ss[0]); return { ...a, x: q.x, y: d.y1 - 0.3 + (ss[1] === 1 ? 0.53 : 0) }; }   // 名牌顶边贴着桌子正面下沿，中间那位下移一行
+  const st = artStation(a); if (st && st.tag != null) return { ...a, x: q.x, y: st.tag };
   return q === a ? a : { ...a, x: q.x, y: q.y };
 }
 // 坐在长桌后的人：点击区只算桌面以上露出来的那截，点桌子出桌子
 function artHitRect(a, r) {
+  const st = ART.on ? artStation(a) : null;
+  if (st && st.clip != null) return [r[0], r[1], r[2], Math.max(4, Math.min(r[1] + r[3], st.clip()) - r[1])];
   if (!ART.on || !artSeated(a) || a.role === 'human') return r;
   const cd = artColDesk(a), ss = cd ? null : artSlotSeat(a); if (!cd && !ss) return r;
   const bottom = Math.min(r[1] + r[3], cd ? artColDeskTopY(cd, a.desk) : artDeskTopY(ss[0]));
@@ -456,10 +534,17 @@ function artHitRect(a, r) {
 function artOverlayAt(a, z) {
   const q = actorXY(a);
   if (ART.on && artSeated(a) && a.role !== 'human') { const ss = artSlotSeat(a); if (ss) { const d = artTeamDesk(ss[0]); return project(q.x - 0.12, d.y1, d.h * 0.42); } }
+  const st = ART.on ? artStation(a) : null; if (st && st.icon) return project(q.x - 0.12, st.icon[0], st.icon[1]);   // 站在指挥台后的主程：图标画在台子正面，不盖看板墙
   return project(q.x, q.y, z);
 }
 // 落在 Unity 项目里的单子卡片：模拟的 tspot 在墙顶上方，画的时候往下挪到后墙面上（飞过来的路上逐渐挪过去，不跳）
 function artTicketXYZ(t) {
+  if (ART.on && t.loc.k === 'actor' && !t.fly) {                             // 拿在手上的单子：人画的位置挪了，单子跟着挪；站在桌后的放到桌子前沿
+    const a = SIM.A[t.loc.a]; if (!a) return [t.x, t.y, t.z];
+    const st = artStation(a), q = actorXY(a);
+    if (st && st.hold) return [q.x + 0.42, st.hold[0], st.hold[1] + (t.stack || 0) * 0.12];
+    return [t.x + q.x - a.x, t.y + q.y - a.y, t.z];
+  }
   if (!ART.on || t.loc.k !== 'slot' || t.fly) return [t.x, t.y, t.z];
   const sl = L.slots[t.loc.i], p = sl.tspot, w = Math.max(0, 1 - Math.hypot(t.x - p.x, t.y - p.y, t.z - p.z) / 1.5);
   const z = ((p.y - sl.y0) * YS - ART_SIGN.ticketBottom) / ZS;               // 卡片底边在墙根上方 0.22 格

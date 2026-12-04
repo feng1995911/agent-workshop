@@ -44,10 +44,12 @@
 不需要装任何依赖，有 Node.js 就行。
 
 ```
-node build.mjs               # 生成 dist/flow-town.html
+node build.mjs               # 生成 dist/flow-town.html（第一版）和 v2/（第二版：网页加贴图）
 node --test                  # 规则测试
 node tools/check-dist.mjs    # 成品自检：零外链、零位图、脚本能解析
 ```
+
+第二版的贴图在构建时先压成 256 色带透明的调色板 PNG（`art/tools/pack.py`，要 Python 和 Pillow，有 numpy 时画质更好；压好的放在 `art/.packed/`，只压新的和改过的）。调不到 Python 或没有 Pillow 就照旧拷原图，会打一行提示；原图总量超过 8 MB，自检过不了。
 
 带 `?debug=1` 打开页面，模拟的状态挂在 `window.__FT` 上。
 

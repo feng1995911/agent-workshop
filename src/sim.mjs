@@ -1,7 +1,7 @@
 // 纯模拟：不碰 DOM；随机数由种子决定；时间只由 step(dt) 推进。
 // 每条流程写成一个生成器（协程），每 yield 一次 = 等一帧。
 import { PARAMS, MODEL_OF, FAMILY_OF } from './params.mjs';
-import { L, route, roomAt, roomCenter, pathLen, blocked } from './layout.mjs';
+import { L, route, roomAt, pathLen } from './layout.mjs';
 
 export const STATUSES = ['backlog', 'plan', 'confirm', 'queued', 'todo', 'in_progress', 'in_review', 'iterate', 'merging', 'done'];
 export const SPEC_ROLES = ['fe_opus', 'logic_astra', 'senior_astra', 'fix_sol'];
@@ -74,7 +74,7 @@ export function createSim(opt = {}) {
   actor('human', 'human', L.human.chair, { noStick: true, seated: true, sp: 1 });
   actor('dog', 'dog', L.dogLoop[0], { noStick: true });
   actor('cat', 'cat', L.catLoop[0], { noStick: true });
-  if (opt.extras !== false) actor('bench', 'bench', L.lounge.seats.bench, { noStick: true, decor: true }); // P2：只摆着
+  if (opt.extras !== false) actor('bench', 'bench', L.lounge.benchSign, { noStick: true, decor: true }); // P2：只摆着（就是休息角那条替补席长凳）
   A.dog.speed = pathLen(L.dogLoop[0], [...L.dogLoop.slice(1), L.dogLoop[0]]) / P.dogLoop;
   A.cat.speed = pathLen(L.catLoop[0], [...L.catLoop.slice(1), L.catLoop[0]]) / P.catLoop;
 
@@ -136,7 +136,7 @@ export function createSim(opt = {}) {
       a = actor(`${role}~${++S.seq}`, m.role, o.seat ? L.plan.seats[o.seat] : standby(m), { clone: true, base: role, group: m.group, letter: LETTERS[li], ...o });
       a.speed = m.speed;
     }
-    a.busy = true; a.atLounge = false; a.toLounge = false; return a;
+    a.busy = true; a.atLounge = false; a.toLounge = false; a.loungeSpot = null; return a;
   }
   function* take(role, prio = 0) { // prio 高的插到前面（同级先到先得）
     const q = Q[role] || (Q[role] = []), tok = { prio };
@@ -154,14 +154,26 @@ export function createSim(opt = {}) {
     a.busy = false; a.act = null; a.prog = 0; a.tk = null; a.at = null; a.idleSince = S.t;
     a.path = route(a, standby(a)); log({ k: 'idle', a: a.id });
   }
-  // 空闲满 40 秒才去休息角（分身到了就收起来）
+  // 休息角的空位：先看这个岗位常坐的那个，再按「坐的先、站的后」找；都满了返回 null
+  function loungeSpot(a) {
+    const LG = L.lounge, taken = new Set(S.actors.filter(x => x !== a && (x.atLounge || x.toLounge) && x.loungeSpot != null).map(x => x.loungeSpot));
+    const pref = LG.seats[a.role];
+    for (const i of [...(pref != null ? [pref] : []), ...LG.spots.keys()]) if (!taken.has(i)) return i;
+    return null;
+  }
+  // 空闲满 40 秒才去休息角（分身到门口就收起来）；本体去自己的位子，八个位子都满了就留在岗位上，过会儿再看
   function idleCheck() {
     for (const a of S.actors) {
       if (a.busy || a.act || a.toLounge || a.atLounge || !a.model || a.role === 'mika' || a.role === 'bugbot' || a.role.startsWith('advisor') || a.role === 'expert') continue;
       if (S.t - a.idleSince < P.idleToLounge - 1e-9 || a.path.length) continue;
-      a.toLounge = true; log({ k: 'toLounge', a: a.id, idle: S.t - a.idleSince });
+      const k = a.clone ? null : loungeSpot(a);
+      if (!a.clone && k === null) continue;
+      a.toLounge = true; a.loungeSpot = k; log({ k: 'toLounge', a: a.id, idle: S.t - a.idleSince, spot: k });
       run((function* () {
-        const seat = !a.clone && L.lounge.seats[a.role] ? L.lounge.seats[a.role] : L.lounge.door;
+        // 协程下一步才开始跑：这一帧里人已经被派了活（claim 清了 toLounge），就别再去休息角，
+        // 不然这里设的路线会盖掉去干活的路线，人走到休息角，在那里干起活来（原来在门口合并、写审核汇总）
+        if (a.busy || !a.toLounge) return;
+        const seat = k !== null ? L.lounge.spots[k] : L.lounge.door;
         yield* walk(a, seat);
         if (a.busy) return;
         a.toLounge = false; a.atLounge = true;
@@ -904,11 +916,7 @@ export function createSim(opt = {}) {
     for (;;) {
       const r = pick(L.mikaStops);
       if (r === 'plan' && rnd() < 0.6) { yield* walk(m, L.plan.boardFront); m.face = 1; yield* work(m, 'tuning', 3); }
-      else {
-        const c = roomCenter(r); let q = null;
-        for (let k = 0; k < 8 && !q; k++) { const t = { x: c.x + rr(-2, 2), y: c.y + rr(-1, 1.5) }; if (roomAt(t.x, t.y) && !blocked(t.x, t.y)) q = t; }
-        yield* walk(m, q || c); yield* sleep(rr(1.5, 3));
-      }
+      else { yield* walk(m, pick(L.mikaSpots[r])); yield* sleep(rr(1.5, 3)); }   // 每间房两三个固定的巡视点，都在家具旁边
     }
   }
   run(humanLoop()); run(dogLoop()); run(catLoop()); run(mikaLoop()); run(gateLoop());

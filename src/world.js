@@ -42,11 +42,12 @@ function roomSign(r, hgt) {
   else if (r.zone === 'slot') label = C.ui.slot + ' ' + (r.slot + 1);
   else if (r.zone === 'human' || r.zone === 'gate' || r.zone === 'receipt') return;
   else label = C.zones[r.zone].name;
-  const [sx, sy] = project(r.x0 + 0.35, r.y0, hgt);
+  let [sx, sy] = project(r.x0 + 0.35, r.y0, hgt);
   const fs = Math.max(9, k * (r.zone === 'slot' ? 0.32 : 0.42));            // Unity 项目的门牌小一号，别盖住桌上的屏幕
   if (r.zone === 'slot' && artPlateAt(r, label, fs)) return;                // 第二版：木牌门牌，挂在后墙左上角
   ctx.font = `800 ${fs}px system-ui,"Microsoft YaHei",sans-serif`;
   const w = ctx.measureText(label).width + k * 0.5;
+  if (r.zone === 'lounge' && ART.on && artProp('lounge', 'sofa')) sx = project(r.x1 - 0.35, r.y0, hgt)[0] - w;   // 第二版休息角：门牌挂到后墙右边（咖啡机上方），左边留给沙发上那排人的名牌
   rr(sx, sy - k * 0.3, w, k * 0.6, k * 0.3); fillStroke(r.outside ? '#e8f1ff' : 'rgba(255,253,247,.95)', 'rgba(58,51,64,.4)', 1);
   text(label, sx + k * 0.25, sy, fs, r.outside ? '#2a55b8' : INK, 'left', 800);
 }
@@ -122,7 +123,7 @@ function battery(a) {
 // 名牌：每个 NPC 都带（分身也带）。位置由 tags.mjs 的纯函数排开，离本人远了拉一条细线
 function drawTags() {
   const S = SIM.S, sel = VIEW.sel && VIEW.sel.kind === 'actor' ? VIEW.sel.id : null;
-  const vis = S.actors.filter(a => { if (a.role === 'human' && !S.humanOn) return false; const [x, y] = project(a.x, a.y, 0); return x > -40 && x < W + 40 && y > -40 && y < H + 60; }); // 镜头外的不排
+  const vis = S.actors.filter(a => { if ((a.role === 'human' && !S.humanOn) || artBenchProp(a)) return false; const [x, y] = project(a.x, a.y, 0); return x > -40 && x < W + 40 && y > -40 && y < H + 60; }); // 镜头外的不排
   const tags = layoutTags(tagItems(vis.map(artTagActor), a => tagName(a, C.roles, C.ui), project, cam.k), { x0: 2, y0: 2, x1: W - 2, y1: H - 2 }, ART.blocks);   // 第二版：名牌让开门牌和后墙上的单子卡片（美术关着时这张表是空的）
   ctx.save();
   for (const t of tags) if (t.lead) {
@@ -265,6 +266,7 @@ function drawWorld() {
   D.push(...props());
   for (const a of S.actors) {
     if (a.role === 'human' && !S.humanOn) continue;
+    if (artBenchProp(a)) continue;                                           // 替补席：第二版长凳的图到了就是那条长凳（点长凳出它的说明）
     D.push({ key: actorKey(a), fn: () => {
       const q = actorXY(a), [sx, sy] = project(q.x, q.y, 0);
       ctx.save(); let al = a.clone ? Math.min(1, (S.t - a.born) * 2 + 0.2) : 1;   // 分身和本体画得一样，只在刚出现时淡入一下
@@ -274,7 +276,7 @@ function drawWorld() {
       hit('actor', a.id, artHitRect(a, [sx - u * 0.6, sy - u * ht - u * 0.1, u * 1.2, u * ht + u * 0.25]), 2);
     } });
   }
-  for (const t of S.tickets) if (!(t.loc.k === 'archive' && !t.fly) && !droneAir(t)) D.push({ key: t.y + 0.3, fn: () => drawTicket(t) });   // 吊在无人机下面的由无人机层画
+  for (const t of S.tickets) if (!(t.loc.k === 'archive' && !t.fly) && !droneAir(t)) D.push({ key: artTicketXYZ(t)[1] + 0.3, fn: () => drawTicket(t) });   // 吊在无人机下面的由无人机层画
   for (const b of S.bundles) if (!droneAir(b)) D.push({ key: b.y + 0.3, fn: () => drawBundle(b) });
   for (const o of S.reqs) if (!droneAir(o)) D.push({ key: o.y + 0.3, fn: () => drawReq(o) });
   D.sort((p, q) => p.key - q.key);

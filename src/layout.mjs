@@ -46,7 +46,8 @@ const groups = [0, 9, 18].map((y0, g) => {
   return {
     room: ROOMS[g].id, y0, desks,
     seats: desks.map(d => p((d.x0 + d.x1) / 2, d.y0 - 0.45)),              // 同事坐在桌后
-    talk: desks.map(d => p((d.x0 + d.x1) / 2 + 0.2, d.y1 + 0.75)),         // Bugbot 站在桌前说话
+    // Bugbot 站在桌子的右前方说话（第二批）：原来站在桌前正中，头顶举着的单子正好盖住桌后同事的脸
+    talk: desks.map(d => p(d.x1 + 0.3, d.y1 + 0.5)),
     bot: p(7.4, y0 + 7.0), win: p(8.4, y0 + 6.5),
   };
 });
@@ -75,7 +76,8 @@ export const L = {
     // 方案评选桌：主程站左边，专家站右边，都站在桌子后面，桌上几份方案看得见；专家平时坐在右下角自己的位子上
     picktable: { x0: 20.6, y0: 5.3, x1: 23.4, y1: 5.95 }, pickLead: p(21.2, 4.8), pickExpert: p(22.8, 4.8), expertSeat: p(25.7, 5.9), expertDesk: { x0: 25.0, y0: 4.85, x1: 26.5, y1: 5.35 },
     seats: [p(21.9, 3.15), p(20.3, 3.15), p(23.5, 3.15), p(18.4, 3.9)],
-    inbox: p(17.7, 5.2), front: p(21.9, 4.6), board: { x0: 17.5, x1: 26.5 }, boardFront: p(21.9, 4.2),
+    // 项目经理调流程：站在看板墙下、指挥台左边（第二批；原来在 (21.9, 4.2)，和送单、拆意见的点只差 0.4 格）
+    inbox: p(17.7, 5.2), front: p(21.9, 4.6), board: { x0: 17.5, x1: 26.5 }, boardFront: p(18.0, 1.6),
     advisors: [p(25.25, 3.7), p(26.45, 3.7)],
   },
   data: {
@@ -89,9 +91,20 @@ export const L = {
   queue: { lead: p(34.2, 5.4), pick: p(34.4, 4.6, 0.9), shelfRows: [[1.4, 2.0], [3.3, 3.9]], spot: (lane, i) => p(29.7 + (i % 7) * 0.8, (lane ? 3.65 : 1.75), 0.9 + Math.floor(i / 7) * 0.2),
     // 3 张工作树小桌：一张小桌一台笔记本，摆在两条排队线下面
     wt: [29.3, 30.85, 32.4].map(x => ({ desk: { x0: x, y0: 5.25, x1: x + 1.15, y1: 5.75 }, spot: p(x + 0.58, 5.5, 0.85), stands: [p(x + 0.58, 6.4), p(x + 0.15, 6.55), p(x + 1.0, 6.55)] })) },
+  // 休息角（第二批重新摆）：沙发靠后墙，前面一张茶几；中间一排替补席长凳，前面也是一张茶几；咖啡机在右后角。
+  // 八个位子：沙发三座、长凳三座（人坐在茶几后面，茶几挡住腿和鞋），咖啡机左边站一个，右边过道（门下面）站一个。
+  // 6×5 的房间排不下十三个：右边过道只有一格宽，站两个人就前后叠在一起；咖啡机右边、正前方都不能站。
+  // spots 是模拟里走到的点：坐的那六个在各自茶几前面（第二版画的时候挪到茶几后面坐下，见 art.js 的站点表），站的三个就是站的地方。
+  // seats：各岗位优先去哪个位子，被占了按「坐的先、站的后」找下一个空的；八个都满了就留在自己的岗位上待命，不去门口挤着。
+  // 分身照旧走到门口收起来（door）。专家不来休息角（模拟里排除），不给位子。
   lounge: {
-    sofa: { x0: 11.6, y0: 14.9, x1: 14.6, y1: 15.7 }, coffee: { x0: 15.6, y0: 14.6, x1: 16.6, y1: 15.3 }, door: p(16.3, 16.5),
-    seats: { fe_sonnet: p(12.0, 16.3), fe_opus: p(13.0, 16.3), logic_astra: p(14.0, 16.3), senior_astra: p(12.2, 17.9), fix_sol: p(13.6, 17.9), play: p(15.0, 17.9), expert: p(15.8, 16.9), bench: p(16.2, 18.4) },
+    sofa: { x0: 11.2, y0: 14.1, x1: 14.8, y1: 15.0 }, tea: { x0: 11.4, y0: 15.2, x1: 14.6, y1: 15.7 },
+    bench: { x0: 11.8, y0: 16.7, x1: 15.4, y1: 17.4 }, tea2: { x0: 12.0, y0: 17.6, x1: 15.2, y1: 18.1 },
+    coffee: { x0: 15.75, y0: 14.2, x1: 16.75, y1: 14.9 }, door: p(16.3, 16.5),
+    spots: [p(11.8, 16.2), p(13.0, 16.2), p(14.2, 16.2), p(12.4, 18.6), p(13.6, 18.6), p(14.8, 18.6), p(15.3, 14.65), p(16.3, 18.0)],
+    sitN: 6,                                                                 // 前六个是坐的
+    seats: { scout_sonnet: 0, scout_luna: 1, scout_haiku: 2, fe_opus: 3, logic_astra: 4, senior_astra: 5, fix_sol: 0, merge: 1, review: 2, fe_sonnet: 3, play: 4, lead: 5 },
+    benchSign: p(13.6, 17.05),                                               // 替补席（只摆着的那位）：就是这条长凳
   },
   human: {                                                                  // 开放工位：矮隔板围一圈，四面各留一个口
     // 椅子和桌子之间留出一格多：俯视时五星脚不被桌面挡住
@@ -129,6 +142,13 @@ export const L = {
   dogLoop: [p(10, 7.5), p(28, 7.5), p(36.5, 7.5), p(36.5, 19.5), p(28, 19.5), p(10, 19.5)],
   catLoop: [p(18, 7.5), p(28, 7.5), p(28, 19.5), p(18, 19.5)],              // 猫绕人的工位外面一圈
   mikaStops: ['plan', 'data', 'queue', 'human', 'lab', 'review', 'dock', 'archive', 'receipt', 'gate'],
+  // 项目经理-Opus 的巡视点（第二批）：每间房两三个固定的点，都在家具旁边，不站在哪台机器、哪张桌子的正前方，
+  // 离各房间的站点、待命点都在 1.15 格以上。原来是在房间中心 ±2 格里随机抽，可能停在任何台子正前方
+  mikaSpots: {
+    plan: [p(19.4, 6.2)], data: [p(13.1, 12.9), p(14.9, 12.9)], queue: [p(34.6, 6.55), p(34.55, 0.7)],
+    human: [p(19.5, 9.4), p(26.4, 15.6), p(24.6, 18.2)], lab: [p(29.6, 11.0), p(34.4, 12.9)], review: [p(29.7, 15.0), p(34.3, 15.0)],
+    dock: [p(35.9, 21.3), p(29.6, 22.3), p(36.3, 25.9)], archive: [p(25.4, 21.7), p(18.8, 21.9)], receipt: [p(13.6, 21.4), p(13.6, 25.6)], gate: [p(14.5, 1.3), p(12.0, 5.8)],
+  },
 };
 
 // 地面动线（橙色）：①飞书 → ②入口 → ③方案室 → ④排队区 → ⑤工位走廊 → ⑥合并码头 → ⑦完成柜 → ⑧回执口 → 回到 ①。不经过主干仓库
@@ -147,7 +167,7 @@ const rect = (o, pad) => ({ x0: o.x0 - pad, y0: o.y0 - pad, x1: o.x1 + pad, y1: 
 export const OBST = [
   ...groups.flatMap(g => g.desks), L.gate.desk, L.plan.desk, ...Object.values(L.data.shelves),
   ...L.queue.shelfRows.map(([y0, y1]) => ({ x0: 29.4, x1: 34.6, y0, y1 })),
-  L.lounge.sofa, L.lounge.coffee, ...L.slots.map(s => s.desk), L.human.desk, ...Object.values(L.lab.stations),
+  L.lounge.sofa, L.lounge.tea, L.lounge.bench, L.lounge.tea2, L.lounge.coffee, ...L.slots.map(s => s.desk), L.human.desk, ...Object.values(L.lab.stations),
   L.review.desk, L.dock.shelf, L.dock.ai, L.dock.build, ...L.dock.crates, L.archive.cab, L.archive.cab2, L.master.vaultBox, L.receipt.counter,
   ...L.queue.wt.map(w => w.desk), L.plan.picktable, L.plan.expertDesk,
   ...Object.values(L.dock.bins).map(b => ({ x0: b.x - 0.3, x1: b.x + 0.3, y0: b.y - 0.22, y1: b.y + 0.22 })),

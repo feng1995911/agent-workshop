@@ -296,23 +296,17 @@ function drawCat(a, u) {
   ctx.fillStyle = '#3d7bff'; ctx.fillRect(0.14 * u, -0.46 * u, 0.26 * u, 0.05 * u);
   ctx.restore();
 }
-function drawBench(u) {
-  ctx.fillStyle = '#9b7a55'; rr(-0.95 * u, -0.45 * u, 1.9 * u, 0.2 * u, 0.05 * u); ctx.fill(); ctx.fillRect(-0.85 * u, -0.25 * u, 0.1 * u, 0.25 * u); ctx.fillRect(0.75 * u, -0.25 * u, 0.1 * u, 0.25 * u);
-  for (const [dx, lk] of [[-0.45, { fam: 'codex', model: 'Astra', tool: 'none' }], [0.45, { fam: 'claude', model: 'Opus', tool: 'none' }]]) {
-    ctx.save(); ctx.globalAlpha *= 0.55; ctx.translate(dx * u, -0.3 * u); ctx.scale(0.55, 0.55); drawGirl(null, lk, u); ctx.restore();
-  }
-}
 // 总入口：sx, sy 是脚底屏幕坐标
 function drawChar(a, sx, sy, u, mood) {
   const role = a.role, lk = LOOKS[role];
   const sc = lk ? (MODEL_SCALE[lk.model] || 1) : 1, face = a.face || 1;
-  if (ART.on && role !== 'bench' && drawCharArt(a, sx, sy, u)) return;      // 有贴图的角色用贴图画
+  if (role === 'bench') return;                                              // 替补席：就是休息角那条长凳（props 画），这里只留名牌和点击区
+  if (ART.on && drawCharArt(a, sx, sy, u)) return;                           // 有贴图的角色用贴图画
   const bob = a.moving ? -Math.abs(Math.sin(NOW * 11 + (a.x + a.y) * 3)) * 0.12 * u : 0;
   ctx.save(); ctx.translate(sx, sy);
   if (ART.on) { artShadowAt(0.08 * u, 0.02 * u, 0.42 * u * sc, 0.15 * u, 0.24); ctx.scale(ART_PROC, ART_PROC); }   // 软投影；程序画的角色缩到贴图角色的个头
   else { ctx.beginPath(); ctx.ellipse(0.08 * u, 0.02 * u, 0.5 * u * sc, 0.15 * u, 0, 0, 7); ctx.fillStyle = 'rgba(50,35,25,.22)'; ctx.fill(); }
   ctx.translate(0, bob);
-  if (role === 'bench') { drawBench(u); ctx.restore(); return; }
   if (a.down) { ctx.translate(-0.3 * u, -0.25 * u); ctx.rotate(-Math.PI / 2 * face); }   // 没额度：原地躺倒
   ctx.scale(face * sc, sc);
   if (lk && lk.fam === 'gemini') drawCatgirl(a, lk, u);
