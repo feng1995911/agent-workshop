@@ -2,7 +2,7 @@
 const FLOOR = { feishu: '#dcebff', gate: '#ece4fb', plan: '#fff0d4', data: '#f1e9da', queue: '#fbe9cc', lounge: '#f3e8d6', slot: '#e3f3e6', lab: '#d6ecf2', human: '#f6dcc6', review: '#dfe4fb', dock: '#eee3d3', archive: '#efece2', master: '#e4dfd3', receipt: '#e2ecfb' };
 const ACT_ICON = { noting: '📝', investigating: '🔍', tossing: '📨', checking: '🛂', sizing: '📏', scouting: '📚', briefing: '📄', planning: '📋', claiming: '📌', coding: '⌨️', static: '🧪', reviewing: '👀', rework: '🔧', cloning: '🧬', gm: '🛠️', prepGm: '📱', advise: '🧭', proofread: '✒️', rewritePlan: '📝', tellGroup: '💬', expertAsk: '🎓', refresh: '🔄', applying: '📝', waitApprove: '⏳', envChange: '⚙️', restore: '↩️', playing: '🥽', recording: '⏺️', probing: '🔎', bounce: '↩️', merging: '🔀', building: '🏭', packing: '📦', aiReview: '🤖', fixing: '🩹', tuning: '⚙️', deciding: '🖋️', accepting: '✅', clickMerge: '🖱️', approving: '✍️', reporting: '💬', bark: '🐾', meow: '🐾', worktree: '💻', compile: '🔨', switchBranch: '🔀', expertPick: '🎓', pickPlan: '⚖️', readList: '👓', splitList: '✂️', recheck: '🧐', summarize: '📝', readSummary: '📑', openMR: '📦', watching: '👀', backToDesk: '🏃' };
 const HITS = [], SIGNS = [];
-const VIEW = { sel: null, follow: null, focus: null, chips: new Map() };
+const VIEW = { sel: null, follow: null, focus: null, chips: new Map(), signs: [] };
 function hit(kind, id, r, pri) { if (r) HITS.push({ kind, id, r, pri }); }
 function roleInfo(a) { return C.roles[a.role] || C.roles.colleague; }
 // 说明卡、气泡、「谁在用」里写的名字：本体写原名，分身写「原名-a」（和名牌一个写法）
@@ -48,10 +48,27 @@ function roomSign(r, hgt) {
   ctx.font = `800 ${fs}px system-ui,"Microsoft YaHei",sans-serif`;
   const w = ctx.measureText(label).width + k * 0.5;
   if (r.zone === 'lounge' && ART.on && artProp('lounge', 'sofa')) sx = project(r.x1 - 0.35, r.y0, hgt)[0] - w;   // 第二版休息角：门牌挂到后墙右边（咖啡机上方），左边留给沙发上那排人的名牌
-  rr(sx, sy - k * 0.3, w, k * 0.6, k * 0.3); fillStroke(r.outside ? '#e8f1ff' : 'rgba(255,253,247,.95)', 'rgba(58,51,64,.4)', 1);
+  const at = ART.on && ROOM_SIGN_AT[r.zone];                                 // 第二版：压在家具上的门牌挪到房间左上角的墙外（第四批）
+  if (at) { const p = project(r.x0 + (at.dx || 0), r.y0 + (at.dy || 0), at.z); sx = at.right ? p[0] - w : p[0]; sy = p[1]; }
+  if (ART.on) { rr(sx, sy - k * 0.3 + 2, w, k * 0.6, k * 0.3); ctx.fillStyle = 'rgba(74,59,79,.2)'; ctx.fill(); }   // 第二版：象牙色牌子、深色边，底下一道唇
+  rr(sx, sy - k * 0.3, w, k * 0.6, k * 0.3); if (ART.on) fillStroke(r.outside ? '#EAF1FF' : '#FFF8EE', 'rgba(74,59,79,.7)', 1.5); else fillStroke(r.outside ? '#e8f1ff' : 'rgba(255,253,247,.95)', 'rgba(58,51,64,.4)', 1);
   artBlock(sx, sy - k * 0.3, w, k * 0.6);                                    // 第二版：名牌让开房间的牌子
-  text(label, sx + k * 0.25, sy, fs, r.outside ? '#2a55b8' : INK, 'left', 800);
+  VIEW.signs.push({ zone: r.zone, id: r.id, r: [sx, sy - k * 0.3, w, k * 0.6] });   // 自检用：这一帧各间门牌画在哪（tools 里查门牌压没压家具）
+  text(label, sx + k * 0.25, sy, fs, r.outside ? '#2a55b8' : ART.on ? ART_INK : INK, 'left', 800);
 }
+
+// 第二版：这几间的门牌原来压在家具上（测试准备间的机器、审查桌、码头的货架、主干仓库的金库门），挪开（第四批）。
+// dx、dy：相对房间左上角（格）；z：离地多高；right：牌子的右沿对齐这一点（挂在房间左边的走廊上空）
+const ROOM_SIGN_AT = {
+  lab: { dx: -0.05, dy: 0.05, z: 0.3, right: true },      // 测试准备间、审查台不砌墙：牌子挂在左边竖廊的上空，右沿贴着房间左沿
+  review: { dx: -0.05, dy: 0.05, z: 0.3, right: true },
+  // 合并码头、主干仓库：后墙左边是货架、正中是金库门，挂哪都压家具；挂到左墙外又正好在下横廊和竖廊的路口上空，巡检狗走过去被整个挡住。
+  // 改成放在房间左下角的地上（这两间的左下角都空着）
+  dock: { dx: 0.35, dy: 6.72, z: 0.2 },
+  master: { dx: 0.35, dy: 6.72, z: 0.2 },
+  plan: { dx: 0.35, dy: 0, z: 2.58 },                     // 方案室：抬一点，不压看板墙的上沿
+  data: { dx: 0.35, dy: 0, z: 2.32 },                     // 资料室：抬到后排书架顶上面（原来压着第一个书架的顶）
+};
 
 // ---------- 单子、包裹、申请条 ----------
 function drawTicket(t) {
@@ -126,7 +143,13 @@ function battery(a) {
 function drawTags() {
   const S = SIM.S, sel = VIEW.sel && VIEW.sel.kind === 'actor' ? VIEW.sel.id : null;
   const vis = S.actors.filter(a => { if ((a.role === 'human' && !S.humanOn) || artBenchProp(a)) return false; const [x, y] = project(a.x, a.y, 0); return x > -40 && x < W + 40 && y > -40 && y < H + 60; }); // 镜头外的不排
-  const tags = layoutTags(tagItems(vis.map(artTagActor), a => tagName(a, C.roles, C.ui), project, cam.k), { x0: 2, y0: 2, x1: W - 2, y1: H - 2 }, ART.blocks);   // 第二版：名牌让开门牌和后墙上的单子卡片（美术关着时这张表是空的）
+  const items = tagItems(vis.map(artTagActor), a => tagName(a, C.roles, C.ui), project, cam.k);
+  if (ART.on) items.forEach((it, i) => {                                     // 第二版：名牌前面一个家族色的小圆点（STYLE 8）；最下面一间 Unity 项目的名牌不往下挤进主干仓库
+    it.w += it.fs * TAG_DOT;
+    const a = vis[i], r = roomAt(a.x, a.y);
+    if (r && r.zone === 'slot' && r.y1 >= 20) it.y1 = Math.max(project(a.x, r.y1, 1.05)[1], it.y + it.h / 2);
+  });
+  const tags = layoutTags(items, { x0: 2, y0: 2, x1: W - 2, y1: H - 2 }, ART.blocks);   // 第二版：名牌让开门牌和后墙上的单子卡片（美术关着时这张表是空的）
   ctx.save();
   for (const t of tags) if (t.lead) {
     ctx.strokeStyle = 'rgba(58,51,64,.45)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(t.ax, t.ay); ctx.lineTo(t.x + t.w / 2, t.y + (t.y > t.ay ? 0 : t.h)); ctx.stroke();
@@ -134,10 +157,21 @@ function drawTags() {
   }
   vis.forEach((a, i) => {
     const t = tags[i];
+    if (ART.on) return artTag(a, t, a.id === sel);
     rr(t.x, t.y, t.w, t.h, t.h / 2); fillStroke(a.down ? 'rgba(230,230,230,.92)' : 'rgba(255,253,247,.94)', a.id === sel ? '#3d7bff' : 'rgba(58,51,64,.35)', a.id === sel ? 2 : 1);   // 分身的名牌和本体一样，只是名字后面带 -a、-b
     text(t.label, t.x + t.w / 2, t.y + t.h / 2 + 0.5, t.fs, a.down ? '#777' : INK, 'center', 700);
   });
   ctx.restore();
+}
+// 第二版的名牌：象牙色小胶囊，深棕紫细边，底下一道浅浅的唇；前面一个家族色的圆点（Claude 橙、Codex 白底银蓝边、Gemini 紫、程序灰、同事蓝、用户绿）
+const TAG_DOT = 0.85, FAM_DOT = { claude: ['#F08A24', '#B85F10'], codex: ['#FFFFFF', '#7F9CD6'], gemini: ['#8E6CFF', '#5B3FC4'], script: ['#BDB7C9', '#857D94'], human: ['#3D7BFF', '#2450B8'], user: ['#6CCB7B', '#3E8C4C'] };
+function artTag(a, t, sel) {
+  const fam = a.role === 'human' ? 'user' : roleInfo(a).family, [dc, de] = FAM_DOT[fam] || FAM_DOT.script, h = t.h, r = h / 2;
+  rr(t.x, t.y + Math.max(1, h * 0.12), t.w, h, r); ctx.fillStyle = 'rgba(74,59,79,.22)'; ctx.fill();   // 唇
+  rr(t.x, t.y, t.w, h, r); fillStroke(a.down ? '#ECE8E4' : '#FFF8EE', sel ? '#3d7bff' : 'rgba(74,59,79,.62)', sel ? 2 : 1);
+  const d = t.fs * 0.52, cx = t.x + t.fs * 0.35 + d / 2, cy = t.y + h / 2;
+  ctx.beginPath(); ctx.arc(cx, cy, d / 2, 0, 7); fillStroke(a.down ? '#cfcfcf' : dc, a.down ? '#999' : de, Math.max(1, t.fs * 0.1));
+  const dot = t.fs * TAG_DOT; text(t.label, t.x + dot + (t.w - dot) / 2 - t.fs * 0.05, cy + 0.5, t.fs, a.down ? '#777' : ART_INK, 'center', 700);
 }
 // 地面动线：沿主流程 ①→⑨ 画一条带箭头的淡色带，再回到 ①
 function drawFlow() {
@@ -180,6 +214,7 @@ function tourZone() {
   return null;
 }
 function drawBadges() {
+  if (ART.on && artStationSigns()) return;                                   // 第二版：站号是走廊上的立牌（立牌的图到了才这么摆，见 stationSignsInto）
   const u = cam.k, lit = tourZone();
   for (const [zone, [x, y, z, room]] of Object.entries(BADGE_AT)) {
     const n = C.zones[zone] && C.zones[zone].station; if (!n) continue;
@@ -195,14 +230,32 @@ function drawBadges() {
   }
 }
 const ART_BADGE8_Z = 0.4;
+// 第二版：八块站号立牌跟家具一起按前后排序画（立在地上，人走过时前后遮挡对）
+function stationSignsInto(D) {
+  if (!ART.on || !artStationSigns()) return;
+  for (const [zone, [, , , room]] of Object.entries(BADGE_AT)) {
+    const n = C.zones[zone] && C.zones[zone].station, at = ART_SIGNS[zone]; if (!n || !at) continue;
+    D.push({ key: at[1], fn: () => { const o = artStationSign(zone, n, zone === tourZone()); if (!o) return; const [r, p] = o; hit('zone', room, [Math.min(r[0], p[0]) - 2, r[1] - 2, Math.max(r[2], p[2]) + 4, r[3] + 4], 4); artBlock(p[0] - 2, p[1] - 2, p[2] + 4, p[3] + 4); } });
+  }
+}
 function bubble(sx, sy, title, body, maxW) {
   ctx.font = `600 13px system-ui,"Microsoft YaHei",sans-serif`;
   const lines = wrap(body, maxW || 220); const w = Math.min(maxW || 220, Math.max(...lines.map(l => ctx.measureText(l).width), ctx.measureText(title).width)) + 20, h = 24 + lines.length * 18;
   const x = Math.max(4, Math.min(W - w - 4, sx - w / 2)), y = Math.max(4, sy - h - 12);
+  if (ART.on) { artBalloon(x, y, w, h, sx, '#FFF8EE', ART_INK); text(title, x + 10, y + 13, 11, '#6C72E4', 'left', 800); lines.forEach((l, i) => text(l, x + 10, y + 31 + i * 18, 13, ART_INK, 'left', 600)); return; }
   rr(x, y, w, h, 12); fillStroke('#fff', INK, 2);
   ctx.beginPath(); ctx.moveTo(sx - 7, y + h - 1); ctx.lineTo(sx, y + h + 9); ctx.lineTo(sx + 7, y + h - 1); ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = INK; ctx.stroke();
   text(title, x + 10, y + 13, 11, '#3d7bff', 'left', 800);
   lines.forEach((l, i) => text(l, x + 10, y + 31 + i * 18, 13, INK, 'left', 500));
+}
+// 第二版的对话气泡：手绘感的圆角气泡，尖角和气泡一笔描出来（不在接缝处断开），底下一道淡淡的唇（风格板第 3 组）
+function artBalloon(x, y, w, h, tx, fill, line, lw = 2) {
+  const r = Math.min(14, h / 2), t = Math.max(x + r + 6, Math.min(x + w - r - 6, tx)), path = () => {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r); ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(t + 7, y + h); ctx.lineTo(tx, y + h + 10); ctx.lineTo(t - 5, y + h); ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+  };
+  ctx.save(); ctx.translate(0, 3); path(); ctx.fillStyle = 'rgba(74,59,79,.18)'; ctx.fill(); ctx.restore();
+  path(); ctx.fillStyle = fill; ctx.fill(); ctx.lineJoin = 'round'; ctx.strokeStyle = line; ctx.lineWidth = lw; ctx.stroke();
 }
 function wrap(s, maxW) { const out = []; let cur = ''; for (const ch of s) { if (ctx.measureText(cur + ch).width > maxW) { out.push(cur); cur = ch; } else cur += ch; } if (cur) out.push(cur); return out; }
 // Bugbot 回群说话、同事要后续单的气泡（几秒后消失）
@@ -215,8 +268,9 @@ function sayBubble(f, age) {
   ctx.font = `600 ${Math.max(10, u * 0.34)}px system-ui,"Microsoft YaHei",sans-serif`;
   const lines = wrap(msg, Math.max(120, u * 6)), fs = Math.max(10, u * 0.34), w = Math.max(...lines.map(l => ctx.measureText(l).width)) + 14, h = lines.length * fs * 1.35 + 8;
   const x = sx - w / 2, y = sy - h - 6;
-  rr(x, y, w, h, 8); fillStroke(f.key === 'followUp' ? '#ffe3e3' : '#e8f1ff', '#3d7bff', 1.5);
-  lines.forEach((l, i) => text(l, x + 7, y + 4 + fs * 0.7 + i * fs * 1.35, fs, INK, 'left', 600));
+  if (ART.on) artBalloon(x, y - 4, w, h, sx, f.key === 'followUp' ? '#FFE3DD' : '#FFF8EE', ART_INK, 1.5);   // 第二版：象牙色气泡、深色边，带尖角
+  else rr(x, y, w, h, 8), fillStroke(f.key === 'followUp' ? '#ffe3e3' : '#e8f1ff', '#3d7bff', 1.5);
+  lines.forEach((l, i) => text(l, x + 7, y - (ART.on ? 4 : 0) + 4 + fs * 0.7 + i * fs * 1.35, fs, ART.on ? ART_INK : INK, 'left', 600));
   ctx.restore();
 }
 function drawFx() {
@@ -247,7 +301,7 @@ function drawFx() {
 
 // ---------- 一帧 ----------
 function drawWorld() {
-  HITS.length = 0; SIGNS.length = 0;
+  HITS.length = 0; SIGNS.length = 0; VIEW.signs.length = 0;
   const S = SIM.S, mood = humanMood();
   droneUpdate();                                                             // 第二版：给这一帧在飞的东西配无人机
   ctx.fillStyle = '#efe8da'; ctx.fillRect(0, 0, W, H);
@@ -270,6 +324,7 @@ function drawWorld() {
   const D = [];
   for (const r of ROOMS) D.push(...wallsOf(r));
   D.push(...props());
+  stationSignsInto(D);
   for (const a of S.actors) {
     if (a.role === 'human' && !S.humanOn) continue;
     if (artBenchProp(a)) continue;                                           // 替补席：第二版长凳的图到了就是那条长凳（点长凳出它的说明）

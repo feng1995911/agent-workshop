@@ -32,7 +32,7 @@ export function createSim(opt = {}) {
   const S = {
     P, t: 0, dt: 0, tickets: [], bundles: [], reqs: [], actors: [], procs: [], fx: [], log: [],
     slots: Array(P.slots).fill(null), qS: [], qML: [], trays: { confirm: [], review: [], merge: [], env: [] },
-    inbox: [], gateQ: [], crewQ: [], shelf: 0, shelfTotal: 0, bundle: null, master: 0, doneCount: 0,
+    inbox: [], gateQ: [], crewQ: [], shelf: 0, shelfTotal: 0, bundle: null, master: 0, doneCount: 0, flawedN: 0,
     slotBranch: Array(P.slots).fill('dev'), wt: Array(P.wtN).fill(null),     // R6b 每个工位检出的分支；R6a 工作树小桌上是哪张单
     day: 0, weekday: 0, week: 1,                           // R20 周历：开局是周一
     humanOn: true, humanItem: null, effort: opt.effort || 'normal', effortAt: 0, decisions: [],
@@ -670,7 +670,7 @@ export function createSim(opt = {}) {
     setStatus(t, 'done'); release(m); finish(t); shelfAdd();
   }
   function finish(t) {
-    S.doneCount++; t.tDone = S.t; t.flawed = !!t.flawed;
+    S.doneCount++; t.tDone = S.t; t.flawed = !!t.flawed; if (t.flawed) S.flawedN++;
     log({ k: 'done', id: t.id, size: t.size, flawed: t.flawed, hb: t.planRejects + t.revises });
     fly(t, { k: 'archive' }, 1.2, 2.2); run(receiptFlow(t));
   }
@@ -965,6 +965,26 @@ export function createSim(opt = {}) {
     for (const o of S.bundles) if (!o.inMaster || o.fly) updItem(o, h);
     for (const o of S.reqs) if (!o.done || o.fly) updItem(o, h);
     if (S.fx.length > 80 || (S.fx.length && S.t - S.fx[0].t > 5)) S.fx = S.fx.filter(f => S.t - f.t < 5);
+    if (opt.keepDone && S.t - (S.pruneAt || 0) >= 5) { S.pruneAt = S.t; prune(opt.keepDone); }
+  }
+  // 页面可能挂很久（第四批）：做完、回执也送到了的单只留最近 keep 张，再往前的清掉；仪表要用的、同事手上「打开验收单」指着的照留。
+  // 进过主干的合并请求只留最近 4 个，批完的改环境申请只留最近 8 张，拍板记录只留最近 200 条（仪表只看最近 20 条）。
+  // 只在页面传了 keepDone 时清（两个版本都传）；测试不传，一张不清。清的时候不抽随机数、不碰还在流程里的东西，模拟的走向不变。
+  function prune(keep) {
+    const fin = S.tickets.filter(t => t.reported && t.loc.k === 'archive' && !t.fly);
+    if (fin.length > keep) {
+      fin.sort((p, q) => p.tDone - q.tDone);
+      const hold = new Set(fin.slice(-keep));
+      fin.filter(t => S.t - t.tDone <= 300).forEach(t => hold.add(t));                        // 产出：最近 5 分钟
+      fin.filter(t => t.size !== 'S' && t.tDone >= S.effortAt).slice(-P.meterN).forEach(t => hold.add(t));   // 质量：换挡后最近 20 张中单大单
+      for (const a of S.actors) if (a.checkId) { const t = fin.find(x => x.id === a.checkId); if (t) hold.add(t); }
+      S.tickets = S.tickets.filter(t => !fin.includes(t) || hold.has(t));
+    }
+    const old = S.bundles.filter(b => b.inMaster && !b.fly);
+    if (old.length > 4) { const drop = new Set(old.slice(0, old.length - 4)); S.bundles = S.bundles.filter(b => !drop.has(b)); }
+    const doneR = S.reqs.filter(o => o.done && !o.fly);
+    if (doneR.length > 8) { const drop = new Set(doneR.slice(0, doneR.length - 8)); S.reqs = S.reqs.filter(o => !drop.has(o)); }
+    if (S.decisions.length > 200) S.decisions.splice(0, S.decisions.length - 200);
   }
   // real：这一步对应的真实秒数。不传就当 1× 速度（测试里都这样）；页面按倍速推进时传没乘倍速的那个数。
   function step(dt, real = dt) { const k = dt > 1e-9 ? real / dt : 0; while (dt > 1e-9) { const h = Math.min(0.1, dt); dt -= h; S.realT += h * k; tick(h); } }

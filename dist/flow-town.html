@@ -116,6 +116,81 @@ button.reset.blink{animation:blink .7s infinite;background:#ffd95a}
 #artLoad i{display:block;width:240px;height:12px;border:2px solid #4a3b4f;border-radius:999px;background:#fffdf7;overflow:hidden}
 #artLoad s{display:block;height:100%;width:0;background:#f08a24;transition:width .15s}
 #artLoad span{font-size:12px;opacity:.6}
+
+/* ===== 第二版界面换肤（第四批）：照 art/samples/C-ui 的风格板。只在美术开着时生效（body.art2，由 art.js 在贴图开始加载时挂上）；
+   第一版和 ?art=off 一条也不受影响。只换样子：布局、文案、交互都不动。全是 CSS，不用位图。
+   奶油纸底 #F6EFE2、象牙色卡面 #FFF8EE、深棕紫描边 #4A3B4F；按钮带一道深一点的「唇」，卡片右下一层很淡的投影 */
+body.art2{background:#F6EFE2;color:#4A3B4F}
+body.art2 #top{background:#F6EFE2;border-bottom:2px solid #4A3B4F;padding:3px 8px 4px;gap:3px}
+body.art2 #top .row1,body.art2 #top .row2{background:#FFF8EE;border:2px solid #4A3B4F;border-radius:14px;box-shadow:0 2px 0 rgba(74,59,79,.2)}
+body.art2 #top .row1{padding:1px 5px 1px 10px}
+body.art2 #top .row2{padding:1px 8px;border-top:2px solid #4A3B4F}
+body.art2 .brand b{font-weight:900;letter-spacing:.5px}
+body.art2 button{border:2px solid #4A3B4F;color:#4A3B4F;border-radius:10px;background:#FFF8EE;box-shadow:inset 0 -3px 0 rgba(74,59,79,.14),0 2px 0 #4A3B4F}
+body.art2 button:active{box-shadow:inset 0 -1px 0 rgba(74,59,79,.14)}
+body.art2 button.ghost{background:#FFF8EE}
+/* 出单按钮：车票的样子，两头各咬一个半圆缺口 */
+body.art2 button.sz{position:relative;border-radius:7px;padding-left:13px;padding-right:13px}
+body.art2 button.sz::before,body.art2 button.sz::after{content:"";position:absolute;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:#FFF8EE;border:2px solid #4A3B4F;box-sizing:border-box}
+body.art2 button.sz::before{left:-7px;clip-path:inset(-2px -2px -2px 6px)}
+body.art2 button.sz::after{right:-7px;clip-path:inset(-2px 6px -2px -2px)}
+body.art2 button.sz.S{background:#6CCB7B}body.art2 button.sz.M{background:#FFB03A}body.art2 button.sz.L{background:#FF6B5E}
+body.art2 #bAuto{background:#F4F1FA}body.art2 #bAuto.on{background:#DDF1E3}
+body.art2 button.human{background:#FFD95A}body.art2 button.human.off{background:#8C8296;color:#F4F1FA}
+body.art2 #bTour{background:#FFB03A}
+body.art2 #weekday{background:#E9E2F7;color:#5B3FC4;border:2px solid #4A3B4F;border-radius:9px;box-shadow:0 2px 0 rgba(74,59,79,.35);padding:1px 8px}
+body.art2 #weekday.thu{background:#8E6CFF;color:#fff;box-shadow:0 2px 0 #4A3B4F,0 0 0 3px rgba(142,108,255,.25)}
+/* 速度、努力程度：一组相连的分段按钮，选中的那个是绿色 */
+body.art2 .spd{gap:0}
+body.art2 .spd button,body.art2 .sbtn{border-radius:0;margin-left:-2px;background:#FFF8EE;box-shadow:inset 0 -2px 0 rgba(74,59,79,.12);border-width:2px;padding:1px 8px}
+body.art2 .spd button:first-of-type,body.art2 #effortBtns .sbtn:first-child{border-radius:8px 0 0 8px;margin-left:0}
+body.art2 .spd button:last-of-type,body.art2 #effortBtns .sbtn:last-child{border-radius:0 8px 8px 0}
+body.art2 .spd button.on,body.art2 .sbtn.on{background:#6CCB7B;color:#4A3B4F;box-shadow:inset 0 -2px 0 rgba(0,0,0,.16);position:relative;z-index:1}
+body.art2 #effortBtns{gap:0}
+/* 右上角四块数字：象牙色小方块 */
+body.art2 #stats span{background:#FFF8EE;border:2px solid #4A3B4F;border-radius:10px;box-shadow:0 2px 0 rgba(74,59,79,.3);padding:0 8px;min-width:44px;color:#4A3B4F;line-height:1.1}
+body.art2 #stats b{font-size:16px;font-weight:900}
+/* 第二行：额度条、仪表 */
+body.art2 #top .row2.focus{outline:3px solid #FFD95A;outline-offset:2px;background:#FFF6D6}
+body.art2 .dlabel{opacity:.85}
+body.art2 .qbar{background:#FFF8EE;border:2px solid #4A3B4F;border-radius:999px;padding:0 3px 0 9px;box-shadow:0 2px 0 rgba(74,59,79,.18)}
+body.art2 .qbar.empty{border-color:#E0483E;background:#FFF0EC}
+body.art2 .qtrack{height:10px;border:1.5px solid #4A3B4F;background:#EDE5D6;box-sizing:content-box}
+body.art2 .qtrack i{border-radius:4px}
+body.art2 button.reset{background:#6CCB7B;border-width:1.5px;border-radius:999px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.16);padding:0 8px}
+body.art2 button.reset.blink{background:#FFD95A}
+body.art2 .meter{background:#FFF8EE;border:2px solid #4A3B4F;border-radius:9px;box-shadow:0 2px 0 rgba(74,59,79,.22);padding:0 7px}
+/* 说明卡：象牙色纸卡，粗一点的深色边，右下一层淡投影；小标签是淡薄荷色；几段之间一道细线 */
+body.art2 #card{background:#FFF8EE;border:2.5px solid #4A3B4F;border-radius:18px;box-shadow:5px 5px 0 rgba(74,59,79,.16)}
+body.art2 #card h3{font-weight:900}
+body.art2 #card .sub{opacity:1;display:inline-block;background:#DDF1E3;border:1.5px solid #4A3B4F;border-radius:8px;padding:0 8px;font-size:11.5px;font-weight:700}
+body.art2 #card blockquote{background:#fff;border:2px solid #4A3B4F;border-radius:14px}
+body.art2 #card .now{background:#DDF1E3;border:1.5px solid rgba(74,59,79,.35)}
+body.art2 #card .now.warn{background:#FFE3DD}
+body.art2 #card .sec{border-top:1.5px solid #E6DCC8;margin-top:6px}
+body.art2 #card .sec h4{color:#6C72E4}
+body.art2 .chip{background:#FFB03A;border-width:2px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.14),0 2px 0 #4A3B4F;border-radius:10px}
+body.art2 .x{border-radius:9px;box-shadow:none;background:#FFF8EE}
+body.art2 .tag{background:#E9E2F7;border:1.5px solid rgba(74,59,79,.4)}
+body.art2 ul.items li{background:#fff;border:2px solid #E6DCC8;border-radius:12px}
+body.art2 ul.items .row button{border-radius:9px}
+/* 导览条：宽的奶油色卡片，两头是绿色的大翻页按钮；进度点当前那个是绿色；小提示是一条淡薄荷色 */
+body.art2 #tour{background:#FFF8EE;border:2.5px solid #4A3B4F;border-radius:18px;box-shadow:5px 5px 0 rgba(74,59,79,.16)}
+body.art2 #tour > button[data-act^="tour:"]{background:#6CCB7B;border-radius:12px;padding:8px 12px;font-size:13.5px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.16),0 2px 0 #4A3B4F}
+body.art2 #tour .tt b{font-weight:900}
+body.art2 .dots i{background:#CFC7BA}body.art2 .dots i.past{background:#A8DDB2}body.art2 .dots i.on{background:#6CCB7B;box-shadow:0 0 0 1.5px #4A3B4F}
+body.art2 #tour .try{background:#DDF1E3;border:1.5px solid rgba(74,59,79,.3);border-radius:10px}
+/* 「这几个词」、验收单、旅程条：同一套纸卡 */
+body.art2 #conceptsBody,body.art2 #reportBody{background:#FFF8EE;border:2.5px solid #4A3B4F;border-radius:20px;box-shadow:6px 6px 0 rgba(74,59,79,.18)}
+body.art2 .concept{background:#fff;border:2px solid #4A3B4F;border-radius:14px;box-shadow:0 3px 0 rgba(74,59,79,.15)}
+body.art2 .concept.hl{border-color:#3D7BFF;box-shadow:0 0 0 3px rgba(61,123,255,.2)}
+body.art2 .concept .here{background:#DDF1E3;border:1.5px solid rgba(74,59,79,.25)}
+body.art2 #journey{background:#FFF8EE;border:2.5px solid #4A3B4F;border-radius:16px;box-shadow:4px 4px 0 rgba(74,59,79,.16)}
+body.art2 #journey .st.cur{background:#FFD95A;outline-color:#4A3B4F}body.art2 #journey .st.past{background:#DDF1E3}
+body.art2 #hint{background:#FFF8EE;border:2px solid #4A3B4F;border-radius:12px;box-shadow:0 2px 0 rgba(74,59,79,.2)}
+body.art2 #toast{background:#4A3B4F;border:2px solid #FFF8EE;box-shadow:0 3px 0 rgba(74,59,79,.3)}
+/* 窄屏（1280 左右）：第二行多了边框和内边距，额度条的槽收短一点、间距收紧，最后一块「今日 token」不被挤出去 */
+@media (max-width:1400px){body.art2 #top .row2{gap:6px}body.art2 .qtrack{width:52px}body.art2 #quotaBars{gap:5px}body.art2 .meter{padding:0 5px}body.art2 #meters{gap:4px}}
 </style>
 </head>
 <body>
@@ -596,7 +671,7 @@ function tagItems(actors, nameOf, proj, k) {
     const fs = fs0, h = fs * 1.35;                                           // 分身的名牌和本体一样大
     const label = nameOf(a), [sx, sy] = proj(a.x, a.y, 0);
     const [ox, oy] = a.role === 'human' && a.seated ? [k * 1.25, -k * 0.75] : [0, k * 0.42];   // 人坐着：名牌放椅子旁边，别挡住五星脚
-    return { id: a.id, label, fs, w: textW(label, fs) + fs * 0.7, h, ax: sx, ay: sy, x: sx + ox, y: sy + oy, pri: a.busy || a.act ? 1 : 0, ...(a.pinTag ? { pin: true } : {}) };
+    return { id: a.id, label, fs, w: textW(label, fs) + fs * 0.7, h, ax: sx, ay: sy, x: sx + ox, y: sy + oy, pri: a.busy || a.act ? 1 : 0, ...(a.pinTag ? { pin: true } : {}), ...(a.upTag ? { up: true } : {}) };
   });
 }
 
@@ -606,12 +681,19 @@ const CANDS = (() => {
   for (let dy = -7; dy <= 7; dy++) for (const dx of [0, -0.6, 0.6, -1.2, 1.2]) c.push([dx, dy, Math.abs(dy) + Math.abs(dx) * 2.2 + (dy < 0 ? 0.3 : 0)]);
   return c.sort((p, q) => p[2] - q[2]);
 })();
+// up：先往上让、少往旁边挪（排队区长桌后面坐着的人：名牌往下让会压进测试准备间那排机器顶上的牌子，往旁边挪会挪到老远，第四批）
+const CANDS_UP = (() => {
+  const c = [];
+  for (let dy = -7; dy <= 7; dy++) for (const dx of [0, -0.3, 0.3, -0.6, 0.6, -1.2, 1.2]) c.push([dx, dy, Math.abs(dy) * (dy > 0 ? 1.8 : 1) + Math.abs(dx) * 3]);
+  return c.sort((p, q) => p[2] - q[2]);
+})();
 const overlap = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
 
 // items：tagItems 的输出（x, y 是期望的中心）。返回同样顺序的 [{ id, label, x, y, w, h, ax, ay, lead }]，x, y 是左上角。
 // bounds（可选）：{ x0, y0, x1, y1 } 名牌不出这个框
 // blocks（可选）：[{ x, y, w, h }] 画面上挡不得的东西（门牌、单子卡片），名牌让开它们
 // pin：钉住的名牌（指挥台后那三位）最先排，就放在期望的位置，不让开别的东西；只在和另一块钉住的叠上时往下错一行
+// y1（可选）：这块名牌的下沿不低于这条屏幕线（最下面一间 Unity 项目的名牌不往下挤进主干仓库，第四批）；哪儿都放不下时才不管它
 function layoutTags(items, bounds, blocks) {
   const order = items.map((it, i) => i).sort((i, j) => (items[j].pin ? 1 : 0) - (items[i].pin ? 1 : 0) || (items[j].pri - items[i].pri) || (items[i].y - items[j].y) || (items[i].x - items[j].x));
   const placed = blocks ? blocks.slice() : [], pinned = [], out = new Array(items.length);
@@ -629,9 +711,10 @@ function layoutTags(items, bounds, blocks) {
       out[i] = { id: it.id, label: it.label, fs: it.fs, ...best, ax: it.ax, ay: it.ay, lead: false };
       continue;
     }
-    for (const [dx, dy] of CANDS) {
+    for (let pass = it.y1 != null ? 0 : 1; pass < 2 && !best; pass++) for (const [dx, dy] of it.up ? CANDS_UP : CANDS) {
       let x = it.x - it.w / 2 + dx * it.w, y = it.y - it.h / 2 + dy * it.h * 1.04;
       if (bounds) { x = Math.max(bounds.x0, Math.min(bounds.x1 - it.w, x)); y = Math.max(bounds.y0, Math.min(bounds.y1 - it.h, y)); }
+      if (!pass && y + it.h > it.y1 + 0.5) continue;
       const r = { x, y, w: it.w, h: it.h };
       let o = 0; for (const p of placed) { o += overlap(r, p); if (o >= bestO) break; }
       if (o < bestO) { bestO = o; best = r; if (o === 0) break; }
@@ -678,7 +761,7 @@ function createSim(opt = {}) {
   const S = {
     P, t: 0, dt: 0, tickets: [], bundles: [], reqs: [], actors: [], procs: [], fx: [], log: [],
     slots: Array(P.slots).fill(null), qS: [], qML: [], trays: { confirm: [], review: [], merge: [], env: [] },
-    inbox: [], gateQ: [], crewQ: [], shelf: 0, shelfTotal: 0, bundle: null, master: 0, doneCount: 0,
+    inbox: [], gateQ: [], crewQ: [], shelf: 0, shelfTotal: 0, bundle: null, master: 0, doneCount: 0, flawedN: 0,
     slotBranch: Array(P.slots).fill('dev'), wt: Array(P.wtN).fill(null),     // R6b 每个工位检出的分支；R6a 工作树小桌上是哪张单
     day: 0, weekday: 0, week: 1,                           // R20 周历：开局是周一
     humanOn: true, humanItem: null, effort: opt.effort || 'normal', effortAt: 0, decisions: [],
@@ -1316,7 +1399,7 @@ function createSim(opt = {}) {
     setStatus(t, 'done'); release(m); finish(t); shelfAdd();
   }
   function finish(t) {
-    S.doneCount++; t.tDone = S.t; t.flawed = !!t.flawed;
+    S.doneCount++; t.tDone = S.t; t.flawed = !!t.flawed; if (t.flawed) S.flawedN++;
     log({ k: 'done', id: t.id, size: t.size, flawed: t.flawed, hb: t.planRejects + t.revises });
     fly(t, { k: 'archive' }, 1.2, 2.2); run(receiptFlow(t));
   }
@@ -1611,6 +1694,26 @@ function createSim(opt = {}) {
     for (const o of S.bundles) if (!o.inMaster || o.fly) updItem(o, h);
     for (const o of S.reqs) if (!o.done || o.fly) updItem(o, h);
     if (S.fx.length > 80 || (S.fx.length && S.t - S.fx[0].t > 5)) S.fx = S.fx.filter(f => S.t - f.t < 5);
+    if (opt.keepDone && S.t - (S.pruneAt || 0) >= 5) { S.pruneAt = S.t; prune(opt.keepDone); }
+  }
+  // 页面可能挂很久（第四批）：做完、回执也送到了的单只留最近 keep 张，再往前的清掉；仪表要用的、同事手上「打开验收单」指着的照留。
+  // 进过主干的合并请求只留最近 4 个，批完的改环境申请只留最近 8 张，拍板记录只留最近 200 条（仪表只看最近 20 条）。
+  // 只在页面传了 keepDone 时清（两个版本都传）；测试不传，一张不清。清的时候不抽随机数、不碰还在流程里的东西，模拟的走向不变。
+  function prune(keep) {
+    const fin = S.tickets.filter(t => t.reported && t.loc.k === 'archive' && !t.fly);
+    if (fin.length > keep) {
+      fin.sort((p, q) => p.tDone - q.tDone);
+      const hold = new Set(fin.slice(-keep));
+      fin.filter(t => S.t - t.tDone <= 300).forEach(t => hold.add(t));                        // 产出：最近 5 分钟
+      fin.filter(t => t.size !== 'S' && t.tDone >= S.effortAt).slice(-P.meterN).forEach(t => hold.add(t));   // 质量：换挡后最近 20 张中单大单
+      for (const a of S.actors) if (a.checkId) { const t = fin.find(x => x.id === a.checkId); if (t) hold.add(t); }
+      S.tickets = S.tickets.filter(t => !fin.includes(t) || hold.has(t));
+    }
+    const old = S.bundles.filter(b => b.inMaster && !b.fly);
+    if (old.length > 4) { const drop = new Set(old.slice(0, old.length - 4)); S.bundles = S.bundles.filter(b => !drop.has(b)); }
+    const doneR = S.reqs.filter(o => o.done && !o.fly);
+    if (doneR.length > 8) { const drop = new Set(doneR.slice(0, doneR.length - 8)); S.reqs = S.reqs.filter(o => !drop.has(o)); }
+    if (S.decisions.length > 200) S.decisions.splice(0, S.decisions.length - 200);
   }
   // real：这一步对应的真实秒数。不传就当 1× 速度（测试里都这样）；页面按倍速推进时传没乘倍速的那个数。
   function step(dt, real = dt) { const k = dt > 1e-9 ? real / dt : 0; while (dt > 1e-9) { const h = Math.min(0.1, dt); dt -= h; S.realT += h * k; tick(h); } }
@@ -1721,14 +1824,14 @@ const ART_SIG = {
 function artLoad(done) {
   const M = typeof ART_MANIFEST !== 'undefined' ? ART_MANIFEST : null;
   if (!M || /[?&]art=off\b/.test(location.search)) return done();
-  ART.on = true;
+  ART.on = true; document.body.classList.add('art2');                         // 第二版的界面皮（style.css 里 body.art2 开头的那些）
   const jobs = [];
   for (const [key, c] of Object.entries(M.chars || {})) {
     const e = ART.chars[key] = { scale: c.scale || 1, flipWalk: !!c.flipWalk, footY: c.footY || 236, of: c.of || null, poses: {} };
     for (const [pose, f] of Object.entries(c.poses || {})) jobs.push([f, im => { e.poses[pose] = artMips(im); }]);
   }
   for (const [room, g] of Object.entries(M.props || {})) for (const [name, it] of Object.entries(g.items || {})) {
-    jobs.push([it.file, im => { ART.props[room + '/' + name] = { size: it.size || [im.width, im.height], foot: it.foot || [1, 1], anchor: it.anchor || [im.width / 2, im.height], seats: it.seats, stickers: it.stickers, stickerSize: it.stickerSize, plate: it.plate, img: artMips(im) }; }]);
+    jobs.push([it.file, im => { ART.props[room + '/' + name] = { size: it.size || [im.width, im.height], foot: it.foot || [1, 1], anchor: it.anchor || [im.width / 2, im.height], seats: it.seats, stickers: it.stickers, stickerSize: it.stickerSize, plate: it.plate, lamp: it.lamp, img: artMips(im) }; }]);
   }
   for (const [name, f] of Object.entries(M.tiles || {})) jobs.push([f, im => { ART.tiles[name] = artMips(im); }]);
   const box = document.createElement('div'); box.id = 'artLoad';
@@ -1848,7 +1951,7 @@ function artFloors(r) {
   if (ART_FLOOR3.includes(r.zone)) return artTile(r.zone + '_floor', r.x0, r.y0, r.x1, r.y1);   // 第三批：资料室木地板、入口地砖、排队区、测试准备间防静电地板、审查台、码头
   return false;
 }
-const ART_FLOOR3 = ['data', 'gate', 'queue', 'lab', 'review', 'dock'];
+const ART_FLOOR3 = ['data', 'gate', 'queue', 'lab', 'review', 'dock', 'master', 'archive', 'receipt'];   // 第四批：主干仓库水泥地、完成柜、回执口（图没到的照旧纯色）
 // 中间一段走道：用户的工位和 Unity 项目之间（排队区、测试准备区、审查台和四间 Unity 项目之间那条竖廊）
 function artCorridor() { if (ART.on) artTile('corridor', 35, -0.4, 38, 19.9); }
 
@@ -1971,9 +2074,22 @@ function artFrame() {
 const ART_GLIDE_V = 6, ART_GLIDE_MIN = 0.6;                                   // 挪的速度（格/秒）；挪不到这么远的照旧一下子坐过去
 // 角色画在哪：坐着（或正在坐下、起身）的人和模拟坐标不同，其余照模拟坐标
 function actorXY(a) {
-  if (!ART.on || !a._sk || !a._spot) return a;
-  const k = a._sk * Math.max(0, 1 - Math.hypot(a.x - a._from.x, a.y - a._from.y) / 1.6);   // 起身走远了就不再偏
-  return k ? { x: a.x + (a._spot.x - a.x) * k, y: a.y + (a._spot.y - a.y) * k } : a;
+  if (!ART.on) return a;
+  let q = a;
+  if (a._sk && a._spot) {
+    const k = a._sk * Math.max(0, 1 - Math.hypot(a.x - a._from.x, a.y - a._from.y) / 1.6);   // 起身走远了就不再偏
+    if (k) q = { x: a.x + (a._spot.x - a.x) * k, y: a.y + (a._spot.y - a.y) * k };
+  }
+  const dy = artCorrDy(a);
+  return dy ? { x: q.x, y: q.y + dy } : q;
+}
+// 下横廊（y = 19.5）上走的人画得往后（往上）挪一点：下排房间的矮后墙就在前面半格，原来巡检狗、巡检猫走过时被墙挡得只露头（第四批）。
+// 只动画法。离走廊中线越近挪得越多，进出两头的门、走廊两端都平滑过渡，不跳；挪完仍在墙后面，墙只挡住脚
+const ART_CORR = { y: 19.5, up: 0.42, half: 0.5, x0: 10, x1: 36.5, ramp: 0.6 };
+function artCorrDy(a) {
+  const C0 = ART_CORR, d = Math.abs(a.y - C0.y); if (d >= C0.half || a.x <= C0.x0 || a.x >= C0.x1) return 0;
+  const fx = Math.min(1, (a.x - C0.x0) / C0.ramp, (C0.x1 - a.x) / C0.ramp);
+  return -C0.up * (1 - d / C0.half) * fx;
 }
 // 排序键：坐着的人紧跟在自己的椅子后面、桌子前面画（椅子、人、桌子）
 function actorKey(a) { const sp = artSeatSpot(a); return sp ? sp.y + 0.01 : actorXY(a).y + 0.01; }
@@ -2038,8 +2154,8 @@ function artSpotList() {
   // 排队区：三张工作树合成一张长桌，第 k 张工作树对应第 k 个座位，人坐在桌后；同一张单多出来的人站在长桌右端外侧（按到的先后排，三张桌共用）
   const wd = artWtDesk(), wsx = artWtSeats();
   L.queue.wt.forEach((w, k) => {
-    out.push({ at: w.stands[0], to: () => wsx[k], pose: 'sit', tag: wd.y1 - 0.3 + (k === 1 ? 0.53 : 0), icon: [wd.y1, wd.h * 0.72], clip: () => project(wd.cx, wd.y0, wd.h)[1] });
-    for (const j of [1, 2]) out.push({ at: w.stands[j], group: 'wtExtra', slots: ART_WT_EXTRA, to: n => artSlotAt(ART_WT_EXTRA, n) });
+    out.push({ at: w.stands[0], to: () => wsx[k], pose: 'sit', tag: wd.y1 - 0.3 + (k === 1 ? 0.53 : 0), up: true, icon: [wd.y1, wd.h * 0.72], clip: () => project(wd.cx, wd.y0, wd.h)[1] });
+    for (const j of [1, 2]) out.push({ at: w.stands[j], group: 'wtExtra', slots: ART_WT_EXTRA, up: true, to: n => artSlotAt(ART_WT_EXTRA, n) });
   });
   // 测试准备间：后排四台，人画在机器左沿的前面（机器正面要紧的屏、拉杆、指示灯都在右半边）；分身往右错。查证台照旧站在右侧（不在表里）
   for (const key of ['pool', 'server_gm', 'client_gm', 'env']) { const s = L.lab.stations[key]; out.push({ at: s.stand, to: spread(s.x0 + ART_EDGE, s.stand.y, 1), iconL: true }); }
@@ -2098,7 +2214,7 @@ function artSlotAt(sl, i) { if (i < sl.length) return sl[i]; const a = sl[sl.len
 function artStation(a) {
   if (!ART.on || !a._stE || a.moving) return null;
   const e = a._stE, k = a._stK || 0;
-  return { at: e.to(k), pose: e.pose, tag: k && !e.group ? null : e.tag, tagDx: e.tagDx || 0, pin: !k && !!e.pin, icon: e.icon, iconL: !!e.iconL, clip: k && !e.group ? null : e.clip, hold: e.hold };
+  return { at: e.to(k), pose: e.pose, tag: k && !e.group ? null : e.tag, tagDx: e.tagDx || 0, pin: !k && !!e.pin, up: !!e.up, icon: e.icon, iconL: !!e.iconL, clip: k && !e.group ? null : e.clip, hold: e.hold };
 }
 
 // ---------- 第三批的家具：资料室、唯一入口、排队区、测试准备间、审查台、合并码头 ----------
@@ -2398,7 +2514,8 @@ function artTagActor(a) {
   if (artColSeated(a)) { const d = artColDesk(a); return { ...a, x: q.x, y: d.y1 - 0.3 }; }          // 同事：名牌贴在桌子正面下沿
   const ss = artSeated(a) ? artSlotSeat(a) : null;
   if (ss) { const d = artTeamDesk(ss[0]); return { ...a, x: q.x, y: d.y1 - 0.3 + (ss[1] === 1 ? 0.53 : 0) }; }   // 名牌顶边贴着桌子正面下沿，中间那位下移一行
-  const st = artStation(a); if (st && st.tag != null) return { ...a, x: q.x + st.tagDx, y: st.tag, pinTag: st.pin };
+  const st = artStation(a); if (st && st.tag != null) return { ...a, x: q.x + st.tagDx, y: st.tag, pinTag: st.pin, upTag: st.up };
+  if (st && st.up) return { ...a, x: q.x, y: q.y, upTag: true };
   return q === a ? a : { ...a, x: q.x, y: q.y };
 }
 // 坐在长桌后的人：点击区只算桌面以上露出来的那截，点桌子出桌子
@@ -2439,6 +2556,112 @@ function artAreaLabels(sl, fs) {
   const k = cam.k, [bx, by] = project(sl.dev.x0, sl.y0, 0), y = by + ART_SIGN.labelY * k;
   pill(C.ui.devArea, bx + ART_SIGN.devX * k, y, fs, '#e9f6ec', '#2f7d4a', 'rgba(47,125,74,.5)');
   pill(C.ui.testRoom, bx + ART_SIGN.testX * k, by + ART_SIGN.testY * k, fs, '#e3efff', '#2a55b8', 'rgba(42,85,184,.5)');
+}
+
+// ---------- 第四批：主干仓库、完成柜、回执口的家具，走廊的站号立牌 ----------
+// 图到了就用图；没到的那一件照旧程序画（props.js 里原来的画法）。模拟坐标一处不动。
+// 主干仓库：金库门（关着 / 周四开门那几秒换成开着的那张），门框上方的灯由程序点亮；门前摞进过主干的木箱
+function artVault(open, glow, thu) {
+  const shut = artProp('master', 'vault_door'), it = (open && artProp('master', 'vault_door_open')) || shut; if (!it) return null;
+  const v = L.master.vaultBox, cx = (v.x0 + v.x1) / 2, sc = (v.x1 - v.x0) / it.foot[0];
+  artGroundShadow(v.x0, v.y0, v.x1, v.y1, 0.26);
+  if (open) { const [gx, gy, f] = artPt(it, cx, v.y1, sc, it.anchor[0], it.size[1] * 0.55); artGlow(gx, gy, 200 * f, 150 * f, '255,214,110', 0.35 + glow * 0.4); }
+  const r = artPlace(it, cx, v.y1, 0, sc);
+  const np0 = Array.isArray(it.nameplate) ? it.nameplate : [it.anchor[0], it.size[1] * 0.245, 120];   // 门框上沿那块空铭牌：写 master（主干分支的名字）
+  { const [nx, ny, f] = artPt(it, cx, v.y1, sc, np0[0], np0[1]); text('master', nx, ny + 0.5, Math.max(6, 19 * f), ART_INK, 'center', 900); }
+  if (open && it === shut) { ctx.save(); ctx.globalAlpha = 0.35 + glow * 0.3; ctx.fillStyle = '#ffe9a0'; ctx.fillRect(r[0] + r[2] * 0.3, r[1] + r[3] * 0.25, r[2] * 0.4, r[3] * 0.6); ctx.restore(); }   // 只有关着的那张：门前叠一块暖光
+  // 门框上方那盏灯：清单给了 lamp（图里的像素）就用，没给就在图的上沿正中往下一点
+  const lp = Array.isArray(it.lamp) ? it.lamp : [it.anchor[0], it.size[1] * 0.075];
+  const [lx, ly, f] = artPt(it, cx, v.y1, sc, lp[0], lp[1]), rad = Math.max(2.5, 13 * f);
+  const blink = thu && !open && Math.sin(NOW * 5) > 0;                        // 周四在等合并：琥珀色一闪一闪
+  if (open || blink) artGlow(lx, ly, rad * 4.5, rad * 4.5, open ? '255,226,120' : '255,170,60', open ? 0.75 : 0.45);
+  ctx.beginPath(); ctx.arc(lx, ly, rad, 0, 7); fillStroke(open ? '#ffe46a' : blink ? '#ffb347' : '#8a7f6a', ART_INK, Math.max(1, 3 * f));
+  return r;
+}
+// 进过主干的批：一批一只木箱，摞在金库门前两边（中间留给周四专线和两块牌子），最多 8 只
+const ART_CRATE_LID = 79;                                                    // 图里木箱盖子的前沿离 anchor 多少像素（量的第四批那张图）
+const ART_CRATES = [[41.15, 25.7], [41.95, 25.75], [44.05, 25.75], [44.85, 25.7]];
+function artCrates(n) {
+  const it = artProp('master', 'crate'); if (!it) return false;
+  const sc = 0.7 / it.foot[0], out = [];
+  for (let i = 0; i < Math.min(n, 8); i++) { const [x, y] = ART_CRATES[i % 4], lv = Math.floor(i / 4); out.push([x + (lv ? (i % 2 ? 0.05 : -0.05) : 0), y, lv]); }
+  for (const [x, y] of ART_CRATES.slice(0, Math.min(n, 4))) artGroundShadow(x - 0.35, y - 0.6, x + 0.35, y, 0.2);
+  const up = (Array.isArray(it.lid) ? it.anchor[1] - it.lid[1] : ART_CRATE_LID) * sc / 128 / ZS;   // 上面那只的底边落在下面那只盖子的前沿
+  out.sort((a, b) => a[2] - b[2] || a[1] - b[1]).forEach(([x, y, lv]) => artPlace(it, x, y, lv * up, sc));
+  return true;
+}
+// 完成柜：大文件柜顶上那块空牌子写「已完成 N」，带问题的单在牌子右边一个红点；前排一排矮归档柜
+const ART_CAB_PLATE = [0.5, 0.112, 140, 36];                                  // 没给 plate 时：横向在图的正中，纵向在图高 11% 处，约 140×36 像素（量的第四批那张图）
+function artFileCabinet(n, flawed) {
+  const it = artProp('archive', 'file_cabinet'); if (!it) return null;
+  const c = L.archive.cab, cx = (c.x0 + c.x1) / 2, sc = (c.x1 - c.x0) / it.foot[0];
+  artGroundShadow(c.x0, c.y0, c.x1, c.y1, 0.24);
+  const r = artPlace(it, cx, c.y1, 0, sc);
+  const [px, py, pw, ph] = Array.isArray(it.plate) ? it.plate : [it.size[0] * ART_CAB_PLATE[0], it.size[1] * ART_CAB_PLATE[1], ART_CAB_PLATE[2], ART_CAB_PLATE[3]];
+  const [qx, qy, f] = artPt(it, cx, c.y1, sc, px, py), w0 = pw * f, h0 = ph * f;
+  // 字照着图里那块空牌子的大小写；全景下牌子太小，字不小于 9 像素，牌子跟着字放大（奶油色、深色边，和图里的牌子一样）
+  const s = C.ui.statDone + ' ' + n, fs = Math.max(9, cam.k * 0.3, h0 * 0.56);
+  ctx.font = `800 ${fs}px system-ui,"Microsoft YaHei",sans-serif`;
+  const w = Math.max(w0, ctx.measureText(s).width + fs * 1.1), h = Math.max(h0, fs * 1.5);
+  rr(qx - w / 2, qy - h / 2, w, h, h * 0.22); fillStroke('#F7E9C9', ART_INK, Math.max(1, 3 * f));
+  text(s, qx, qy + 0.5, fs, '#2f6b3f', 'center', 900);
+  if (flawed) { const rx = qx + w / 2 + fs * 0.2, rad = Math.max(7, fs * 0.62), ry = qy - h * 0.45; ctx.beginPath(); ctx.arc(rx, ry, rad, 0, 7); fillStroke('#ff4d4d', '#fff', 1.5); text(String(flawed), rx, ry + 0.5, rad * 1.1, '#fff', 'center', 900); }
+  artBlock(qx - w / 2, qy - h / 2, w + (flawed ? fs : 0), h);                // 名牌让开这块牌子
+  return r;
+}
+function artArchiveRow() { const it = artProp('archive', 'archive_row'); if (!it) return null; const c = L.archive.cab2; artGroundShadow(c.x0, c.y0, c.x1, c.y1, 0.22); return artPlace(it, (c.x0 + c.x1) / 2, c.y1, 0, (c.x1 - c.x0) / it.foot[0]); }
+// 资料室没用上的小推车：停在完成柜这间右上角、大文件柜右边（单子都是飞进柜子的，这里没人走；项目经理的巡视点在它左前方）
+const ART_CART = { x: 26.3, y: 21.35 };
+function artCart() { const it = artProp('data', 'cart'); if (!it) return null; const p = ART_CART; artGroundShadow(p.x - 0.4, p.y - 0.5, p.x + 0.4, p.y, 0.2); return artPlace(it, p.x, p.y, 0, 1); }
+// 回执口：柜台正面朝观众，左端顶着左墙上那道递回执的口子（Bugbot 照旧在门外隔着口子取）；回执落在柜台台面的后沿（模拟里的点不动）。
+// 窗口牌立在柜台后沿上，像邮局的小窗，窗台上的信封槽正好接住落下来的回执。表示「朝飞书群开的窗口」。
+// 妥协：说明里是挂在后墙上。下排房间的后墙只有 1.05 格高，牌子挂上去要伸出墙顶压到休息角那排人的名牌；离柜台也有三格远，看不出是同一个窗口。
+// 只动画法：模拟里柜台还是竖着的那块占地（只有项目经理会进来，她的两个巡视点都在柜台右边）
+// 图里柜台台面画得浅（后沿在 anchor 上方 147 像素）：柜台的前沿摆在 y 23.87，台面后沿正好落在模拟里回执落下的那一行（y 23.5、离地 0.95）
+const ART_RCPT = { counter: { x0: 11.25, y0: 23.07, x1: 13.45, y1: 23.87 }, h: 0.95, top: 24, win: { x: 12.15, y: 23.5, w: 1.45 } };
+function artReceiptCounter() {
+  const c = ART_RCPT.counter, it = artProp('receipt', 'receipt_counter');
+  artGroundShadow(c.x0, c.y0, c.x1, c.y1, 0.22);
+  if (it) return artPlace(it, (c.x0 + c.x1) / 2, c.y1, 0, (c.x1 - c.x0) / it.foot[0]);
+  // 程序画：木色柜台，正面一整块挡板；台面上一只小铃、一摞回执信封
+  const r = artBox(c.x0, c.y0, c.x1, c.y1, ART_RCPT.h, WOOD_LT, WOOD), h = ART_RCPT.h;
+  const a = project(c.x0 + 0.15, c.y1, h * 0.8), b = project(c.x1 - 0.15, c.y1, h * 0.15); ctx.strokeStyle = 'rgba(74,59,79,.35)'; ctx.lineWidth = Math.max(1, cam.k * 0.02); ctx.strokeRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
+  box(c.x1 - 0.75, c.y0 + 0.2, c.x1 - 0.3, c.y0 + 0.5, 0.08, '#fffdf7', '#e8e0d0', h); box(c.x1 - 0.72, c.y0 + 0.22, c.x1 - 0.33, c.y0 + 0.48, 0.05, '#dbe8ff', '#b9cbe8', h + 0.08);
+  const [bx, by] = project(c.x0 + 1.5, c.y0 + 0.4, h + 0.12); ctx.beginPath(); ctx.arc(bx, by, cam.k * 0.12, Math.PI, 0); ctx.closePath(); fillStroke('#f2c14e', ART_INK, 1);
+  return r;
+}
+function artReceiptWindow() {
+  const W0 = ART_RCPT.win, it = artProp('receipt', 'receipt_window'), z0 = ART_RCPT.h;
+  if (it) {                                                                   // 窗口的底边对准柜台图里台面的后沿（没有柜台的图就按模拟的高度）
+    const sc = W0.w / it.foot[0], ct = artProp('receipt', 'receipt_counter'), c = ART_RCPT.counter;
+    const base = ct ? artPt(ct, (c.x0 + c.x1) / 2, c.y1, (c.x1 - c.x0) / ct.foot[0], ct.anchor[0] + (W0.x - (c.x0 + c.x1) / 2) * 128 * ct.foot[0] / (c.x1 - c.x0), Array.isArray(ct.top) ? ct.top[1] : ART_RCPT.top) : project(W0.x, W0.y, z0);
+    const f = cam.k / 128 * sc, dx = base[0] - it.anchor[0] * f, dy = base[1] - it.anchor[1] * f, dw = it.size[0] * f, dh = it.size[1] * f;
+    artBlit(it.img, dx, dy, dw, dh); return [dx, dy, dw, dh];
+  }
+  // 程序画：一扇带格栅的蓝色小窗，窗台上一个信封槽
+  const x0 = W0.x - W0.w / 2, x1 = W0.x + W0.w / 2, r = face(x0, x1, W0.y, z0 + 0.1, z0 + 1.0, '#cfe0ff', ART_INK, 0.06), [x, y, w, h] = r;
+  ctx.fillStyle = '#7fb0ff'; ctx.fillRect(x + w * 0.1, y + h * 0.12, w * 0.8, h * 0.62);
+  ctx.strokeStyle = '#4f7fd0'; ctx.lineWidth = Math.max(1, cam.k * 0.04); ctx.beginPath(); for (let i = 1; i < 4; i++) { ctx.moveTo(x + w * (0.1 + 0.2 * i), y + h * 0.12); ctx.lineTo(x + w * (0.1 + 0.2 * i), y + h * 0.74); } ctx.stroke();
+  face(x0 - 0.05, x1 + 0.05, W0.y + 0.02, z0, z0 + 0.1, WOOD_LT, ART_INK, 0.02);
+  return r;
+}
+// ---------- 走廊的站号立牌：一根短杆顶着橙色圆牌，数字由程序写。立在每一站门口的走廊边上，不在人走的线上 ----------
+// [x, y]：立牌占地前沿正中（世界坐标）。导览讲到哪站，哪块牌子亮起来；点了出这一站的说明
+const ART_SIGNS = { feishu: [9.4, 7.35], gate: [10.45, 2.55], plan: [16.55, 3.55], queue: [28.55, 3.55], slot: [37.45, 2.45], dock: [36.95, 19.75], archive: [27.6, 22.55], receipt: [15.6, 22.55] };
+const ART_SIGN_W = 0.8;                                                      // 立牌画多宽（格）：圆牌直径约 0.6 格，全景下和原来墙上的圆牌差不多大（清单的占地是 0.5，全景下只有 11 像素，数字看不清）
+const ART_SIGN_PLATE = [0.49, 0.37, 0.74];                                   // 没给 plate 时：圆牌中心在图宽 49%、图高 37% 处，直径约图宽的 74%（量的第四批那张图）
+function artStationSigns() { return !!artProp('common', 'station_sign'); }
+function artStationSign(zone, n, lit) {
+  const it = artProp('common', 'station_sign'), at = ART_SIGNS[zone]; if (!it || !at) return null;
+  const sc = ART_SIGN_W / it.foot[0], [x, y] = at;
+  artGroundShadow(x - ART_SIGN_W / 2, y - 0.3, x + ART_SIGN_W / 2, y, 0.2);
+  const pl = Array.isArray(it.plate) ? it.plate : [it.size[0] * ART_SIGN_PLATE[0], it.size[1] * ART_SIGN_PLATE[1], it.size[0] * ART_SIGN_PLATE[2], it.size[0] * ART_SIGN_PLATE[2]];
+  const [px, py, f] = artPt(it, x, y, sc, pl[0], pl[1]), rad = pl[2] / 2 * f;
+  if (lit) artGlow(px, py, rad * 2.6, rad * 2.6, '255,217,90', 0.55 + 0.25 * Math.sin(NOW * 6));
+  const r = artPlace(it, x, y, 0, sc);
+  if (lit) { ctx.beginPath(); ctx.arc(px, py, rad * 0.86, 0, 7); ctx.fillStyle = 'rgba(255,233,140,.9)'; ctx.fill(); }
+  text(String(n), px, py + rad * 0.06, rad * 1.25, ART_INK, 'center', 900);
+  return [r, [px - rad, py - rad, rad * 2, rad * 2]];
 }
 
 ;
@@ -3085,7 +3308,8 @@ function props() {
   const topTag = (key, o) => {
     const it = artProp('lab', ART_LAB[key]), cx = (o.x0 + o.x1) / 2, top = artTopOf('lab', ART_LAB[key], cx, o.y1, (o.x1 - o.x0) / (it ? it.foot[0] : 1)) ?? project(cx, o.y0, o.h)[1];
     const fs = Math.max(7, k * 0.23);   // 高的机器：牌子压在顶边上（不伸进上面的排队区）；矮的放在顶上。不登记成名牌要让开的地方：这一排机器的顶在屏幕上和排队区前面那一条重叠，排队区的名牌会被挤到老远
-    pill((C.stations[key] || {}).name || key, project(cx, o.y1, 0)[0], top + (o.h >= 1.5 ? fs * 0.8 : -fs * 0.35), fs, '#fffdf7', INK, 'rgba(58,51,64,.45)');
+    const pr = pill((C.stations[key] || {}).name || key, project(cx, o.y1, 0)[0], top + (o.h >= 1.5 ? fs * 0.8 : -fs * 0.35), fs, '#fffdf7', INK, 'rgba(58,51,64,.45)');
+    artBlock(...pr);                                                        // 第四批：排队区长桌坐满时，名牌压在这排牌子上；让名牌让开它们
   };
   for (const key of Object.keys(st)) add(ART.on ? st[key].y1 + 0.001 : st[key].y1 + 0.5, () => ART.on ? topTag(key, st[key]) : tag(key, st[key]));
   add(L.dock.build.y1 + 0.5, () => tag('build', L.dock.build));
@@ -3176,17 +3400,22 @@ function props() {
   }, 'station', 'build');
   // ⑦ 完成柜（带问题的单有红点）
   add(L.archive.cab.y1, () => {
+    const flawedN = S.flawedN ?? S.tickets.filter(t => t.status === 'done' && t.flawed).length;   // 做完的单会被清掉，带问题的件数由模拟另外数着
+    const ar = artFileCabinet(S.doneCount, flawedN); if (ar) return ar;   // 第二版：大文件柜的图，「已完成 N」写在柜顶的空牌子上
     const c = L.archive.cab, r = solid(c, 2.0, '#cfc8b5');
     for (let i = 0; i < 3; i++) face(c.x0 + 0.2, c.x1 - 0.2, c.y1, 0.2 + i * 0.6, 0.65 + i * 0.6, 'rgba(255,255,255,.25)', 'rgba(58,51,64,.4)');
     const [sx, sy] = project((c.x0 + c.x1) / 2, c.y0, 2.0); pill(C.ui.statDone + ' ' + S.doneCount, sx, sy - k * 0.3, Math.max(9, k * 0.36), '#7bd389');
-    const flawed = S.tickets.filter(t => t.status === 'done' && t.flawed).length;
+    const flawed = flawedN;
     if (flawed) { const [fx2, fy] = project(c.x1 - 0.2, c.y0, 2.0); ctx.beginPath(); ctx.arc(fx2, fy - k * 0.3, k * 0.24, 0, 7); fillStroke('#ff4d4d', '#fff', 1.5); text(String(flawed), fx2, fy - k * 0.29, k * 0.26, '#fff', 'center', 900); }
     return r;
   }, 'zone', 'archive');
-  add(L.archive.cab2.y1, () => { const c = L.archive.cab2, r = solid(c, 1.1, '#d8d2c0'); for (let i = 0; i < 6; i++) face(c.x0 + 0.2 + i * 1.28, c.x0 + 1.3 + i * 1.28, c.y1, 0.2, 0.9, 'rgba(255,255,255,.3)', 'rgba(58,51,64,.35)'); return r; }, 'zone', 'archive');   // 下面一排归档柜
+  if (artProp('data', 'cart')) add(ART_CART.y, () => { artCart(); return null; });   // 第二版：资料室那辆小推车停在这里
+  add(L.archive.cab2.y1, () => { const ar = artArchiveRow(); if (ar) return ar; const c = L.archive.cab2, r = solid(c, 1.1, '#d8d2c0'); for (let i = 0; i < 6; i++) face(c.x0 + 0.2 + i * 1.28, c.x0 + 1.3 + i * 1.28, c.y1, 0.2, 0.9, 'rgba(255,255,255,.3)', 'rgba(58,51,64,.35)'); return r; }, 'zone', 'archive');   // 下面一排归档柜
   // 主干仓库：后墙是大库门。平时关着、挂「周四才开」；周四的合并请求进来时门打开、亮灯
   add(L.master.vaultBox.y1, () => {                                          // 库门：码头侧门进来正对着的一座金库，平时关着
     const v = L.master.vaultBox, open = S.masterOpen !== undefined && S.t - S.masterOpen < 3.5, glow = open ? 1 - (S.t - S.masterOpen) / 3.5 : 0;
+    const ar = artVault(open, glow, S.weekday === 3 && !!S.bundle);           // 第二版：金库门的图（开门那几秒换成开着的那张），灯由程序点
+    if (ar) { const [cx, cy] = project(43, v.y1 + 0.6, 0); if (!open) pill('🔒 ' + C.ui.gateClosed, cx, cy, Math.max(8, k * 0.28), '#fffdf7', INK, 'rgba(58,51,64,.5)'); pill(C.ui.masterCount.replace('{n}', S.master), cx, cy + k * (open ? 0 : 0.55), Math.max(8, k * 0.3), '#ffd95a'); return ar; }
     solid(v, 1.6, '#8d8676');
     const r = face(v.x0 + 0.3, v.x1 - 0.3, v.y1 + 0.01, 0.05, 1.45, open ? `rgba(255,236,140,${0.6 + glow * 0.4})` : '#6b6457', INK, 0.12), [x, y, w, h] = r;
     if (open) { ctx.fillStyle = '#5a5448'; ctx.fillRect(x, y, w * 0.14, h); ctx.fillRect(x + w * 0.86, y, w * 0.14, h); ctx.beginPath(); ctx.arc(x + w / 2, y + h / 2, w * 0.6, 0, 7); ctx.fillStyle = `rgba(255,240,150,${glow * 0.35})`; ctx.fill(); }
@@ -3196,9 +3425,13 @@ function props() {
     pill(C.ui.masterCount.replace('{n}', S.master), cx, cy + k * (open ? 0 : 0.55), Math.max(8, k * 0.3), '#ffd95a');
     return [x, y, w, h];
   }, 'zone', 'master');
-  add(25, () => { for (let i = 0; i < Math.min(S.master, 8); i++) box(41.2 + (i % 4) * 0.95, 24.9 + Math.floor(i / 4) * 0.9, 41.9 + (i % 4) * 0.95, 25.4 + Math.floor(i / 4) * 0.9, 0.45, '#e8c48a', '#c99f5f'); }, 'zone', 'master');   // 进过主干的批，一批一箱
+  add(25, () => { if (artCrates(S.master)) return; for (let i = 0; i < Math.min(S.master, 8); i++) box(41.2 + (i % 4) * 0.95, 24.9 + Math.floor(i / 4) * 0.9, 41.9 + (i % 4) * 0.95, 25.4 + Math.floor(i / 4) * 0.9, 0.45, '#e8c48a', '#c99f5f'); }, 'zone', 'master');   // 进过主干的批，一批一箱
   // ⑨ 回执口：朝飞书群开的小窗口
-  add(24.2, () => {
+  // 第二版：柜台正面朝观众（左端顶着左墙上递回执的口子），窗口牌挂在后墙上、柜台正上方；有图用图，没图程序画同样的摆法
+  if (ART.on) {
+    add(ART_RCPT.counter.y1, artReceiptCounter, 'zone', 'receipt');
+    add(ART_RCPT.win.y, () => { const r = artReceiptWindow(); const pr = pill(C.zones.receipt.name, r[0] + r[2] / 2, r[1] - k * 0.22, Math.max(8, k * 0.3), '#dbe8ff', '#2a55b8'); artBlock(...pr); return r; }, 'zone', 'receipt');   // 窗口立在柜台后沿上：先画窗口，再画柜台（台面上的小铃、信封在窗口前面）
+  } else add(24.2, () => {
     const c = L.receipt.counter, r = solid(c, 0.95, '#e0cfb0');
     box(10.85, 22.9, 11.4, 24.1, 1.5, '#7fb0ff', '#4f7fd0');
     const [sx, sy] = project(11.1, 23.5, 1.7); pill(C.zones.receipt.name, sx + k * 1.0, sy - k * 0.2, Math.max(8, k * 0.34), '#dbe8ff', '#2a55b8');
@@ -3354,7 +3587,7 @@ function droneProc(u) {
 const FLOOR = { feishu: '#dcebff', gate: '#ece4fb', plan: '#fff0d4', data: '#f1e9da', queue: '#fbe9cc', lounge: '#f3e8d6', slot: '#e3f3e6', lab: '#d6ecf2', human: '#f6dcc6', review: '#dfe4fb', dock: '#eee3d3', archive: '#efece2', master: '#e4dfd3', receipt: '#e2ecfb' };
 const ACT_ICON = { noting: '📝', investigating: '🔍', tossing: '📨', checking: '🛂', sizing: '📏', scouting: '📚', briefing: '📄', planning: '📋', claiming: '📌', coding: '⌨️', static: '🧪', reviewing: '👀', rework: '🔧', cloning: '🧬', gm: '🛠️', prepGm: '📱', advise: '🧭', proofread: '✒️', rewritePlan: '📝', tellGroup: '💬', expertAsk: '🎓', refresh: '🔄', applying: '📝', waitApprove: '⏳', envChange: '⚙️', restore: '↩️', playing: '🥽', recording: '⏺️', probing: '🔎', bounce: '↩️', merging: '🔀', building: '🏭', packing: '📦', aiReview: '🤖', fixing: '🩹', tuning: '⚙️', deciding: '🖋️', accepting: '✅', clickMerge: '🖱️', approving: '✍️', reporting: '💬', bark: '🐾', meow: '🐾', worktree: '💻', compile: '🔨', switchBranch: '🔀', expertPick: '🎓', pickPlan: '⚖️', readList: '👓', splitList: '✂️', recheck: '🧐', summarize: '📝', readSummary: '📑', openMR: '📦', watching: '👀', backToDesk: '🏃' };
 const HITS = [], SIGNS = [];
-const VIEW = { sel: null, follow: null, focus: null, chips: new Map() };
+const VIEW = { sel: null, follow: null, focus: null, chips: new Map(), signs: [] };
 function hit(kind, id, r, pri) { if (r) HITS.push({ kind, id, r, pri }); }
 function roleInfo(a) { return C.roles[a.role] || C.roles.colleague; }
 // 说明卡、气泡、「谁在用」里写的名字：本体写原名，分身写「原名-a」（和名牌一个写法）
@@ -3400,10 +3633,27 @@ function roomSign(r, hgt) {
   ctx.font = `800 ${fs}px system-ui,"Microsoft YaHei",sans-serif`;
   const w = ctx.measureText(label).width + k * 0.5;
   if (r.zone === 'lounge' && ART.on && artProp('lounge', 'sofa')) sx = project(r.x1 - 0.35, r.y0, hgt)[0] - w;   // 第二版休息角：门牌挂到后墙右边（咖啡机上方），左边留给沙发上那排人的名牌
-  rr(sx, sy - k * 0.3, w, k * 0.6, k * 0.3); fillStroke(r.outside ? '#e8f1ff' : 'rgba(255,253,247,.95)', 'rgba(58,51,64,.4)', 1);
+  const at = ART.on && ROOM_SIGN_AT[r.zone];                                 // 第二版：压在家具上的门牌挪到房间左上角的墙外（第四批）
+  if (at) { const p = project(r.x0 + (at.dx || 0), r.y0 + (at.dy || 0), at.z); sx = at.right ? p[0] - w : p[0]; sy = p[1]; }
+  if (ART.on) { rr(sx, sy - k * 0.3 + 2, w, k * 0.6, k * 0.3); ctx.fillStyle = 'rgba(74,59,79,.2)'; ctx.fill(); }   // 第二版：象牙色牌子、深色边，底下一道唇
+  rr(sx, sy - k * 0.3, w, k * 0.6, k * 0.3); if (ART.on) fillStroke(r.outside ? '#EAF1FF' : '#FFF8EE', 'rgba(74,59,79,.7)', 1.5); else fillStroke(r.outside ? '#e8f1ff' : 'rgba(255,253,247,.95)', 'rgba(58,51,64,.4)', 1);
   artBlock(sx, sy - k * 0.3, w, k * 0.6);                                    // 第二版：名牌让开房间的牌子
-  text(label, sx + k * 0.25, sy, fs, r.outside ? '#2a55b8' : INK, 'left', 800);
+  VIEW.signs.push({ zone: r.zone, id: r.id, r: [sx, sy - k * 0.3, w, k * 0.6] });   // 自检用：这一帧各间门牌画在哪（tools 里查门牌压没压家具）
+  text(label, sx + k * 0.25, sy, fs, r.outside ? '#2a55b8' : ART.on ? ART_INK : INK, 'left', 800);
 }
+
+// 第二版：这几间的门牌原来压在家具上（测试准备间的机器、审查桌、码头的货架、主干仓库的金库门），挪开（第四批）。
+// dx、dy：相对房间左上角（格）；z：离地多高；right：牌子的右沿对齐这一点（挂在房间左边的走廊上空）
+const ROOM_SIGN_AT = {
+  lab: { dx: -0.05, dy: 0.05, z: 0.3, right: true },      // 测试准备间、审查台不砌墙：牌子挂在左边竖廊的上空，右沿贴着房间左沿
+  review: { dx: -0.05, dy: 0.05, z: 0.3, right: true },
+  // 合并码头、主干仓库：后墙左边是货架、正中是金库门，挂哪都压家具；挂到左墙外又正好在下横廊和竖廊的路口上空，巡检狗走过去被整个挡住。
+  // 改成放在房间左下角的地上（这两间的左下角都空着）
+  dock: { dx: 0.35, dy: 6.72, z: 0.2 },
+  master: { dx: 0.35, dy: 6.72, z: 0.2 },
+  plan: { dx: 0.35, dy: 0, z: 2.58 },                     // 方案室：抬一点，不压看板墙的上沿
+  data: { dx: 0.35, dy: 0, z: 2.32 },                     // 资料室：抬到后排书架顶上面（原来压着第一个书架的顶）
+};
 
 // ---------- 单子、包裹、申请条 ----------
 function drawTicket(t) {
@@ -3478,7 +3728,13 @@ function battery(a) {
 function drawTags() {
   const S = SIM.S, sel = VIEW.sel && VIEW.sel.kind === 'actor' ? VIEW.sel.id : null;
   const vis = S.actors.filter(a => { if ((a.role === 'human' && !S.humanOn) || artBenchProp(a)) return false; const [x, y] = project(a.x, a.y, 0); return x > -40 && x < W + 40 && y > -40 && y < H + 60; }); // 镜头外的不排
-  const tags = layoutTags(tagItems(vis.map(artTagActor), a => tagName(a, C.roles, C.ui), project, cam.k), { x0: 2, y0: 2, x1: W - 2, y1: H - 2 }, ART.blocks);   // 第二版：名牌让开门牌和后墙上的单子卡片（美术关着时这张表是空的）
+  const items = tagItems(vis.map(artTagActor), a => tagName(a, C.roles, C.ui), project, cam.k);
+  if (ART.on) items.forEach((it, i) => {                                     // 第二版：名牌前面一个家族色的小圆点（STYLE 8）；最下面一间 Unity 项目的名牌不往下挤进主干仓库
+    it.w += it.fs * TAG_DOT;
+    const a = vis[i], r = roomAt(a.x, a.y);
+    if (r && r.zone === 'slot' && r.y1 >= 20) it.y1 = Math.max(project(a.x, r.y1, 1.05)[1], it.y + it.h / 2);
+  });
+  const tags = layoutTags(items, { x0: 2, y0: 2, x1: W - 2, y1: H - 2 }, ART.blocks);   // 第二版：名牌让开门牌和后墙上的单子卡片（美术关着时这张表是空的）
   ctx.save();
   for (const t of tags) if (t.lead) {
     ctx.strokeStyle = 'rgba(58,51,64,.45)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(t.ax, t.ay); ctx.lineTo(t.x + t.w / 2, t.y + (t.y > t.ay ? 0 : t.h)); ctx.stroke();
@@ -3486,10 +3742,21 @@ function drawTags() {
   }
   vis.forEach((a, i) => {
     const t = tags[i];
+    if (ART.on) return artTag(a, t, a.id === sel);
     rr(t.x, t.y, t.w, t.h, t.h / 2); fillStroke(a.down ? 'rgba(230,230,230,.92)' : 'rgba(255,253,247,.94)', a.id === sel ? '#3d7bff' : 'rgba(58,51,64,.35)', a.id === sel ? 2 : 1);   // 分身的名牌和本体一样，只是名字后面带 -a、-b
     text(t.label, t.x + t.w / 2, t.y + t.h / 2 + 0.5, t.fs, a.down ? '#777' : INK, 'center', 700);
   });
   ctx.restore();
+}
+// 第二版的名牌：象牙色小胶囊，深棕紫细边，底下一道浅浅的唇；前面一个家族色的圆点（Claude 橙、Codex 白底银蓝边、Gemini 紫、程序灰、同事蓝、用户绿）
+const TAG_DOT = 0.85, FAM_DOT = { claude: ['#F08A24', '#B85F10'], codex: ['#FFFFFF', '#7F9CD6'], gemini: ['#8E6CFF', '#5B3FC4'], script: ['#BDB7C9', '#857D94'], human: ['#3D7BFF', '#2450B8'], user: ['#6CCB7B', '#3E8C4C'] };
+function artTag(a, t, sel) {
+  const fam = a.role === 'human' ? 'user' : roleInfo(a).family, [dc, de] = FAM_DOT[fam] || FAM_DOT.script, h = t.h, r = h / 2;
+  rr(t.x, t.y + Math.max(1, h * 0.12), t.w, h, r); ctx.fillStyle = 'rgba(74,59,79,.22)'; ctx.fill();   // 唇
+  rr(t.x, t.y, t.w, h, r); fillStroke(a.down ? '#ECE8E4' : '#FFF8EE', sel ? '#3d7bff' : 'rgba(74,59,79,.62)', sel ? 2 : 1);
+  const d = t.fs * 0.52, cx = t.x + t.fs * 0.35 + d / 2, cy = t.y + h / 2;
+  ctx.beginPath(); ctx.arc(cx, cy, d / 2, 0, 7); fillStroke(a.down ? '#cfcfcf' : dc, a.down ? '#999' : de, Math.max(1, t.fs * 0.1));
+  const dot = t.fs * TAG_DOT; text(t.label, t.x + dot + (t.w - dot) / 2 - t.fs * 0.05, cy + 0.5, t.fs, a.down ? '#777' : ART_INK, 'center', 700);
 }
 // 地面动线：沿主流程 ①→⑨ 画一条带箭头的淡色带，再回到 ①
 function drawFlow() {
@@ -3532,6 +3799,7 @@ function tourZone() {
   return null;
 }
 function drawBadges() {
+  if (ART.on && artStationSigns()) return;                                   // 第二版：站号是走廊上的立牌（立牌的图到了才这么摆，见 stationSignsInto）
   const u = cam.k, lit = tourZone();
   for (const [zone, [x, y, z, room]] of Object.entries(BADGE_AT)) {
     const n = C.zones[zone] && C.zones[zone].station; if (!n) continue;
@@ -3547,14 +3815,32 @@ function drawBadges() {
   }
 }
 const ART_BADGE8_Z = 0.4;
+// 第二版：八块站号立牌跟家具一起按前后排序画（立在地上，人走过时前后遮挡对）
+function stationSignsInto(D) {
+  if (!ART.on || !artStationSigns()) return;
+  for (const [zone, [, , , room]] of Object.entries(BADGE_AT)) {
+    const n = C.zones[zone] && C.zones[zone].station, at = ART_SIGNS[zone]; if (!n || !at) continue;
+    D.push({ key: at[1], fn: () => { const o = artStationSign(zone, n, zone === tourZone()); if (!o) return; const [r, p] = o; hit('zone', room, [Math.min(r[0], p[0]) - 2, r[1] - 2, Math.max(r[2], p[2]) + 4, r[3] + 4], 4); artBlock(p[0] - 2, p[1] - 2, p[2] + 4, p[3] + 4); } });
+  }
+}
 function bubble(sx, sy, title, body, maxW) {
   ctx.font = `600 13px system-ui,"Microsoft YaHei",sans-serif`;
   const lines = wrap(body, maxW || 220); const w = Math.min(maxW || 220, Math.max(...lines.map(l => ctx.measureText(l).width), ctx.measureText(title).width)) + 20, h = 24 + lines.length * 18;
   const x = Math.max(4, Math.min(W - w - 4, sx - w / 2)), y = Math.max(4, sy - h - 12);
+  if (ART.on) { artBalloon(x, y, w, h, sx, '#FFF8EE', ART_INK); text(title, x + 10, y + 13, 11, '#6C72E4', 'left', 800); lines.forEach((l, i) => text(l, x + 10, y + 31 + i * 18, 13, ART_INK, 'left', 600)); return; }
   rr(x, y, w, h, 12); fillStroke('#fff', INK, 2);
   ctx.beginPath(); ctx.moveTo(sx - 7, y + h - 1); ctx.lineTo(sx, y + h + 9); ctx.lineTo(sx + 7, y + h - 1); ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = INK; ctx.stroke();
   text(title, x + 10, y + 13, 11, '#3d7bff', 'left', 800);
   lines.forEach((l, i) => text(l, x + 10, y + 31 + i * 18, 13, INK, 'left', 500));
+}
+// 第二版的对话气泡：手绘感的圆角气泡，尖角和气泡一笔描出来（不在接缝处断开），底下一道淡淡的唇（风格板第 3 组）
+function artBalloon(x, y, w, h, tx, fill, line, lw = 2) {
+  const r = Math.min(14, h / 2), t = Math.max(x + r + 6, Math.min(x + w - r - 6, tx)), path = () => {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r); ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(t + 7, y + h); ctx.lineTo(tx, y + h + 10); ctx.lineTo(t - 5, y + h); ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+  };
+  ctx.save(); ctx.translate(0, 3); path(); ctx.fillStyle = 'rgba(74,59,79,.18)'; ctx.fill(); ctx.restore();
+  path(); ctx.fillStyle = fill; ctx.fill(); ctx.lineJoin = 'round'; ctx.strokeStyle = line; ctx.lineWidth = lw; ctx.stroke();
 }
 function wrap(s, maxW) { const out = []; let cur = ''; for (const ch of s) { if (ctx.measureText(cur + ch).width > maxW) { out.push(cur); cur = ch; } else cur += ch; } if (cur) out.push(cur); return out; }
 // Bugbot 回群说话、同事要后续单的气泡（几秒后消失）
@@ -3567,8 +3853,9 @@ function sayBubble(f, age) {
   ctx.font = `600 ${Math.max(10, u * 0.34)}px system-ui,"Microsoft YaHei",sans-serif`;
   const lines = wrap(msg, Math.max(120, u * 6)), fs = Math.max(10, u * 0.34), w = Math.max(...lines.map(l => ctx.measureText(l).width)) + 14, h = lines.length * fs * 1.35 + 8;
   const x = sx - w / 2, y = sy - h - 6;
-  rr(x, y, w, h, 8); fillStroke(f.key === 'followUp' ? '#ffe3e3' : '#e8f1ff', '#3d7bff', 1.5);
-  lines.forEach((l, i) => text(l, x + 7, y + 4 + fs * 0.7 + i * fs * 1.35, fs, INK, 'left', 600));
+  if (ART.on) artBalloon(x, y - 4, w, h, sx, f.key === 'followUp' ? '#FFE3DD' : '#FFF8EE', ART_INK, 1.5);   // 第二版：象牙色气泡、深色边，带尖角
+  else rr(x, y, w, h, 8), fillStroke(f.key === 'followUp' ? '#ffe3e3' : '#e8f1ff', '#3d7bff', 1.5);
+  lines.forEach((l, i) => text(l, x + 7, y - (ART.on ? 4 : 0) + 4 + fs * 0.7 + i * fs * 1.35, fs, ART.on ? ART_INK : INK, 'left', 600));
   ctx.restore();
 }
 function drawFx() {
@@ -3599,7 +3886,7 @@ function drawFx() {
 
 // ---------- 一帧 ----------
 function drawWorld() {
-  HITS.length = 0; SIGNS.length = 0;
+  HITS.length = 0; SIGNS.length = 0; VIEW.signs.length = 0;
   const S = SIM.S, mood = humanMood();
   droneUpdate();                                                             // 第二版：给这一帧在飞的东西配无人机
   ctx.fillStyle = '#efe8da'; ctx.fillRect(0, 0, W, H);
@@ -3622,6 +3909,7 @@ function drawWorld() {
   const D = [];
   for (const r of ROOMS) D.push(...wallsOf(r));
   D.push(...props());
+  stationSignsInto(D);
   for (const a of S.actors) {
     if (a.role === 'human' && !S.humanOn) continue;
     if (artBenchProp(a)) continue;                                           // 替补席：第二版长凳的图到了就是那条长凳（点长凳出它的说明）
@@ -3858,7 +4146,7 @@ function cardFor(sel) {
   }
   if (sel.kind === 'board') {
     const z = C.zones.board;
-    const rows = C.statuses.map(s => `<tr><td>${esc(s.name)}</td><td>${esc(s.owner)}</td><td>${S.tickets.filter(t => t.status === s.key).length}</td></tr>`).join('');
+    const rows = C.statuses.map(s => `<tr><td>${esc(s.name)}</td><td>${esc(s.owner)}</td><td>${s.key === 'done' ? S.doneCount : S.tickets.filter(t => t.status === s.key).length}</td></tr>`).join('');
     return `<h3>${esc(z.name)}</h3>${sec(u.cardWhat, z.what)}${sec(u.cardRule, z.rule)}${sec(u.cardWhy, z.why)}<table>${rows}</table>${conceptBtn('harness')}`;
   }
   if (sel.kind === 'ticket') {
@@ -4101,7 +4389,7 @@ function resize(cv) {
 }
 function main() {
   const cv = $('cv'); ctx = cv.getContext('2d');
-  SIM = createSim({ seed: (Date.now() % 100000) + 1, auto: true, firstAuto: 4, content: C, logCap: 3000, ...(ART.on ? { params: { drone: DRONE } } : {}) });   // 第二版：远距离的单子由无人机送（第一版、?art=off 不给）   // 页面可能挂很久：日志只留最近 3000 条
+  SIM = createSim({ seed: (Date.now() % 100000) + 1, auto: true, firstAuto: 4, content: C, logCap: 3000, keepDone: 60, ...(ART.on ? { params: { drone: DRONE } } : {}) });   // 第二版：远距离的单子由无人机送（第一版、?art=off 不给）   // 页面可能挂很久：日志只留最近 3000 条
   rerollHuman();
   if (/[?&]debug=1/.test(location.search)) window.__FT = { SIM, HITS, VIEW, onPick, tourGo, tourEnd, cam, openReport, fitAll, drawWorld, props, refreshCard, ART, DR };
   initUI(); resize(cv); Object.assign(cam, fitAll()); initInput(cv);

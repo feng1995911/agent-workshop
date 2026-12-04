@@ -1061,3 +1061,46 @@ test('T65 钉住的名牌：放在要的位置不让开门牌这类挡不得的�
   const ti = tagItems([{ id: 'lead', role: 'lead', x: 1, y: 1, pinTag: true }, { id: 'review', role: 'review', x: 3, y: 1 }], a => a.id, (x, y) => [x * 30, y * 24], 30);
   assert.equal(ti[0].pin, true); assert.equal(ti[1].pin, undefined);
 });
+
+test('T66 做完的单不清理会越挂越慢（第四批）：传了 keepDone 时回执送到的单只留最近那些，模拟本身的走向一点不变；仪表、完成数、带问题的件数照旧', () => {
+  const kept = mk(73, { auto: true, firstAuto: 1, keepDone: 30, logCap: 500 }), full = mk(73, { auto: true, firstAuto: 1, logCap: 500 });
+  let maxT = 0;
+  for (let i = 0; i < 36000; i++) {                                            // 一小时
+    kept.step(0.1); full.step(0.1);
+    if (i % 600 === 599) {
+      const S = kept.S, live = S.tickets.filter(t => !(t.reported && t.loc.k === 'archive' && !t.fly)).length;
+      maxT = Math.max(maxT, S.tickets.length);
+      assert.ok(S.tickets.length - live <= 30 + 40, `清完还留着 ${S.tickets.length - live} 张做完的`);   // 30 张，加上最近 5 分钟、仪表要的、同事手上指着的
+      assert.deepEqual(kept.stats(), full.stats(), `第 ${S.t.toFixed(0)} 秒仪表不一样`);
+      // 每 5 秒清一次，两次之间最多再多出一两件
+      assert.ok(S.bundles.filter(b => b.inMaster && !b.fly).length <= 5 && S.reqs.filter(o => o.done && !o.fly).length <= 10 && S.decisions.length <= 205);
+    }
+  }
+  const a = kept.S, b = full.S;
+  assert.ok(b.tickets.length > 150 && maxT < b.tickets.length * 0.6, `不清的 ${b.tickets.length} 张，清的最多 ${maxT} 张`);
+  for (const k of ['t', 'doneCount', 'flawedN', 'master', 'shelf', 'tid']) assert.equal(a[k], b[k], k);
+  assert.equal(a.flawedN, b.tickets.filter(t => t.status === 'done' && t.flawed).length, '带问题的件数由模拟另外数着，和不清时数出来的一样');
+  assert.deepEqual(a.log.slice(-200), b.log.slice(-200), '清单子不改变模拟的走向');
+  assert.deepEqual(a.actors.map(x => [x.id, x.x, x.y, x.act]), b.actors.map(x => [x.id, x.x, x.y, x.act]));
+  for (const x of a.actors) if (x.checkId) assert.ok(a.tickets.some(t => t.id === x.checkId), `${x.id} 手上「打开验收单 #${x.checkId}」指着的单被清掉了`);
+  assert.ok(a.tickets.filter(t => t.status === 'done').length >= 12, '完成柜的说明卡列最近 12 张');
+});
+
+test('T67 名牌的下沿线和先往上让（第四批）：给了 y1 的名牌放得下时不低于它，放不下才不管；up 的先往上让、少往旁边挪', () => {
+  const it = (id, x, y, o = {}) => ({ id, label: id, fs: 12, w: 80, h: 16, ax: x, ay: y, x, y, pri: 0, ...o });
+  const blockBelow = { x: 50, y: 94, w: 100, h: 10 };                          // 正好压在原位上（原位 92～108；往下、往上让一行都空着）
+  const free = layoutTags([it('a', 100, 100)], null, [blockBelow])[0];
+  assert.ok(free.y > 100, '不给 y1 时往下让（候选里下面排在前面）');
+  const capped = layoutTags([it('a', 100, 100, { y1: 108 })], null, [blockBelow])[0];
+  assert.ok(capped.y + capped.h <= 108.5, `给了 y1 就不往下让：下沿 ${capped.y + capped.h}`);
+  assert.equal(overlapRatio(capped, blockBelow), 0);
+  const nowhere = layoutTags([it('a', 100, 100, { y1: -50 })], { x0: 0, y0: 0, x1: 400, y1: 300 })[0];
+  assert.ok(nowhere, '哪儿都放不下 y1 时照样给一个位置');
+  // up：挡在原位上的东西两边都空着，普通名牌往下让一行，up 的往上让一行，都不往旁边挪老远
+  const wall = { x: 40, y: 94, w: 120, h: 10 };
+  const down = layoutTags([it('a', 100, 100)], null, [wall])[0], up = layoutTags([it('a', 100, 100, { up: true })], null, [wall])[0];
+  assert.ok(down.y > 100 && up.y < 92, `普通的往下（${down.y}），up 的往上（${up.y}）`);
+  assert.equal(up.x, 60, 'up 的没往旁边挪');
+  const ti = tagItems([{ id: 'x', role: 'lead', x: 1, y: 1, upTag: true }], a => a.id, (x, y) => [x * 30, y * 24], 30);
+  assert.equal(ti[0].up, true, 'tagItems 把画面给的 upTag 带过去');
+});

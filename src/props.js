@@ -318,7 +318,8 @@ function props() {
   const topTag = (key, o) => {
     const it = artProp('lab', ART_LAB[key]), cx = (o.x0 + o.x1) / 2, top = artTopOf('lab', ART_LAB[key], cx, o.y1, (o.x1 - o.x0) / (it ? it.foot[0] : 1)) ?? project(cx, o.y0, o.h)[1];
     const fs = Math.max(7, k * 0.23);   // 高的机器：牌子压在顶边上（不伸进上面的排队区）；矮的放在顶上。不登记成名牌要让开的地方：这一排机器的顶在屏幕上和排队区前面那一条重叠，排队区的名牌会被挤到老远
-    pill((C.stations[key] || {}).name || key, project(cx, o.y1, 0)[0], top + (o.h >= 1.5 ? fs * 0.8 : -fs * 0.35), fs, '#fffdf7', INK, 'rgba(58,51,64,.45)');
+    const pr = pill((C.stations[key] || {}).name || key, project(cx, o.y1, 0)[0], top + (o.h >= 1.5 ? fs * 0.8 : -fs * 0.35), fs, '#fffdf7', INK, 'rgba(58,51,64,.45)');
+    artBlock(...pr);                                                        // 第四批：排队区长桌坐满时，名牌压在这排牌子上；让名牌让开它们
   };
   for (const key of Object.keys(st)) add(ART.on ? st[key].y1 + 0.001 : st[key].y1 + 0.5, () => ART.on ? topTag(key, st[key]) : tag(key, st[key]));
   add(L.dock.build.y1 + 0.5, () => tag('build', L.dock.build));
@@ -409,17 +410,22 @@ function props() {
   }, 'station', 'build');
   // ⑦ 完成柜（带问题的单有红点）
   add(L.archive.cab.y1, () => {
+    const flawedN = S.flawedN ?? S.tickets.filter(t => t.status === 'done' && t.flawed).length;   // 做完的单会被清掉，带问题的件数由模拟另外数着
+    const ar = artFileCabinet(S.doneCount, flawedN); if (ar) return ar;   // 第二版：大文件柜的图，「已完成 N」写在柜顶的空牌子上
     const c = L.archive.cab, r = solid(c, 2.0, '#cfc8b5');
     for (let i = 0; i < 3; i++) face(c.x0 + 0.2, c.x1 - 0.2, c.y1, 0.2 + i * 0.6, 0.65 + i * 0.6, 'rgba(255,255,255,.25)', 'rgba(58,51,64,.4)');
     const [sx, sy] = project((c.x0 + c.x1) / 2, c.y0, 2.0); pill(C.ui.statDone + ' ' + S.doneCount, sx, sy - k * 0.3, Math.max(9, k * 0.36), '#7bd389');
-    const flawed = S.tickets.filter(t => t.status === 'done' && t.flawed).length;
+    const flawed = flawedN;
     if (flawed) { const [fx2, fy] = project(c.x1 - 0.2, c.y0, 2.0); ctx.beginPath(); ctx.arc(fx2, fy - k * 0.3, k * 0.24, 0, 7); fillStroke('#ff4d4d', '#fff', 1.5); text(String(flawed), fx2, fy - k * 0.29, k * 0.26, '#fff', 'center', 900); }
     return r;
   }, 'zone', 'archive');
-  add(L.archive.cab2.y1, () => { const c = L.archive.cab2, r = solid(c, 1.1, '#d8d2c0'); for (let i = 0; i < 6; i++) face(c.x0 + 0.2 + i * 1.28, c.x0 + 1.3 + i * 1.28, c.y1, 0.2, 0.9, 'rgba(255,255,255,.3)', 'rgba(58,51,64,.35)'); return r; }, 'zone', 'archive');   // 下面一排归档柜
+  if (artProp('data', 'cart')) add(ART_CART.y, () => { artCart(); return null; });   // 第二版：资料室那辆小推车停在这里
+  add(L.archive.cab2.y1, () => { const ar = artArchiveRow(); if (ar) return ar; const c = L.archive.cab2, r = solid(c, 1.1, '#d8d2c0'); for (let i = 0; i < 6; i++) face(c.x0 + 0.2 + i * 1.28, c.x0 + 1.3 + i * 1.28, c.y1, 0.2, 0.9, 'rgba(255,255,255,.3)', 'rgba(58,51,64,.35)'); return r; }, 'zone', 'archive');   // 下面一排归档柜
   // 主干仓库：后墙是大库门。平时关着、挂「周四才开」；周四的合并请求进来时门打开、亮灯
   add(L.master.vaultBox.y1, () => {                                          // 库门：码头侧门进来正对着的一座金库，平时关着
     const v = L.master.vaultBox, open = S.masterOpen !== undefined && S.t - S.masterOpen < 3.5, glow = open ? 1 - (S.t - S.masterOpen) / 3.5 : 0;
+    const ar = artVault(open, glow, S.weekday === 3 && !!S.bundle);           // 第二版：金库门的图（开门那几秒换成开着的那张），灯由程序点
+    if (ar) { const [cx, cy] = project(43, v.y1 + 0.6, 0); if (!open) pill('🔒 ' + C.ui.gateClosed, cx, cy, Math.max(8, k * 0.28), '#fffdf7', INK, 'rgba(58,51,64,.5)'); pill(C.ui.masterCount.replace('{n}', S.master), cx, cy + k * (open ? 0 : 0.55), Math.max(8, k * 0.3), '#ffd95a'); return ar; }
     solid(v, 1.6, '#8d8676');
     const r = face(v.x0 + 0.3, v.x1 - 0.3, v.y1 + 0.01, 0.05, 1.45, open ? `rgba(255,236,140,${0.6 + glow * 0.4})` : '#6b6457', INK, 0.12), [x, y, w, h] = r;
     if (open) { ctx.fillStyle = '#5a5448'; ctx.fillRect(x, y, w * 0.14, h); ctx.fillRect(x + w * 0.86, y, w * 0.14, h); ctx.beginPath(); ctx.arc(x + w / 2, y + h / 2, w * 0.6, 0, 7); ctx.fillStyle = `rgba(255,240,150,${glow * 0.35})`; ctx.fill(); }
@@ -429,9 +435,13 @@ function props() {
     pill(C.ui.masterCount.replace('{n}', S.master), cx, cy + k * (open ? 0 : 0.55), Math.max(8, k * 0.3), '#ffd95a');
     return [x, y, w, h];
   }, 'zone', 'master');
-  add(25, () => { for (let i = 0; i < Math.min(S.master, 8); i++) box(41.2 + (i % 4) * 0.95, 24.9 + Math.floor(i / 4) * 0.9, 41.9 + (i % 4) * 0.95, 25.4 + Math.floor(i / 4) * 0.9, 0.45, '#e8c48a', '#c99f5f'); }, 'zone', 'master');   // 进过主干的批，一批一箱
+  add(25, () => { if (artCrates(S.master)) return; for (let i = 0; i < Math.min(S.master, 8); i++) box(41.2 + (i % 4) * 0.95, 24.9 + Math.floor(i / 4) * 0.9, 41.9 + (i % 4) * 0.95, 25.4 + Math.floor(i / 4) * 0.9, 0.45, '#e8c48a', '#c99f5f'); }, 'zone', 'master');   // 进过主干的批，一批一箱
   // ⑨ 回执口：朝飞书群开的小窗口
-  add(24.2, () => {
+  // 第二版：柜台正面朝观众（左端顶着左墙上递回执的口子），窗口牌挂在后墙上、柜台正上方；有图用图，没图程序画同样的摆法
+  if (ART.on) {
+    add(ART_RCPT.counter.y1, artReceiptCounter, 'zone', 'receipt');
+    add(ART_RCPT.win.y, () => { const r = artReceiptWindow(); const pr = pill(C.zones.receipt.name, r[0] + r[2] / 2, r[1] - k * 0.22, Math.max(8, k * 0.3), '#dbe8ff', '#2a55b8'); artBlock(...pr); return r; }, 'zone', 'receipt');   // 窗口立在柜台后沿上：先画窗口，再画柜台（台面上的小铃、信封在窗口前面）
+  } else add(24.2, () => {
     const c = L.receipt.counter, r = solid(c, 0.95, '#e0cfb0');
     box(10.85, 22.9, 11.4, 24.1, 1.5, '#7fb0ff', '#4f7fd0');
     const [sx, sy] = project(11.1, 23.5, 1.7); pill(C.zones.receipt.name, sx + k * 1.0, sy - k * 0.2, Math.max(8, k * 0.34), '#dbe8ff', '#2a55b8');

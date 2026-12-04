@@ -205,7 +205,7 @@ function cardFor(sel) {
   }
   if (sel.kind === 'board') {
     const z = C.zones.board;
-    const rows = C.statuses.map(s => `<tr><td>${esc(s.name)}</td><td>${esc(s.owner)}</td><td>${S.tickets.filter(t => t.status === s.key).length}</td></tr>`).join('');
+    const rows = C.statuses.map(s => `<tr><td>${esc(s.name)}</td><td>${esc(s.owner)}</td><td>${s.key === 'done' ? S.doneCount : S.tickets.filter(t => t.status === s.key).length}</td></tr>`).join('');
     return `<h3>${esc(z.name)}</h3>${sec(u.cardWhat, z.what)}${sec(u.cardRule, z.rule)}${sec(u.cardWhy, z.why)}<table>${rows}</table>${conceptBtn('harness')}`;
   }
   if (sel.kind === 'ticket') {
@@ -448,7 +448,7 @@ function resize(cv) {
 }
 function main() {
   const cv = $('cv'); ctx = cv.getContext('2d');
-  SIM = createSim({ seed: (Date.now() % 100000) + 1, auto: true, firstAuto: 4, content: C, logCap: 3000, ...(ART.on ? { params: { drone: DRONE } } : {}) });   // 第二版：远距离的单子由无人机送（第一版、?art=off 不给）   // 页面可能挂很久：日志只留最近 3000 条
+  SIM = createSim({ seed: (Date.now() % 100000) + 1, auto: true, firstAuto: 4, content: C, logCap: 3000, keepDone: 60, ...(ART.on ? { params: { drone: DRONE } } : {}) });   // 第二版：远距离的单子由无人机送（第一版、?art=off 不给）   // 页面可能挂很久：日志只留最近 3000 条
   rerollHuman();
   if (/[?&]debug=1/.test(location.search)) window.__FT = { SIM, HITS, VIEW, onPick, tourGo, tourEnd, cam, openReport, fitAll, drawWorld, props, refreshCard, ART, DR };
   initUI(); resize(cv); Object.assign(cam, fitAll()); initInput(cv);
