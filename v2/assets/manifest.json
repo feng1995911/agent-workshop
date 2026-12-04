@@ -1,0 +1,1089 @@
+{
+ "chars": {
+  "advisor_copy": {
+   "frame": [
+    256,
+    256
+   ],
+   "footY": 236,
+   "scale": 0.93,
+   "flipWalk": false,
+   "poses": {
+    "stand": "assets/chars/advisor_copy/stand.png",
+    "walk_1": "assets/chars/advisor_copy/walk_1.png",
+    "walk_2": "assets/chars/advisor_copy/walk_2.png",
+    "sit": "assets/chars/advisor_copy/sit.png",
+    "act": "assets/chars/advisor_copy/act.png",
+    "down": "assets/chars/advisor_copy/down.png"
+   }
+  },
+  "advisor_plan": {
+   "frame": [
+    256,
+    256
+   ],
+   "footY": 236,
+   "scale": 0.93,
+   "flipWalk": false,
+   "poses": {
+    "stand": "assets/chars/advisor_plan/stand.png",
+    "walk_1": "assets/chars/advisor_plan/walk_1.png",
+    "walk_2": "assets/chars/advisor_plan/walk_2.png",
+    "sit": "assets/chars/advisor_plan/sit.png",
+    "act": "assets/chars/advisor_plan/act.png",
+    "down": "assets/chars/advisor_plan/down.png"
+   }
+  },
+  "artist": {
+   "frame": [
+    256,
+    256
+   ],
+   "footY": 236,
+   "scale": 0.95,
+   "flipWalk": false,
+   "poses": {
+    "sit": "assets/chars/artist/sit.png"
+   }
+  },
+  "artist_b": {
+   "frame": [
+    256,
+    256
+   ],
+   "footY": 236,
+   "scale": 0.95,
+   "flipWalk": false,
+   "of": "artist",
+   "poses": {
+    "sit": "assets/chars/artist_b/sit.png"
+   }
+  },
+  "artist_c": {
+   "frame": [
+    256,
+    256
+   ],
+   "footY": 236,
+   "scale": 0.95,
+   "flipWalk": false,
+   "of": "artist",
+   "poses": {
+    "sit": "assets/chars/artist_c/sit.png"
+   }
+  },
+  "bugbot": {
+   "frame": [
+    256,
+    256
+   ],
+   "footY": 236,
+   "scale": 0.78,
+   "flipWalk": false,
+   "poses": {
+    "stand": "assets/chars/bugbot/stand.png",
+    "walk_1": "assets/chars/bugbot/walk_1.png",
+    "walk_2": "assets/chars/bugbot/walk_2.png",
+    "act": "assets/chars/bugbot/act.png",
+    "down": "assets/chars/bugbot/down.png"
+   }
+  },
+  "cat": {
+   "frame": [
+    256,
+    256
+   ],
+   "footY": 236,
+   "scale": 0.5,
+   "flipWalk": true,
+   "poses": {
+    "stand": "assets/chars/cat/stand.png",
+    "walk_1": "assets/chars/cat/walk_1.png",
+    "walk_2": "assets/chars/cat/walk_2.png",
+    "act": "assets/chars/cat/act.png"
+   }
+  },
+  "dog": {
+   "frame": [
+    256,
+    256
+   ],
+   "footY": 236,
+   "scale": 0.62,
+   "flipWalk": true,
+   "poses": {
+    "stand": "assets/chars/dog/stand.png",
+    "walk_1": "assets/chars/dog/walk_1.png",
+    "walk_2": "assets/chars/dog/walk_2.png",
+    "act": "assets/chars/dog/act.png"
+   }
+  },
+  "expert": {
+   "frame": [
+    256,
+    256
+   ],
+   "footY": 236,
+   "scale": 1.06,
+   "flipWalk": false,
+   "poses": {
+    "stand": "assets/chars/expert/stand.png",
+    "walk_1": "assets/chars/expert/walk_1.png",
+    "walk_2": "assets/chars/expert/walk_2.png",
+    "sit": "assets/chars/expert/sit.png",
+    "act": "assets/chars/expert/act.png",
+    "down": "assets/chars/expert/down.png"
+   }
+  },
+  "fe_opus": {
+   "frame": [
+    256,
+    256
+   ],
+   "footY": 236,
+   "scale": 1,
+   "flipWalk": false,
+   "poses": {
+    "stand": "assets/chars/fe_opus/stand.png",
+    "walk_1": "assets/chars/fe_opus/walk_1.png",
+    "walk_2": "assets/chars/fe_opus/walk_2.png",
+    "sit": "assets/chars/fe_opus/sit.png",
+    "act": "assets/chars/fe_opus/act.png",
+    "down": "assets/chars/fe_opus/down.png"
+   }
+  },
+  "fe_sonnet": {
+   "frame": [
+    256,
+    256
+   ],
+   "footY": 236,
+   "scale": 0.93,
+   "flipWalk": false,
+   "poses": {
+    "stand": "assets/chars/fe_sonnet/stand.png",
+    "walk_1": "assets/chars/fe_sonnet/walk_1.png",
+    "walk_2": "assets/chars/fe_sonnet/walk_2.png",
+    "sit": "assets/chars/fe_sonnet/sit.png",
+    "act": "assets/chars/fe_sonnet/act.png",
+    "down": "assets/chars/fe_sonnet/down.png"
+   }
+  },
+  "fix_sol": {
+   "frame": [
+    256,
+    256
+   ],
+   "footY": 236,
+   "scale": 0.93,
+   "flipWalk": false,
+   "poses": {
+    "stand": "assets/chars/fix_sol/stand.png",
+    "walk_1": "assets/chars/fix_sol/walk_1.png",
+    "walk_2": "assets/chars/fix_sol/walk_2.png",
+    "sit": "assets/chars/fix_sol/sit.png",
+    "act": "assets/chars/fix_sol/act.png",
+    "down": "assets/chars/fix_sol/down.png"
+   }
+  },
+  "gate": {
+   "frame": [
+    256,
+    256
+   ],
+   "footY": 236,
+   "scale": 0.9,
+   "flipWalk": false,
+   "poses": {
+    "stand": "assets/chars/gate/stand.png",
+    "walk_1": "assets/chars/gate/walk_1.png",
+    "walk_2": "assets/chars/gate/walk_2.png",
+    "act": "assets/chars/gate/act.png"
+   }
+  },
+  "human": {
+   "frame": [
+    256,
+    256
+   ],
+   "footY": 236,
+   "scale": 0.95,
+   "flipWalk": false,
+   "poses": {
+    "stand": "assets/chars/human/stand.png",
+    "walk_1": "assets/chars/human/walk_1.png",
+    "walk_2": "assets/chars/human/walk_2.png",
+    "sit": "assets/chars/human/sit.png",
+    "act": "assets/chars/human/act.png"
+   }
+  },
+  "human_b": {
+   "frame": [
+    256,
+    256
+   ],
+   "footY": 236,
+   "scale": 0.95,
+   "flipWalk": false,
+   "of": "human",
+   "poses": {
+    "stand": "assets/chars/human_b/stand.png",
+    "walk_1": "assets/chars/human_b/walk_1.png",
+    "walk_2": "assets/chars/human_b/walk_2.png",
+    "sit": "assets/chars/human_b/sit.png",
+    "act": "assets/chars/human_b/act.png"
+   }
+  },
+  "human_c": {
+   "frame": [
+    256,
+    256
+   ],
+   "footY": 236,
+   "scale": 0.95,
+   "flipWalk": false,
+   "of": "human",
+   "poses": {
+    "stand": "assets/chars/human_c/stand.png",
+    "walk_1": "assets/chars/human_c/walk_1.png",
+    "walk_2": "assets/chars/human_c/walk_2.png",
+    "sit": "assets/chars/human_c/sit.png",
+    "act": "assets/chars/human_c/act.png"
+   }
+  },
+  "lead": {
+   "frame": [
+    256,
+    256
+   ],
+   "footY": 236,
+   "scale": 1,
+   "flipWalk": false,
+   "poses": {
+    "stand": "assets/chars/lead/stand.png",
+    "walk_1": "assets/chars/lead/walk_1.png",
+    "walk_2": "assets/chars/lead/walk_2.png",
+    "sit": "assets/chars/lead/sit.png",
+    "act": "assets/chars/lead/act.png",
+    "down": "assets/chars/lead/down.png"
+   }
+  },
+  "logic_astra": {
+   "frame": [
+    256,
+    256
+   ],
+   "footY": 236,
+   "scale": 1,
+   "flipWalk": false,
+   "poses": {
+    "stand": "assets/chars/logic_astra/stand.png",
+    "walk_1": "assets/chars/logic_astra/walk_1.png",
+    "walk_2": "assets/chars/logic_astra/walk_2.png",
+    "sit": "assets/chars/logic_astra/sit.png",
+    "act": "assets/chars/logic_astra/act.png",
+    "down": "assets/chars/logic_astra/down.png"
+   }
+  },
+  "merge": {
+   "frame": [
+    256,
+    256
+   ],
+   "footY": 236,
+   "scale": 0.93,
+   "flipWalk": false,
+   "poses": {
+    "stand": "assets/chars/merge/stand.png",
+    "walk_1": "assets/chars/merge/walk_1.png",
+    "walk_2": "assets/chars/merge/walk_2.png",
+    "sit": "assets/chars/merge/sit.png",
+    "act": "assets/chars/merge/act.png",
+    "down": "assets/chars/merge/down.png"
+   }
+  },
+  "mika": {
+   "frame": [
+    256,
+    256
+   ],
+   "footY": 236,
+   "scale": 1,
+   "flipWalk": false,
+   "poses": {
+    "stand": "assets/chars/mika/stand.png",
+    "walk_1": "assets/chars/mika/walk_1.png",
+    "walk_2": "assets/chars/mika/walk_2.png",
+    "sit": "assets/chars/mika/sit.png",
+    "act": "assets/chars/mika/act.png",
+    "down": "assets/chars/mika/down.png"
+   }
+  },
+  "planner": {
+   "frame": [
+    256,
+    256
+   ],
+   "footY": 236,
+   "scale": 0.95,
+   "flipWalk": false,
+   "poses": {
+    "sit": "assets/chars/planner/sit.png"
+   }
+  },
+  "planner_b": {
+   "frame": [
+    256,
+    256
+   ],
+   "footY": 236,
+   "scale": 0.95,
+   "flipWalk": false,
+   "of": "planner",
+   "poses": {
+    "sit": "assets/chars/planner_b/sit.png"
+   }
+  },
+  "planner_c": {
+   "frame": [
+    256,
+    256
+   ],
+   "footY": 236,
+   "scale": 0.95,
+   "flipWalk": false,
+   "of": "planner",
+   "poses": {
+    "sit": "assets/chars/planner_c/sit.png"
+   }
+  },
+  "play": {
+   "frame": [
+    256,
+    256
+   ],
+   "footY": 236,
+   "scale": 0.93,
+   "flipWalk": false,
+   "poses": {
+    "stand": "assets/chars/play/stand.png",
+    "walk_1": "assets/chars/play/walk_1.png",
+    "walk_2": "assets/chars/play/walk_2.png",
+    "sit": "assets/chars/play/sit.png",
+    "act": "assets/chars/play/act.png",
+    "down": "assets/chars/play/down.png"
+   }
+  },
+  "qa": {
+   "frame": [
+    256,
+    256
+   ],
+   "footY": 236,
+   "scale": 0.95,
+   "flipWalk": false,
+   "poses": {
+    "sit": "assets/chars/qa/sit.png"
+   }
+  },
+  "qa_b": {
+   "frame": [
+    256,
+    256
+   ],
+   "footY": 236,
+   "scale": 0.95,
+   "flipWalk": false,
+   "of": "qa",
+   "poses": {
+    "sit": "assets/chars/qa_b/sit.png"
+   }
+  },
+  "qa_c": {
+   "frame": [
+    256,
+    256
+   ],
+   "footY": 236,
+   "scale": 0.95,
+   "flipWalk": false,
+   "of": "qa",
+   "poses": {
+    "sit": "assets/chars/qa_c/sit.png"
+   }
+  },
+  "review": {
+   "frame": [
+    256,
+    256
+   ],
+   "footY": 236,
+   "scale": 0.93,
+   "flipWalk": false,
+   "poses": {
+    "stand": "assets/chars/review/stand.png",
+    "walk_1": "assets/chars/review/walk_1.png",
+    "walk_2": "assets/chars/review/walk_2.png",
+    "sit": "assets/chars/review/sit.png",
+    "act": "assets/chars/review/act.png",
+    "down": "assets/chars/review/down.png"
+   }
+  },
+  "scout_haiku": {
+   "frame": [
+    256,
+    256
+   ],
+   "footY": 236,
+   "scale": 0.86,
+   "flipWalk": false,
+   "poses": {
+    "stand": "assets/chars/scout_haiku/stand.png",
+    "walk_1": "assets/chars/scout_haiku/walk_1.png",
+    "walk_2": "assets/chars/scout_haiku/walk_2.png",
+    "sit": "assets/chars/scout_haiku/sit.png",
+    "act": "assets/chars/scout_haiku/act.png",
+    "down": "assets/chars/scout_haiku/down.png"
+   }
+  },
+  "scout_luna": {
+   "frame": [
+    256,
+    256
+   ],
+   "footY": 236,
+   "scale": 0.86,
+   "flipWalk": false,
+   "poses": {
+    "stand": "assets/chars/scout_luna/stand.png",
+    "walk_1": "assets/chars/scout_luna/walk_1.png",
+    "walk_2": "assets/chars/scout_luna/walk_2.png",
+    "sit": "assets/chars/scout_luna/sit.png",
+    "act": "assets/chars/scout_luna/act.png",
+    "down": "assets/chars/scout_luna/down.png"
+   }
+  },
+  "scout_sonnet": {
+   "frame": [
+    256,
+    256
+   ],
+   "footY": 236,
+   "scale": 0.93,
+   "flipWalk": false,
+   "poses": {
+    "stand": "assets/chars/scout_sonnet/stand.png",
+    "walk_1": "assets/chars/scout_sonnet/walk_1.png",
+    "walk_2": "assets/chars/scout_sonnet/walk_2.png",
+    "sit": "assets/chars/scout_sonnet/sit.png",
+    "act": "assets/chars/scout_sonnet/act.png",
+    "down": "assets/chars/scout_sonnet/down.png"
+   }
+  },
+  "senior_astra": {
+   "frame": [
+    256,
+    256
+   ],
+   "footY": 236,
+   "scale": 1,
+   "flipWalk": false,
+   "poses": {
+    "stand": "assets/chars/senior_astra/stand.png",
+    "walk_1": "assets/chars/senior_astra/walk_1.png",
+    "walk_2": "assets/chars/senior_astra/walk_2.png",
+    "sit": "assets/chars/senior_astra/sit.png",
+    "act": "assets/chars/senior_astra/act.png",
+    "down": "assets/chars/senior_astra/down.png"
+   }
+  },
+  "server": {
+   "frame": [
+    256,
+    256
+   ],
+   "footY": 236,
+   "scale": 0.95,
+   "flipWalk": false,
+   "poses": {
+    "sit": "assets/chars/server/sit.png"
+   }
+  },
+  "server_b": {
+   "frame": [
+    256,
+    256
+   ],
+   "footY": 236,
+   "scale": 0.95,
+   "flipWalk": false,
+   "of": "server",
+   "poses": {
+    "sit": "assets/chars/server_b/sit.png"
+   }
+  },
+  "server_c": {
+   "frame": [
+    256,
+    256
+   ],
+   "footY": 236,
+   "scale": 0.95,
+   "flipWalk": false,
+   "of": "server",
+   "poses": {
+    "sit": "assets/chars/server_c/sit.png"
+   }
+  }
+ },
+ "props": {
+  "common": {
+   "cell": 128,
+   "items": {
+    "drone": {
+     "file": "assets/props/common/drone.png",
+     "size": [
+      96,
+      80
+     ],
+     "foot": [
+      0.75,
+      0.6
+     ],
+     "anchor": [
+      48,
+      64
+     ]
+    }
+   }
+  },
+  "feishu": {
+   "cell": 128,
+   "items": {
+    "col_desk_a": {
+     "file": "assets/props/feishu/col_desk_a.png",
+     "size": [
+      232,
+      176
+     ],
+     "foot": [
+      1.6,
+      0.7
+     ],
+     "anchor": [
+      116,
+      168
+     ],
+     "seats": [
+      116
+     ]
+    },
+    "col_desk_b": {
+     "file": "assets/props/feishu/col_desk_b.png",
+     "size": [
+      232,
+      176
+     ],
+     "foot": [
+      1.6,
+      0.7
+     ],
+     "anchor": [
+      116,
+      168
+     ],
+     "seats": [
+      116
+     ]
+    }
+   }
+  },
+  "human": {
+   "cell": 128,
+   "items": {
+    "standing_desk": {
+     "file": "assets/props/human/standing_desk.png",
+     "size": [
+      384,
+      224
+     ],
+     "foot": [
+      3,
+      1
+     ],
+     "anchor": [
+      192,
+      216
+     ]
+    },
+    "user_chair": {
+     "file": "assets/props/human/user_chair.png",
+     "size": [
+      128,
+      200
+     ],
+     "foot": [
+      1,
+      1
+     ],
+     "anchor": [
+      64,
+      192
+     ]
+    },
+    "tray_green": {
+     "file": "assets/props/human/tray_green.png",
+     "size": [
+      96,
+      64
+     ],
+     "foot": [
+      0.75,
+      0.5
+     ],
+     "anchor": [
+      48,
+      56
+     ]
+    },
+    "tray_orange": {
+     "file": "assets/props/human/tray_orange.png",
+     "size": [
+      96,
+      64
+     ],
+     "foot": [
+      0.75,
+      0.5
+     ],
+     "anchor": [
+      48,
+      56
+     ]
+    },
+    "tray_pink": {
+     "file": "assets/props/human/tray_pink.png",
+     "size": [
+      96,
+      64
+     ],
+     "foot": [
+      0.75,
+      0.5
+     ],
+     "anchor": [
+      48,
+      56
+     ]
+    },
+    "tray_purple": {
+     "file": "assets/props/human/tray_purple.png",
+     "size": [
+      96,
+      64
+     ],
+     "foot": [
+      0.75,
+      0.5
+     ],
+     "anchor": [
+      48,
+      56
+     ]
+    },
+    "can": {
+     "file": "assets/props/human/can.png",
+     "size": [
+      32,
+      52
+     ],
+     "foot": [
+      0.25,
+      0.25
+     ],
+     "anchor": [
+      16,
+      44
+     ]
+    }
+   }
+  },
+  "lounge": {
+   "cell": 128,
+   "items": {
+    "sofa": {
+     "file": "assets/props/lounge/sofa.png",
+     "size": [
+      480,
+      216
+     ],
+     "foot": [
+      3.6,
+      0.9
+     ],
+     "anchor": [
+      240,
+      208
+     ],
+     "seats": [
+      86,
+      240,
+      394
+     ]
+    },
+    "bench": {
+     "file": "assets/props/lounge/bench.png",
+     "size": [
+      480,
+      184
+     ],
+     "foot": [
+      3.6,
+      0.7
+     ],
+     "anchor": [
+      240,
+      176
+     ],
+     "seats": [
+      86,
+      240,
+      394
+     ]
+    },
+    "tea_table": {
+     "file": "assets/props/lounge/tea_table.png",
+     "size": [
+      432,
+      136
+     ],
+     "foot": [
+      3.2,
+      0.5
+     ],
+     "anchor": [
+      216,
+      128
+     ]
+    },
+    "coffee_machine": {
+     "file": "assets/props/lounge/coffee_machine.png",
+     "size": [
+      128,
+      216
+     ],
+     "foot": [
+      1,
+      0.7
+     ],
+     "anchor": [
+      64,
+      208
+     ]
+    }
+   }
+  },
+  "plan": {
+   "cell": 128,
+   "items": {
+    "command_desk": {
+     "file": "assets/props/plan/command_desk.png",
+     "size": [
+      720,
+      240
+     ],
+     "foot": [
+      5.4,
+      0.9
+     ],
+     "anchor": [
+      360,
+      232
+     ],
+     "seats": [
+      185,
+      360,
+      535
+     ]
+    },
+    "pick_table": {
+     "file": "assets/props/plan/pick_table.png",
+     "size": [
+      392,
+      152
+     ],
+     "foot": [
+      2.8,
+      0.65
+     ],
+     "anchor": [
+      196,
+      144
+     ]
+    },
+    "expert_desk": {
+     "file": "assets/props/plan/expert_desk.png",
+     "size": [
+      224,
+      200
+     ],
+     "foot": [
+      1.5,
+      0.55
+     ],
+     "anchor": [
+      112,
+      192
+     ],
+     "seats": [
+      105
+     ]
+    },
+    "expert_chair": {
+     "file": "assets/props/plan/expert_chair.png",
+     "size": [
+      128,
+      216
+     ],
+     "foot": [
+      1,
+      1
+     ],
+     "anchor": [
+      64,
+      208
+     ]
+    },
+    "cushion": {
+     "file": "assets/props/plan/cushion.png",
+     "size": [
+      128,
+      72
+     ],
+     "foot": [
+      1,
+      0.6
+     ],
+     "anchor": [
+      64,
+      64
+     ]
+    },
+    "inbox": {
+     "file": "assets/props/plan/inbox.png",
+     "size": [
+      96,
+      128
+     ],
+     "foot": [
+      0.6,
+      0.5
+     ],
+     "anchor": [
+      48,
+      120
+     ]
+    },
+    "blueprints": {
+     "file": "assets/props/plan/blueprints.png",
+     "size": [
+      104,
+      152
+     ],
+     "foot": [
+      0.7,
+      0.7
+     ],
+     "anchor": [
+      52,
+      144
+     ]
+    }
+   }
+  },
+  "unity": {
+   "cell": 128,
+   "items": {
+    "dev_desk": {
+     "file": "assets/props/unity/dev_desk.png",
+     "size": [
+      384,
+      256
+     ],
+     "foot": [
+      3,
+      1
+     ],
+     "anchor": [
+      192,
+      248
+     ]
+    },
+    "chair": {
+     "file": "assets/props/unity/chair.png",
+     "size": [
+      128,
+      192
+     ],
+     "foot": [
+      1,
+      1
+     ],
+     "anchor": [
+      64,
+      184
+     ]
+    },
+    "whiteboard": {
+     "file": "assets/props/unity/whiteboard.png",
+     "size": [
+      256,
+      176
+     ],
+     "foot": [
+      2,
+      0
+     ],
+     "anchor": [
+      128,
+      168
+     ]
+    },
+    "vr_pad": {
+     "file": "assets/props/unity/vr_pad.png",
+     "size": [
+      256,
+      224
+     ],
+     "foot": [
+      2,
+      2
+     ],
+     "anchor": [
+      128,
+      216
+     ]
+    },
+    "headset_stand": {
+     "file": "assets/props/unity/headset_stand.png",
+     "size": [
+      128,
+      192
+     ],
+     "foot": [
+      1,
+      1
+     ],
+     "anchor": [
+      64,
+      184
+     ]
+    },
+    "camera": {
+     "file": "assets/props/unity/camera.png",
+     "size": [
+      128,
+      192
+     ],
+     "foot": [
+      1,
+      1
+     ],
+     "anchor": [
+      64,
+      184
+     ]
+    },
+    "photo_slot": {
+     "file": "assets/props/unity/photo_slot.png",
+     "size": [
+      128,
+      136
+     ],
+     "foot": [
+      1,
+      0
+     ],
+     "anchor": [
+      64,
+      128
+     ]
+    },
+    "plant": {
+     "file": "assets/props/unity/plant.png",
+     "size": [
+      128,
+      144
+     ],
+     "foot": [
+      1,
+      1
+     ],
+     "anchor": [
+      64,
+      136
+     ]
+    },
+    "plate": {
+     "file": "assets/props/unity/plate.png",
+     "size": [
+      192,
+      104
+     ],
+     "foot": [
+      1.5,
+      0
+     ],
+     "anchor": [
+      96,
+      96
+     ]
+    },
+    "team_desk": {
+     "file": "assets/props/unity/team_desk.png",
+     "size": [
+      496,
+      224
+     ],
+     "foot": [
+      3.6,
+      0.75
+     ],
+     "anchor": [
+      248,
+      216
+     ],
+     "seats": [
+      100,
+      248,
+      396
+     ],
+     "stickers": [
+      [
+       100,
+       68
+      ],
+      [
+       248,
+       67
+      ],
+      [
+       397,
+       70
+      ]
+     ],
+     "stickerSize": 28
+    }
+   }
+  }
+ },
+ "tiles": {
+  "mint_mat": "assets/tiles/mint_mat.png",
+  "esd_blue": "assets/tiles/esd_blue.png",
+  "peach_carpet": "assets/tiles/peach_carpet.png",
+  "corridor": "assets/tiles/corridor.png",
+  "feishu_floor": "assets/tiles/feishu_floor.png",
+  "plan_floor": "assets/tiles/plan_floor.png",
+  "lounge_floor": "assets/tiles/lounge_floor.png"
+ }
+}
