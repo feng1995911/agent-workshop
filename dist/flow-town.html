@@ -1886,6 +1886,8 @@ function drawCharArt(a, sx, sy, u) {
   const dx = -m.w / 2 * f, dy = -e.footY * f, dw = m.w * f, dh = m.h * f;
   artBlit(m, dx, dy, dw, dh);                                                // 分身和本体画得一样（STYLE 6.4）
   ctx.restore();
+  // 停着的人，脸（图里第 30～115 行、正中 116 像素宽）登记成名牌要让开的地方：方案室里军师的名牌原来正好盖住身后专家的脸
+  if (!a.moving && pose !== 'down') artBlock(sx - 58 * f, sy + (30 - e.footY) * f, 116 * f, 85 * f);
   return true;
 }
 // 用户坐下时连人带椅往桌前挪：模拟里的椅子点在桌后一格多，画的时候拉到桌后沿，桌面挡住腿，才像坐在桌前
