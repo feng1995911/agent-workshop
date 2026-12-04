@@ -3,7 +3,7 @@
 //   平时八架分散在楼上空的待命点悬停；有东西要送，离得最近的一架空闲的在抓起那 0.25 秒里很快飞过去，
 //   载着东西按模拟的航线飞、放下，再很快飞回最近的空待命点；八架都在忙，就从楼外最近的一边飞进来一架，送完飞出去。
 // 无人机和吊着的东西画在所有东西上面（不被墙和人挡），地上跟一小块影子；牌子、名牌画在它们上面。时间一律用模拟时间。
-const DRONE_Z = 3.0, DRONE_FAST = 28, DRONE_TRAIL = 0.8;                       // 航迹留多久（秒）                                          // 待命高度；空着飞的速度（格/秒）
+const DRONE_Z = 3.0, DRONE_FAST = 28, DRONE_TRAIL = 1.2, DRONE_W = 0.6, DRONE_MIN_PX = 24;   // 机身宽（格）和全景下的最小宽度（像素）：再小就看不见了                       // 航迹留多久（秒）                                          // 待命高度；空着飞的速度（格/秒）
 // 待命点：影子落在走廊或空地上，无人机本身看上去悬在走廊上空，不压房间里的牌子
 const DRONE_HOMES = [[10, 11], [10, 24], [18, 16.5], [31, 10.9], [28, 25], [36.5, 12], [36.5, 21], [22.5, 22.9]].map(([x, y]) => ({ x, y }));
 const DR = { list: null, lastT: 0, seq: 0 };
@@ -83,10 +83,10 @@ function droneLayer() {
   ctx.save(); ctx.lineCap = 'round';
   for (const d of DR.list) for (let i = 1; i < (d.trail || []).length; i++) {
     const a = d.trail[i - 1], b = d.trail[i], [ax, ay] = project(a.x, a.y, a.z + 0.15), [bx, by] = project(b.x, b.y, b.z + 0.15);
-    const al = 1 - (T - a.t) / DRONE_TRAIL, w = Math.max(2.5, u * 0.1);
+    const al = 1 - (T - a.t) / DRONE_TRAIL, w = Math.max(3.5, u * 0.12);      // 航迹要一眼看得见：全景下 3.5 像素粗，留 1.2 秒
     ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by);
-    ctx.globalAlpha = 0.5 * al; ctx.strokeStyle = '#fffdf7'; ctx.lineWidth = w + 2; ctx.stroke();   // 白边：深浅地面上都看得清
-    ctx.globalAlpha = 0.75 * al; ctx.strokeStyle = '#FFA43C'; ctx.lineWidth = w; ctx.stroke();
+    ctx.globalAlpha = 0.7 * al; ctx.strokeStyle = '#fffdf7'; ctx.lineWidth = w + 3; ctx.stroke();   // 白边：深浅地面上都看得清
+    ctx.globalAlpha = 0.92 * al; ctx.strokeStyle = '#FF9426'; ctx.lineWidth = w; ctx.stroke();
   }
   ctx.restore();
   for (const d of DR.list.slice().sort((p, q) => p.y - q.y)) {
@@ -96,8 +96,9 @@ function droneLayer() {
     const [sx, sy] = project(d.x, d.y, d.z + bob), sc = droneScale(d);
     ctx.save(); if (VIEW.follow && !(o && o.id === VIEW.follow)) ctx.globalAlpha = 0.6;
     ctx.translate(sx, sy); ctx.rotate(d.tilt);
-    if (it) { const f = 0.5 * u / 86 * sc; artBlit(it.img, -it.anchor[0] * f, -it.anchor[1] * f, it.size[0] * f, it.size[1] * f); }
-    else droneProc(u * sc);
+    const wpx = Math.max(DRONE_W * u, DRONE_MIN_PX) * sc;                      // 机身在屏幕上多宽
+    if (it) { const f = wpx / 86; artBlit(it.img, -it.anchor[0] * f, -it.anchor[1] * f, it.size[0] * f, it.size[1] * f); }
+    else droneProc(wpx / 0.5);
     ctx.restore();
   }
 }
