@@ -1632,9 +1632,10 @@ const ART_STAND_H = 218 / 128;                                                //
 const SHADOW_RGB = '90,74,106';                                               // 投影 #5A4A6A
 const ART_INK = '#4A3B4F', WOOD = '#C9A77A', WOOD_DK = '#9A7650', WOOD_LT = '#E2C79C';
 // 各岗位的招牌动作：做这些事的时候用 act 姿势（'*' 表示做什么都用）。坐在位子上干的优先用 sit
+// 用户不在这张表里：他的 act 画的是坐着抬手指点，只在工位上处理件的时候用（见 artPose）；起身转圈看人时站着，不然就成了坐在地上指人
 const ART_SIG = {
   lead: '*', play: ['playing', 'recording'], review: ['reviewing', 'recheck'], bugbot: ['noting', 'tossing', 'reporting', 'tellGroup'],
-  dog: ['bark'], cat: ['meow'], human: ['watching'], fix_sol: ['fixing', 'rework'], merge: ['merging', 'tuning'],
+  dog: ['bark'], cat: ['meow'], fix_sol: ['fixing', 'rework'], merge: ['merging', 'tuning'],
   advisor_plan: ['advise'], advisor_copy: ['proofread'], expert: ['expertPick'], mika: ['readList', 'splitList'],
   scout_haiku: ['scouting'], scout_sonnet: ['scouting'], scout_luna: ['scouting'], fe_opus: ['worktree'], fe_sonnet: ['worktree'],
   logic_astra: ['worktree'], senior_astra: ['worktree'],
@@ -1806,7 +1807,7 @@ function artPose(a, e) {
   const P = e.poses;
   if (a.down && P.down) return 'down';
   if (a.moving) { const i = Math.floor(NOW * 4 + artPh(a) * 2) % 2; return P['walk_' + (i + 1)] ? 'walk_' + (i + 1) : 'stand'; }
-  if (artSeated(a) && P.sit) return 'sit';
+  if (artSeated(a) && P.sit) return a.role === 'human' && a.act && P.act ? 'act' : 'sit';   // 用户坐着处理件：抬手指点；手上没件：手放膝上
   if (a.act && !a.stuck && !a.down && artSig(a) && P.act) return 'act';
   return 'stand';
 }
