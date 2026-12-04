@@ -17,6 +17,22 @@
         48,
         64
       ]
+    },
+    {
+      "name": "station_sign",
+      "file": "station_sign.png",
+      "size": [
+        84,
+        111
+      ],
+      "foot": [
+        0.5,
+        0.3
+      ],
+      "anchor": [
+        42,
+        103
+      ]
     }
   ]
 }

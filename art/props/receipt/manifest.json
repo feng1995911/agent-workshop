@@ -1,0 +1,38 @@
+{
+  "room": "receipt",
+  "cell": 128,
+  "items": [
+    {
+      "name": "receipt_counter",
+      "file": "receipt_counter.png",
+      "size": [
+        298,
+        179
+      ],
+      "foot": [
+        2.2,
+        0.8
+      ],
+      "anchor": [
+        149,
+        171
+      ]
+    },
+    {
+      "name": "receipt_window",
+      "file": "receipt_window.png",
+      "size": [
+        221,
+        153
+      ],
+      "foot": [
+        1.6,
+        0
+      ],
+      "anchor": [
+        110,
+        145
+      ]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "room": "master",
+  "cell": 128,
+  "items": [
+    {
+      "name": "vault_door",
+      "file": "vault_door.png",
+      "size": [
+        426,
+        273
+      ],
+      "foot": [
+        3.2,
+        0.9
+      ],
+      "anchor": [
+        213,
+        265
+      ]
+    },
+    {
+      "name": "vault_door_open",
+      "file": "vault_door_open.png",
+      "size": [
+        426,
+        273
+      ],
+      "foot": [
+        3.2,
+        0.9
+      ],
+      "anchor": [
+        213,
+        265
+      ]
+    },
+    {
+      "name": "crate",
+      "file": "crate.png",
+      "size": [
+        106,
+        111
+      ],
+      "foot": [
+        0.7,
+        0.6
+      ],
+      "anchor": [
+        53,
+        103
+      ]
+    }
+  ]
+}

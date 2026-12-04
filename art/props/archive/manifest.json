@@ -1,0 +1,38 @@
+{
+  "room": "archive",
+  "cell": 128,
+  "items": [
+    {
+      "name": "file_cabinet",
+      "file": "file_cabinet.png",
+      "size": [
+        656,
+        323
+      ],
+      "foot": [
+        5,
+        1
+      ],
+      "anchor": [
+        328,
+        315
+      ]
+    },
+    {
+      "name": "archive_row",
+      "file": "archive_row.png",
+      "size": [
+        1040,
+        207
+      ],
+      "foot": [
+        8,
+        0.8
+      ],
+      "anchor": [
+        520,
+        199
+      ]
+    }
+  ]
+}

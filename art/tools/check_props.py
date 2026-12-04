@@ -13,7 +13,7 @@ ROOM_ITEMS = {
     "data": set("shelf_docs shelf_code shelf_config shelf_i18n shelf_proto shelf_events shelf_logs cart".split()),
     "gate": {"guard_desk", "mailbox"},
     "queue": {"rail"},
-    "common": {"drone"},
+    "common": {"drone", "station_sign"},
     "unity": set("dev_desk team_desk chair whiteboard vr_pad headset_stand camera photo_slot plant plate".split()),
     "human": set("standing_desk user_chair tray_green tray_orange tray_pink tray_purple can".split()),
     "feishu": {"col_desk_a", "col_desk_b"},
@@ -22,9 +22,13 @@ ROOM_ITEMS = {
     "lab": {"account_pool", "server_gm", "client_gm", "env_rack", "probe_desk"},
     "review": {"review_desk"},
     "dock": {"branch_shelf", "ai_reviewer", "bin_fix", "bin_skip", "bin_user", "packer"},
+    "master": {"vault_door", "vault_door_open", "crate"},
+    "archive": {"file_cabinet", "archive_row"},
+    "receipt": {"receipt_counter", "receipt_window"},
 }
 TILE_NAMES = ("mint_mat", "esd_blue", "peach_carpet", "corridor", "feishu_floor", "plan_floor", "lounge_floor", "data_floor", "gate_floor", "queue_floor")
 TILE_NAMES += ("lab_floor", "review_floor", "dock_floor")
+TILE_NAMES += ("master_floor", "archive_floor", "receipt_floor")
 MIN_PADDING = 4
 MAX_SEAM_DELTA = 6
 MAX_OUTLINE_RATIO = 1.5
