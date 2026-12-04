@@ -8,6 +8,7 @@ export const SPEC_ROLES = ['fe_opus', 'logic_astra', 'senior_astra', 'fix_sol'];
 export const SCOUTS = ['scout_haiku', 'scout_sonnet', 'scout_luna'];
 export const COL_ROLES = ['planner', 'qa', 'artist', 'server'];
 export const CHANNELS = ['claude', 'codex', 'gemini'];
+const LETTERS = 'abcdefghijklmnopqrstuvwxyz';
 export { MODEL_OF, FAMILY_OF };
 
 export function mulberry32(a) {
@@ -129,7 +130,10 @@ export function createSim(opt = {}) {
     if (!a) {
       const o = {};
       if (role === 'lead') { const used = inst('lead').map(x => x.seat); o.seat = [1, 2, 3].find(s => !used.includes(s)) ?? 1; }
-      a = actor(`${role}~${++S.seq}`, m.role, o.seat ? L.plan.seats[o.seat] : standby(m), { clone: true, base: role, group: m.group, ...o });
+      // 分身的字母：这个岗位在场的分身里没人用的、最靠前的那个；在场期间不变，收起来以后空出来（名牌写「原名-a」）
+      const used = new Set(inst(role).filter(x => x.clone).map(x => x.letter));
+      let li = 0; while (used.has(LETTERS[li])) li++;
+      a = actor(`${role}~${++S.seq}`, m.role, o.seat ? L.plan.seats[o.seat] : standby(m), { clone: true, base: role, group: m.group, letter: LETTERS[li], ...o });
       a.speed = m.speed;
     }
     a.busy = true; a.atLounge = false; a.toLounge = false; return a;
@@ -226,14 +230,33 @@ export function createSim(opt = {}) {
     }
   }
   function locPosOf(l, o) { const save = o.loc; o.loc = l; const r = locPos(o); o.loc = save; return { ...r }; }
+  // 东西飞到 then：不给 P.drone 时照旧走一道抛物线（dur 秒、顶高 h）。
+  // 给了 P.drone、水平距离又不短于 P.drone.min 格时改成无人机航线，时长 = 赶到抓起 + 距离 ÷ 速度 + 放下，dur、h 不用。
   function fly(o, then, dur = 0.9, h = 1.6) {
-    const to = locPosOf(then, o);
-    o.fly = { x0: o.x, y0: o.y, z0: o.z, x1: to.x, y1: to.y, z1: to.z, t0: S.t, dur, h }; o.then = then;
+    const to = locPosOf(then, o), D = P.drone;
+    const f = { x0: o.x, y0: o.y, z0: o.z, x1: to.x, y1: to.y, z1: to.z, t0: S.t, dur, h };
+    if (D) {
+      const d = Math.hypot(f.x1 - f.x0, f.y1 - f.y0);
+      if (d >= D.min - 1e-9) { f.drone = { pick: D.pick, carry: d / D.speed, drop: D.drop, zc: Math.max(D.z, f.z0, f.z1), d }; f.dur = D.pick + d / D.speed + D.drop; f.h = 0; }
+    }
+    o.fly = f; o.then = then;
+  }
+  const ease = v => v * v * (3 - 2 * v);
+  // 无人机航线上某一时刻东西在哪：抓起前原地不动；载着飞时水平匀一点地走（起落稍缓），高度先升到 zc、平飞、再降；放下时停在终点
+  function droneAt(f, el) {
+    const g = f.drone;
+    if (el < g.pick) return [f.x0, f.y0, f.z0];
+    const v = Math.min(1, (el - g.pick) / g.carry);
+    if (v >= 1) return [f.x1, f.y1, f.z1];
+    const s = 0.5 * v + 0.5 * ease(v), r = Math.min(0.4, Math.max(0.2, 0.3 / g.carry));
+    const z = v < 0.5 ? f.z0 + (g.zc - f.z0) * ease(Math.min(1, v / r)) : f.z1 + (g.zc - f.z1) * ease(Math.min(1, (1 - v) / r));
+    return [f.x0 + (f.x1 - f.x0) * s, f.y0 + (f.y1 - f.y0) * s, z];
   }
   function updItem(o, h) {
     if (o.fly) {
       const f = o.fly, u = Math.min(1, (S.t - f.t0) / f.dur);
-      o.x = f.x0 + (f.x1 - f.x0) * u; o.y = f.y0 + (f.y1 - f.y0) * u; o.z = f.z0 + (f.z1 - f.z0) * u + f.h * 4 * u * (1 - u);
+      if (f.drone) [o.x, o.y, o.z] = u >= 1 ? [f.x1, f.y1, f.z1] : droneAt(f, S.t - f.t0);
+      else { o.x = f.x0 + (f.x1 - f.x0) * u; o.y = f.y0 + (f.y1 - f.y0) * u; o.z = f.z0 + (f.z1 - f.z0) * u + f.h * 4 * u * (1 - u); }
       if (u >= 1) { o.fly = null; o.loc = o.then; }
       return;
     }
@@ -324,6 +347,7 @@ export function createSim(opt = {}) {
     if (t.slot >= 0) { ws.forEach(release); quit(); return; }                 // 人还没到齐就轮到工位了：照常进工位施工
     setStatus(t, 'in_progress'); log({ k: 'wtStart', id: t.id, table: k });
     yield* all(ws.map((w, i) => (function* () { yield* walk(w, tb.stands[i]); w.face = -1; })()));
+    if (P.drone) yield* until(() => !t.fly);                                 // 无人机送单比人走得慢时，等单子落到小桌上再开工
     t.wtDone = t.wtDone || 0;
     for (const w of ws) { w.act = 'worktree'; w.tk = t.id; w.at = 'worktree:' + k; touch(t, w); if (rnd() < P.stuckP) { w.stuck = true; w.stuckAt = S.t; log({ k: 'stuck', a: w.id }); } }
     while (t.wtDone < d - 1e-9 && t.slot < 0) {
@@ -536,7 +560,11 @@ export function createSim(opt = {}) {
       yield* walk(a, L.lab.waitEnv); a.act = 'waitApprove'; a.tk = t.id; a.at = 'env';
       yield* until(() => req.decided);
       a.act = null;
-      if (req.decided === 'approveEnv') { yield* walk(a, st('env')); yield* work(a, 'envChange', P.envChange, t, 'env'); t.envChanged = true; }
+      if (req.decided === 'approveEnv') {
+        yield* walk(a, st('env'));
+        if (P.drone) yield* until(() => !req.fly);                             // 批过的申请条由无人机送回来：落到台上再改表
+        yield* work(a, 'envChange', P.envChange, t, 'env'); t.envChanged = true;
+      }
       else t.skip += 1;
     }
     yield* walk(a, L.slots[t.slot].pad); a.face = 1;
@@ -643,7 +671,9 @@ export function createSim(opt = {}) {
     log({ k: 'toldReview', id: t.id, col: col.id, role: col.role }); release(bot);
   }
   function* receiptFlow(t) {
-    yield* sleep(1.4);
+    if (P.drone) { yield* until(() => !t.fly); yield* sleep(0.2); }         // 等单子真的落进完成柜，停一下再送回执口
+    else yield* sleep(1.4);                                                  // 抛物线 1.2 秒落地，再停 0.2 秒
+
     fly(t, { k: 'receipt' }, 0.9, 1.4); log({ k: 'receipt', id: t.id });
     const col = A[t.col], bot = yield* take('bot' + t.group, 1);
     yield* walk(bot, L.receipt.pickup); bot.face = 1;
@@ -680,6 +710,7 @@ export function createSim(opt = {}) {
     const bd = L.dock.build;
     fly(b, { k: 'pt', x: (bd.x0 + bd.x1) / 2, y: bd.y0 + 0.3, z: 1.9 }, 1.0, 1.4);
     yield* work(lead, 'openMR', P.openMR, b, 'build');
+    yield* until(() => !b.fly);                                              // 等包裹真的落到打包机上再拿（原来靠打包时长比飞行长）
     b.loc = { k: 'actor', a: lead.id }; touch(b, lead);
     yield* walk(lead, L.dock.aiReview); lead.face = -1;
     b.loc = { k: 'pt', ...L.dock.aiTop }; release(lead);
@@ -945,5 +976,5 @@ export function createSim(opt = {}) {
     };
   }
 
-  return { S, A, P, step, spawn, decide, setHuman, setEffort, canMore, branchOf, resetQuota, tokenTotals, stats, isDown, trayOf, nextItem, canRevise, canReject, inst, backlog };
+  return { S, A, P, fly, step, spawn, decide, setHuman, setEffort, canMore, branchOf, resetQuota, tokenTotals, stats, isDown, trayOf, nextItem, canRevise, canReject, inst, backlog };
 }

@@ -6,7 +6,8 @@ import { fitView, projectWith, flowArrowStart, FLOW_GAP } from '../src/camera.mj
 import { BOUNDS, ROOMS, L as LAYOUT, FLOW, roomAt } from '../src/layout.mjs';
 import { tagItems, tagName, layoutTags, overlapRatio } from '../src/tags.mjs';
 import { MAIN, AUX, MASTER, SLOTDOORS, rows as LAYOUT_ROWS } from '../tools/layout-check.mjs';
-import { FAMILY_OF, MODEL_OF, PARAMS } from '../src/params.mjs';
+import { FAMILY_OF, MODEL_OF, PARAMS, DRONE } from '../src/params.mjs';
+import { digest } from '../tools/golden.mjs';
 import { SPEC_ROLES, COL_ROLES } from '../src/sim.mjs';
 
 const content = JSON.parse(readFileSync(new URL('../src/content.zh.json', import.meta.url), 'utf8'));
@@ -56,6 +57,7 @@ function checker(sim) {
     }
   };
 }
+const SIM_CLONE = (vis, tag) => vis.find(a => a.id === tag.id).clone;
 const legal = t => { const h = t.hist.join(','); return t.size === 'S' ? S_OK.some(r => r.test(h)) : ML_OK.test(h); };
 function runFor(sim, sec, check, each) {
   const n = Math.round(sec / DT);
@@ -563,7 +565,7 @@ test('T39 名牌：每个 NPC（含分身、躺倒的、坐着的同事）都有
     const vis = S.actors.filter(a => !(a.role === 'human' && !S.humanOn));
     const tags = layoutTags(tagItems(vis, a => tagName(a, content.roles, content.ui, cam.k >= 34), proj, cam.k), { x0: 0, y0: 0, x1: W, y1: H });
     assert.equal(tags.length, vis.length);
-    vis.forEach((a, i) => { assert.ok(tags[i].label && tags[i].id === a.id, `${a.id} 没有名牌`); const r = content.roles[a.role]; if (r) assert.ok(tags[i].label.startsWith(a.role === 'dog' || a.role === 'cat' ? r.title : r.name), `${a.id} 名牌没写全名：${tags[i].label}`); if (a.clone) { seen.clone++; assert.ok(tags[i].label.endsWith(content.ui.cloneName.replace('{name}', ''))); } if (a.down) seen.down++; if (a.seated && COL_ROLES.includes(a.role)) seen.seated++; });
+    vis.forEach((a, i) => { assert.ok(tags[i].label && tags[i].id === a.id, `${a.id} 没有名牌`); const r = content.roles[a.role]; if (r) assert.ok(tags[i].label.startsWith(a.role === 'dog' || a.role === 'cat' ? r.title : r.name), `${a.id} 名牌没写全名：${tags[i].label}`); if (a.clone) { seen.clone++; assert.equal(tags[i].label, `${r.name}-${a.letter}`, `${a.id} 分身的名牌写原名加字母`); assert.equal(tags[i].fs, tags.find(x => !SIM_CLONE(vis, x)).fs, '分身的名牌和本体一样大'); } if (a.down) seen.down++; if (a.seated && COL_ROLES.includes(a.role)) seen.seated++; });
     for (let i = 0; i < tags.length; i++) for (let j = i + 1; j < tags.length; j++) {
       const r = overlapRatio(tags[i], tags[j]); worst = Math.max(worst, r);
       assert.ok(r <= 0.2, `${S.t.toFixed(0)} 秒 ${tags[i].label} 和 ${tags[j].label} 重叠 ${(r * 100).toFixed(0)}%`);
@@ -940,4 +942,66 @@ test('T57 布局：站号 1～8，主干仓库没有站号；橙色动线不经�
   for (const w of LAYOUT.queue.wt) assert.equal(roomAt((w.desk.x0 + w.desk.x1) / 2, (w.desk.y0 + w.desk.y1) / 2).zone, 'queue');
   assert.equal(roomAt((LAYOUT.plan.picktable.x0 + LAYOUT.plan.picktable.x1) / 2, LAYOUT.plan.picktable.y0 + 0.2).zone, 'plan');
   assert.equal(roomAt(LAYOUT.plan.expertSeat.x, LAYOUT.plan.expertSeat.y).zone, 'plan');
+});
+
+test('T60 分身的字母：同一个岗位同时在场的分身字母不重复；在场期间不变；收起来以后空出来，下一个分身先用最靠前的空字母', () => {
+  const sim = mk(61, { auto: true, firstAuto: 1, params: { pace: { ...PARAMS.pace, base: 3 } } }); const { S } = sim;
+  const seen = new Map(); let clones = 0, reused = 0;
+  for (let i = 0; i < 9000; i++) {
+    sim.step(0.1);
+    const by = new Map();
+    for (const a of S.actors) if (a.clone) {
+      assert.match(a.letter || '', /^[a-z]$/, `${a.id} 没有字母`);
+      const k = a.base, set = by.get(k) || new Set();
+      assert.ok(!set.has(a.letter), `${S.t.toFixed(1)} 秒 ${k} 有两个分身都叫 -${a.letter}`); set.add(a.letter); by.set(k, set);
+      if (seen.has(a.id)) assert.equal(seen.get(a.id), a.letter, `${a.id} 在场期间字母变了`); else { seen.set(a.id, a.letter); clones++; }
+    }
+    // 新开的分身用的是这一刻没人用的最靠前的字母
+    for (const a of S.actors) if (a.clone && a.born === S.t) { const used = new Set(S.actors.filter(x => x.clone && x.base === a.base && x !== a).map(x => x.letter)); const first = 'abcdefghijklmnopqrstuvwxyz'.split('').find(c => !used.has(c)); assert.equal(a.letter, first, `${a.id} 没用最靠前的空字母`); if (first === 'a' && [...seen.values()].length > 1) reused++; }
+  }
+  assert.ok(clones >= 20, '跑出来的分身太少：' + clones);
+  assert.ok(reused >= 1, '收起来以后字母没空出来');
+});
+
+test('T61 无人机送单：给了 P.drone，3 格以上的时长 = 0.25 + 距离 ÷ 12 + 0.15，抓起前不动、空中高过 2.8、落在终点；不到 3 格的照旧；不给参数时照旧走抛物线', () => {
+  const at = (sim, o) => [o.x, o.y, o.z];
+  for (const drone of [null, DRONE]) {
+    const sim = mk(62, drone ? { params: { drone } } : {}); const { S } = sim;
+    const t = sim.spawn('S', 0); t.loc = { k: 'pt', x: 20, y: 10, z: 1 }; t.x = 20; t.y = 10; t.z = 1;
+    // 远的：10 格
+    sim.fly(t, { k: 'pt', x: 26, y: 18, z: 0.7 }, 1.0, 1.8);
+    const f = t.fly, d = 10;
+    if (!drone) { assert.equal(f.dur, 1.0); assert.equal(f.h, 1.8); assert.ok(!f.drone); }
+    else { assert.ok(Math.abs(f.dur - (0.25 + d / 12 + 0.15)) < 1e-9, '时长 ' + f.dur); assert.ok(f.drone); }
+    let maxZ = 0, prev = null; const t0 = S.t;
+    while (t.fly) {
+      const el = S.t - t0, u = Math.min(1, el / f.dur);
+      if (drone && el < 0.25 - 1e-9) assert.deepEqual(at(sim, t), [20, 10, 1], '抓起之前东西原地不动');
+      if (!drone && el > 0) { assert.ok(Math.abs(t.x - (20 + 6 * u)) < 1e-9 && Math.abs(t.z - (1 - 0.3 * u + 1.8 * 4 * u * (1 - u))) < 1e-9, '抛物线和原来一样'); }
+      maxZ = Math.max(maxZ, t.z); prev = el;
+      sim.step(0.05);
+    }
+    assert.deepEqual(at(sim, t), [26, 18, 0.7]); assert.equal(t.loc.k, 'pt');
+    if (drone) assert.ok(maxZ >= 2.8 - 1e-9, '空中没升到 2.8：' + maxZ);
+    // 近的：2 格，照旧
+    sim.fly(t, { k: 'pt', x: 28, y: 18, z: 0.7 }, 0.6, 1.2);
+    assert.equal(t.fly.dur, 0.6); assert.equal(t.fly.h, 1.2); assert.ok(!t.fly.drone);
+  }
+  // 跑一整段：每一趟都对得上式子，流程照样走完，状态走法合法
+  const sim = mk(63, { auto: true, firstAuto: 1, params: { drone: DRONE } }); const ck = checker(sim); let n = 0, nd = 0; const last = new WeakSet();
+  runFor(sim, 900, ck, () => {
+    for (const o of [...sim.S.tickets, ...sim.S.bundles, ...sim.S.reqs]) if (o.fly && !last.has(o.fly)) {
+      last.add(o.fly); n++; const f = o.fly, dd = Math.hypot(f.x1 - f.x0, f.y1 - f.y0);
+      if (dd >= 3) { nd++; assert.ok(f.drone && Math.abs(f.dur - (0.25 + dd / 12 + 0.15)) < 1e-9, `#${o.id} 飞 ${dd.toFixed(1)} 格，时长 ${f.dur}`); } else assert.ok(!f.drone, `#${o.id} 飞 ${dd.toFixed(1)} 格不该用无人机`);
+    }
+  });
+  sim.S.auto = false; drain(sim, ck);                                        // 停止自动来单，把手上的走完
+  assert.ok(allDone(sim.S), '给了无人机参数，单子没全部走完');
+  for (const t of sim.S.tickets) assert.ok(legal(t), `#${t.id} ${t.hist.join(',')}`);
+  assert.ok(nd > 100 && n >= nd, `飞了 ${n} 趟，无人机 ${nd} 趟`);
+});
+
+test('T62 不给无人机参数：模拟和加无人机之前一模一样（两个种子各跑 900 秒，逐帧的位置、状态、飞行时长揉成的指纹不变）', () => {
+  assert.equal(digest(7, 900), 'f4f2d6b6');
+  assert.equal(digest(11, 900), '15994217');
 });

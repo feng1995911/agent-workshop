@@ -23,11 +23,11 @@ function artLoad(done) {
   ART.on = true;
   const jobs = [];
   for (const [key, c] of Object.entries(M.chars || {})) {
-    const e = ART.chars[key] = { scale: c.scale || 1, flipWalk: !!c.flipWalk, footY: c.footY || 236, poses: {} };
+    const e = ART.chars[key] = { scale: c.scale || 1, flipWalk: !!c.flipWalk, footY: c.footY || 236, of: c.of || null, poses: {} };
     for (const [pose, f] of Object.entries(c.poses || {})) jobs.push([f, im => { e.poses[pose] = artMips(im); }]);
   }
   for (const [room, g] of Object.entries(M.props || {})) for (const [name, it] of Object.entries(g.items || {})) {
-    jobs.push([it.file, im => { ART.props[room + '/' + name] = { size: it.size || [im.width, im.height], foot: it.foot || [1, 1], anchor: it.anchor || [im.width / 2, im.height], seats: it.seats, img: artMips(im) }; }]);
+    jobs.push([it.file, im => { ART.props[room + '/' + name] = { size: it.size || [im.width, im.height], foot: it.foot || [1, 1], anchor: it.anchor || [im.width / 2, im.height], seats: it.seats, stickers: it.stickers, stickerSize: it.stickerSize, img: artMips(im) }; }]);
   }
   for (const [name, f] of Object.entries(M.tiles || {})) jobs.push([f, im => { ART.tiles[name] = artMips(im); }]);
   const box = document.createElement('div'); box.id = 'artLoad';
@@ -38,7 +38,8 @@ function artLoad(done) {
   const bar = box.querySelector('s'), num = box.querySelector('span');
   const finish = () => {
     if (finished) return; finished = true; box.remove();
-    for (const [k, e] of Object.entries(ART.chars)) if (!e.poses.stand) delete ART.chars[k];   // 没有站姿的角色整个退回程序画法
+    for (const [k, e] of Object.entries(ART.chars)) if (!Object.keys(e.poses).length) delete ART.chars[k];   // 一个姿势都没加载到的角色整个退回程序画法（同事只有 sit 一帧也能用）
+    ART.humanLooks = ['human', ...Object.keys(ART.chars).filter(k => ART.chars[k].of === 'human')].filter(k => ART.chars[k]);   // 用户的几套造型：每次打开随机取一套
     if (fail.length) console.warn('art: ' + fail.length + ' file(s) missing, drawn by code instead', fail);
     done();
   };
@@ -69,20 +70,6 @@ function artLevel(m, dw) {
   return lv;
 }
 function artBlit(m, dx, dy, dw, dh) { const lv = artLevel(m, dw); ctx.drawImage(lv.c, dx, dy, dw, dh); }
-// 分身：同一张图加一圈淡蓝描边（预先描好、按级缓存）
-function artBlitOutlined(m, dx, dy, dw, dh) {
-  const lv = artLevel(m, dw);
-  if (!lv.o) {
-    const p = 2, w = lv.c.width, h = lv.c.height, c = document.createElement('canvas'); c.width = w + p * 2; c.height = h + p * 2;
-    const g = c.getContext('2d');
-    for (let i = 0; i < 12; i++) { const an = i * Math.PI / 6; g.drawImage(lv.c, p + Math.cos(an) * p, p + Math.sin(an) * p); }
-    g.globalCompositeOperation = 'source-in'; g.fillStyle = '#9fd0ff'; g.fillRect(0, 0, c.width, c.height);
-    g.globalCompositeOperation = 'source-over'; g.drawImage(lv.c, p, p);
-    lv.o = { c, p };
-  }
-  const k = dw / lv.c.width, pp = lv.o.p * k;
-  ctx.drawImage(lv.o.c, dx - pp, dy - pp, dw + pp * 2, dh + pp * 2);
-}
 function artProp(room, name) { return ART.on ? ART.props[room + '/' + name] || null : null; }
 // 把一件家具按清单的 anchor（占地前沿正中）放到世界坐标 (x, y, z)；sc 是按布局算出来的等比缩放
 function artPlace(it, x, y, z = 0, sc = 1, ax, ay) {
@@ -164,11 +151,26 @@ function artWallStyle(r) { return ART.on && r.zone === 'slot'; }
 function artBox(x0, y0, x1, y1, h, top, front, z0 = 0) { return box(x0, y0, x1, y1, h, top, front, z0, ART_INK); }
 
 // ---------- 角色 ----------
-function charArt(role) { if (!ART.on) return null; const e = ART.chars[role]; return e && e.poses.stand ? e : null; }
+// 角色用哪一套贴图：同事按群取（群 A 用默认的，群 B 用 _b，群 C 用 _c，缺哪套用默认的）；用户用这次打开时随机到的那套；其余按岗位键
+function artKeyOf(a) {
+  if (typeof a === 'string') return a;
+  if (COL_ROLES.includes(a.role) && a.group) { const v = a.role + ['', '_b', '_c'][a.group]; return ART.chars[v] && ART.chars[v].of === a.role ? v : a.role; }
+  if (a.role === 'human' && ART.humanKey && ART.chars[ART.humanKey]) return ART.humanKey;
+  return a.role;
+}
+function charArt(a) { if (!ART.on) return null; const e = ART.chars[artKeyOf(a)]; return e && Object.keys(e.poses).length ? e : null; }
+// 「换一个造型」：贴图模式下在几套造型里换（只有一套时没得换），程序画法下换发型、眼镜、格子衫
+function artHumanSets() { return ART.on && charArt('human') ? ART.humanLooks.length : 0; }
+function artRerollHuman() { const L0 = ART.humanLooks || []; if (L0.length < 2) { ART.humanKey = L0[0] || null; return; } let k; do { k = L0[Math.floor(Math.random() * L0.length)]; } while (k === ART.humanKey); ART.humanKey = k; }
 function artPh(a) { if (a._ph === undefined) { let h = 0; for (const ch of String(a.id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; a._ph = (h % 1000) / 1000; } return a._ph; }
 // 坐在桌后干活：Unity 项目开发区长桌后的座位上（桌子挡住腿，见 STYLE 7.1），或者用户坐在自己的椅子上
+// 同事坐在飞书群的桌子后面（有贴图才这么摆；没有贴图照旧程序画）。ART_COL_SIT：人画在桌子后沿往后多少格，桌面挡住腰以下
+const ART_COL_SIT = 0.19, ART_COL_DESK_H = 0.7;                             // 桌子画矮一点（模拟里 0.85），露出手和胸口
+function artColDesk(a) { return COL_ROLES.includes(a.role) && a.group != null && L.groups[a.group] ? L.groups[a.group].desks[a.desk] : null; }
+function artColSeated(a) { return !!artColDesk(a) && !!charArt(a); }
 function artSeated(a) {
   if (a.role === 'human') return !!a.seated && !!artProp('human', 'user_chair');
+  if (artColDesk(a)) return artColSeated(a);
   // 停在座位点上就算坐着，不管这会儿在不在干活（写完等审查、等实测时人还留在座位上）：
   // 模拟里的座位点落在长桌的占地里，按站着画的话人矮一截，脸被笔记本挡住一半
   return !a.moving && artSlotSeat(a) !== null;
@@ -184,12 +186,12 @@ function artPose(a, e) {
   if (a.moving && !(a.role === 'human' && a.seated)) { const i = Math.floor(NOW * 4 + artPh(a) * 2) % 2; return P['walk_' + (i + 1)] ? 'walk_' + (i + 1) : 'stand'; }   // 用户坐下那一刻模拟还没清 moving，按坐着算
   if (artSeated(a) && P.sit) return a.role === 'human' && a.act && P.act ? 'act' : 'sit';   // 用户坐着处理件：抬手指点；手上没件：手放膝上
   if (a.act && !a.stuck && !a.down && artSig(a) && P.act) return 'act';
-  return 'stand';
+  return P.stand ? 'stand' : P.sit ? 'sit' : Object.keys(P)[0];               // 只画了一帧的（同事只有 sit）就用那一帧
 }
 // 角色的高度（世界 z 单位，给头顶图标、点击框用）
-function artCharHeight(role) { const e = charArt(role); return e ? ART_STAND_H * e.scale / ZS + 0.05 : 0; }
+function artCharHeight(role, a) { const e = charArt(a || role); return e ? ART_STAND_H * e.scale / ZS + 0.05 : 0; }
 function drawCharArt(a, sx, sy, u) {
-  const e = charArt(a.role); if (!e) return false;
+  const e = charArt(a); if (!e) return false;
   const pose = artPose(a, e), m = e.poses[pose], f = u / 128 * e.scale, ph = artPh(a);
   ctx.save(); ctx.translate(sx, sy);
   if (artOnPad(a)) ctx.translate(0, -0.12 * u);                              // 站在体验台上：抬到台面
@@ -199,7 +201,7 @@ function drawCharArt(a, sx, sy, u) {
   else if (pose !== 'down') { const b = Math.sin(NOW * 2.4 + ph * 6.28) * (pose === 'sit' ? 0.007 : 0.013); ctx.scale(1 - b * 0.4, 1 + b); }   // 呼吸
   if (e.flipWalk && a.moving && (a.face || 1) < 0) ctx.scale(-1, 1);
   const dx = -m.w / 2 * f, dy = -e.footY * f, dw = m.w * f, dh = m.h * f;
-  if (a.clone) artBlitOutlined(m, dx, dy, dw, dh); else artBlit(m, dx, dy, dw, dh);
+  artBlit(m, dx, dy, dw, dh);                                                // 分身和本体画得一样（STYLE 6.4）
   ctx.restore();
   return true;
 }
@@ -209,6 +211,7 @@ function artSeatY() { return L.human.desk.y0 - 0.32; }
 function artSeatSpot(a) {
   if (!ART.on) return null;
   if (a.role === 'human') return a.seated && artProp('human', 'user_chair') ? { x: L.human.chair.x, y: artSeatY() } : null;
+  if (artColSeated(a)) { const d = artColDesk(a); return { x: (d.x0 + d.x1) / 2, y: d.y0 - ART_COL_SIT }; }
   if (a.role === 'review' && !a.moving) for (const sl of L.slots) if (Math.hypot(a.x - sl.rev.x, a.y - sl.rev.y) < 0.15) return { x: sl.rev.x + 0.25, y: sl.rev.y + 0.3 };   // 审查站在长桌右端外侧，别压住桌角；往前半步，头顶的图标不碰墙根的盆栽
   if (!artSeated(a)) return null;
   const [sl, k] = artSlotSeat(a);
@@ -261,17 +264,40 @@ function artDeskTopY(sl) { const d = artTeamDesk(sl); return project(d.cx, d.y0,
 function artDrawTeamDesk(sl) {
   const d = artTeamDesk(sl), it = artProp('unity', 'team_desk');
   artGroundShadow(d.x0, d.y0, d.x1, d.y1);
-  if (it) return artPlace(it, d.cx, d.y1, 0, (d.x1 - d.x0) / it.foot[0]);
+  if (it) {
+    const sc = (d.x1 - d.x0) / it.foot[0], r = artPlace(it, d.cx, d.y1, 0, sc);
+    // 笔记本盖子上的贴纸：图里画的是橙色立方体，程序在清单给的位置盖一张白底黑标的 Unity 贴纸（矢量，放大不糊）
+    if (Array.isArray(it.stickers)) for (const [px, py] of it.stickers) { const [cx, cy, f] = artPt(it, d.cx, d.y1, sc, px, py); artSticker(cx, cy, (it.stickerSize || 28) * f); }
+    return r;
+  }
   // 程序画：木色长桌，正面是整块挡板（看不到桌下的腿），桌面上每个座位前一台背对观众的笔记本
   const r = artBox(d.x0, d.y0, d.x1, d.y1, d.h, WOOD_LT, WOOD);
   const a = project(d.x0 + 0.12, d.y1, d.h * 0.78), b = project(d.x1 - 0.12, d.y1, d.h * 0.12);
   ctx.strokeStyle = 'rgba(74,59,79,.35)'; ctx.lineWidth = Math.max(1, cam.k * 0.02); ctx.strokeRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
   for (const s of artTeamSeats(sl)) {
     const ly = d.y0 + 0.42, lid = face(s.x - 0.3, s.x + 0.3, ly, d.h, d.h + 0.3, '#6b6f7d', ART_INK, 0.03);
-    ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.beginPath(); ctx.arc(lid[0] + lid[2] / 2, lid[1] + lid[3] * 0.45, Math.max(1, lid[3] * 0.12), 0, 7); ctx.fill();
+    artSticker(lid[0] + lid[2] / 2, lid[1] + lid[3] * 0.48, cam.k * 28 / 128);   // 和贴图长桌同一张贴纸
     flat(s.x - 0.32, ly, s.x + 0.32, ly + 0.2, '#8a8e9a', d.h + 0.005);   // 键盘那一截
   }
   return r;
+}
+// Unity 标志（简化重绘）：三个一样的箭头绕中心转 120° 摆开，尖分别朝右、左上、左下，尖落在正六边形的三个顶点上。R：六边形外接圆半径
+function unityMark(cx, cy, R) {
+  ctx.save(); ctx.translate(cx, cy); ctx.strokeStyle = '#222'; ctx.lineWidth = R * 0.22; ctx.lineCap = 'butt'; ctx.lineJoin = 'miter';
+  const s = Math.sin(Math.PI / 3) * R, c = R / 2, w = 0.78;                   // 两片翼沿六边形的边往回画，各画边长的 78%
+  for (let i = 0; i < 3; i++) {
+    ctx.save(); ctx.rotate(Math.PI / 2 + i * Math.PI * 2 / 3);
+    ctx.beginPath(); ctx.moveTo(0, R * 0.1); ctx.lineTo(0, -R); ctx.stroke();                                                       // 杆：从中心到顶点
+    ctx.beginPath(); ctx.moveTo(-s * w, -R + (R - c) * w); ctx.lineTo(0, -R); ctx.lineTo(s * w, -R + (R - c) * w); ctx.stroke();   // 两片翼
+    ctx.restore();
+  }
+  ctx.restore();
+}
+// 一张白色圆角小贴纸，中间一个黑色 Unity 标志；side：贴纸边长（屏幕像素）。太小时（全景）只剩一个小白点，不画标志
+function artSticker(cx, cy, side) {
+  const r = side * 0.18;
+  rr(cx - side / 2, cy - side / 2, side, side, r); fillStroke('#fbfaf6', 'rgba(74,59,79,.55)', Math.max(0.5, side * 0.035));
+  if (side >= 7) unityMark(cx, cy, side * 0.36);
 }
 function artChair(p, room = 'unity', name = 'chair', empty) {
   const it = artProp(room, name); if (!it) return null;
@@ -390,6 +416,7 @@ function artTagActor(a) {
   const q = actorXY(a);
   if (!ART.on) return a;
   if (a.role === 'human' && a.seated && artProp('human', 'user_chair')) { const d = L.human.desk; return { ...a, seated: false, x: d.x1 + 0.85, y: d.y1 - 1.55 }; }
+  if (artColSeated(a)) { const d = artColDesk(a); return { ...a, x: q.x, y: d.y1 - 0.3 }; }          // 同事：名牌贴在桌子正面下沿
   const ss = artSeated(a) ? artSlotSeat(a) : null;
   if (ss) { const d = artTeamDesk(ss[0]); return { ...a, x: q.x, y: d.y1 - 0.3 + (ss[1] === 1 ? 0.53 : 0) }; }   // 名牌顶边贴着桌子正面下沿，中间那位下移一行
   return q === a ? a : { ...a, x: q.x, y: q.y };
@@ -397,8 +424,8 @@ function artTagActor(a) {
 // 坐在长桌后的人：点击区只算桌面以上露出来的那截，点桌子出桌子
 function artHitRect(a, r) {
   if (!ART.on || !artSeated(a) || a.role === 'human') return r;
-  const ss = artSlotSeat(a); if (!ss) return r;
-  const bottom = Math.min(r[1] + r[3], artDeskTopY(ss[0]));
+  const cd = artColDesk(a), ss = cd ? null : artSlotSeat(a); if (!cd && !ss) return r;
+  const bottom = Math.min(r[1] + r[3], cd ? project((cd.x0 + cd.x1) / 2, cd.y0, ART_COL_DESK_H)[1] : artDeskTopY(ss[0]));
   return [r[0], r[1], r[2], Math.max(4, bottom - r[1])];
 }
 // 头顶图标（转圈、动作图标、Zz）画在哪：坐在长桌后的人头顶就是后墙上的牌子，图标挪到他面前的桌子正面

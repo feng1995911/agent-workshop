@@ -88,6 +88,10 @@ export const PARAMS = {
     expert: 2, fe_opus: 3, logic_astra: 3, senior_astra: 3, fix_sol: 3, fe_sonnet: 3, scout_luna: 3, scout_sonnet: 3,
   },
 };
+// 第二版：单子、包裹、申请条远距离由小无人机送（P.drone，默认不给，第一版和 ?art=off 都不给）。
+// 飞行距离不到 min 格的照旧走小抛物线；min 格以上的：pick 秒无人机赶到、抓起（东西原地不动）→ 一秒 speed 格载着飞
+// （先升到 z 高、平着飞、再降到目的地）→ drop 秒放下。
+export const DRONE = { min: 3, pick: 0.25, speed: 12, drop: 0.15, z: 2.8 };
 // 角色用哪个模型（烧哪条额度）；脚本、人、同事不烧
 export const MODEL_OF = {
   lead: 'opus', mika: 'opus', fe_opus: 'opus', fe_sonnet: 'sonnet', scout_sonnet: 'sonnet', scout_haiku: 'haiku', expert: 'fable',

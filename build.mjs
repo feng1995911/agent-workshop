@@ -18,7 +18,7 @@ function page(manifest) {
     stripModule(rd('camera.mjs')),
     stripModule(rd('tags.mjs')),
     stripModule(rd('sim.mjs')),
-    rd('draw.js'), rd('art.js'), rd('chars.js'), rd('props.js'), rd('world.js'), rd('ui.js'),
+    rd('draw.js'), rd('art.js'), rd('chars.js'), rd('props.js'), rd('drones.js'), rd('world.js'), rd('ui.js'),
   ].join('\n;\n');
   return rd('index.html')
     .replace('/*CSS*/', () => rd('style.css'))
@@ -42,13 +42,14 @@ for (const key of dirs(join(ART, 'chars'))) {
   const m = readJSON(join(ART, 'chars', key, 'manifest.json')); if (!m || !m.poses || !safe(key)) continue;
   const poses = {};
   for (const [pose, f] of Object.entries(m.poses)) { const src = join(ART, 'chars', key, f); if (safe(f) && existsSync(src)) poses[pose] = take(src, `chars/${key}/${f}`); }
-  if (!poses.stand) { console.warn(`chars/${key}: no stand pose, drawn by code`); continue; }
-  man.chars[key] = { frame: m.frame || [256, 256], footY: m.footY ?? 236, scale: m.scale ?? 1, flipWalk: !!m.flipWalk, poses };
+  if (!Object.keys(poses).length) { console.warn(`chars/${key}: no pose file, drawn by code`); continue; }   // 同事只有 sit 一帧也收
+  man.chars[key] = { frame: m.frame || [256, 256], footY: m.footY ?? 236, scale: m.scale ?? 1, flipWalk: !!m.flipWalk, ...(typeof m.of === 'string' && safe(m.of) ? { of: m.of } : {}), poses };   // of：它是谁的另一套造型
 }
 for (const room of dirs(join(ART, 'props'))) {
   const m = readJSON(join(ART, 'props', room, 'manifest.json')); if (!m || !Array.isArray(m.items) || !safe(room)) continue;
   const items = {};
-  for (const it of m.items) { const src = join(ART, 'props', room, it.file || ''); if (it.file && safe(it.file) && existsSync(src)) items[it.name] = { file: take(src, `props/${room}/${it.file}`), size: it.size, foot: it.foot, anchor: it.anchor, ...(Array.isArray(it.seats) ? { seats: it.seats } : {}) }; }
+  for (const it of m.items) { const src = join(ART, 'props', room, it.file || ''); if (it.file && safe(it.file) && existsSync(src)) items[it.name] = { file: take(src, `props/${room}/${it.file}`), size: it.size, foot: it.foot, anchor: it.anchor, ...(Array.isArray(it.seats) ? { seats: it.seats } : {}),
+    ...(Array.isArray(it.stickers) ? { stickers: it.stickers, stickerSize: it.stickerSize ?? 28 } : {}) }; }   // 长桌上笔记本贴纸的中心（图里的像素）和边长
   man.props[room] = { cell: m.cell || 128, items };
 }
 for (const name of ['mint_mat', 'esd_blue', 'peach_carpet', 'corridor']) {

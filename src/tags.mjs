@@ -10,14 +10,14 @@ export function textW(s, fs) { let w = 0; for (const ch of s) w += ch.charCodeAt
 export function tagName(a, roles, ui) {
   const r = roles[a.role] || roles.colleague || { name: a.role };
   const n = (a.role === 'dog' || a.role === 'cat') ? r.title : r.name;         // 狗和猫同叫「流程巡检」，名牌写巡检狗、巡检猫
-  return a.clone ? ui.cloneName.replace('{name}', n) : n;
+  return a.clone ? ui.cloneName.replace('{name}', n).replace('{letter}', a.letter || 'a') : n;   // 分身：原名-a、原名-b（字母由模拟给）
 }
 
 // 每个人一块名牌的期望位置：脚下偏下一点。proj(x, y, z) → [sx, sy]；k：一格多少像素
 export function tagItems(actors, nameOf, proj, k) {
   const fs0 = tagFont(k);
   return actors.map(a => {
-    const fs = a.clone ? fs0 * 0.86 : fs0, h = fs * 1.35;                     // 分身的名牌小一号
+    const fs = fs0, h = fs * 1.35;                                           // 分身的名牌和本体一样大
     const label = nameOf(a), [sx, sy] = proj(a.x, a.y, 0);
     const [ox, oy] = a.role === 'human' && a.seated ? [k * 1.25, -k * 0.75] : [0, k * 0.42];   // 人坐着：名牌放椅子旁边，别挡住五星脚
     return { id: a.id, label, fs, w: textW(label, fs) + fs * 0.7, h, ax: sx, ay: sy, x: sx + ox, y: sy + oy, pri: a.busy || a.act ? 1 : 0 };

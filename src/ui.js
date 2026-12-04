@@ -92,7 +92,9 @@ function syncDash(force) {
 const EFFORTS = ['normal', 'hard', 'grind'];
 function meterVal(v, st) { return v !== null ? Math.round(v * 100) + '%' : st.switched ? C.stats.warming : '—'; }
 // 人每次打开随机一套造型
-function rerollHuman() { const r = n => Math.floor(Math.random() * n); const old = JSON.stringify(HUMAN_LOOK); do { HUMAN_LOOK = { hair: r(6), glasses: r(4), shirt: r(5) }; } while (JSON.stringify(HUMAN_LOOK) === old); }
+function rerollHuman() { const r = n => Math.floor(Math.random() * n); const old = JSON.stringify(HUMAN_LOOK); do { HUMAN_LOOK = { hair: r(6), glasses: r(4), shirt: r(5) }; } while (JSON.stringify(HUMAN_LOOK) === old); artRerollHuman(); }
+// 「换一个造型」有没有得换：程序画法总有；贴图模式下要有两套以上的造型（现在只有 human 一套，human_b、human_c 到了自动有）
+function canReroll() { const n = artHumanSets(); return !n || n > 1; }
 function syncStats() {
   const S = SIM.S, u = C.ui;
   const inflight = S.tickets.filter(t => t.status !== 'done').length, human = Object.values(S.trays).reduce((s, v) => s + v.length, 0);
@@ -124,7 +126,7 @@ function nowOf(a) {
 }
 function zoneRoom(zone) { return (ROOMS.find(r => r.zone === zone) || {}).id || zone; }
 function roomTitle(r) { const z = C.zones[r.zone]; return r.zone === 'slot' ? `${z.name} · ${C.ui.slot} ${r.slot + 1}` : r.zone === 'feishu' ? `${C.ui.group} ${groupLetter(r.group)}` : z.name; }
-function usersOf(at) { return SIM.S.actors.filter(a => a.act && (a.at === at || (a.at && a.at.startsWith(at + ':')) || (at === 'client_gm' && a.role === 'play' && a.act === 'playing'))).map(a => `${roleInfo(a).name}${a.clone ? '（' + C.ui.cloneTag + '）' : ''} · ${actLabel(a.act)}${a.tk && !String(a.tk).startsWith('e') ? ' #' + a.tk : ''}`); }
+function usersOf(at) { return SIM.S.actors.filter(a => a.act && (a.at === at || (a.at && a.at.startsWith(at + ':')) || (at === 'client_gm' && a.role === 'play' && a.act === 'playing'))).map(a => `${actorName(a)} · ${actLabel(a.act)}${a.tk && !String(a.tk).startsWith('e') ? ' #' + a.tk : ''}`); }
 function cardFor(sel) {
   const S = SIM.S, u = C.ui;
   if (sel.kind === 'zone') {
@@ -160,9 +162,9 @@ function cardFor(sel) {
     const swap = (a.role === 'lead' || a.role === 'bench') ? C.families.swap : '';
     let extra = '';
     if (COL_ROLES.includes(a.role) && a.checkId) extra = `<button class="chip" data-act="report:${a.checkId}">${esc(u.openReport)} #${a.checkId}</button>`;
-    if (a.role === 'human') extra = `<button class="chip" data-act="reroll">${esc(u.reroll)}</button>`;
+    if (a.role === 'human' && canReroll()) extra = `<button class="chip" data-act="reroll">${esc(u.reroll)}</button>`;
     if (a.model) { const m = C.quota.models[a.model]; extra += `<div class="sub">${esc(C.quota.title)} · ${esc(m.name)}</div>`; }
-    return `<h3>${esc(r.name)}${a.clone ? ` <span class="tag">${esc(u.cloneTag)}</span>` : ''}${r.tier ? ` <span class="tag p2">${esc(u.p2)}</span>` : ''}</h3><div class="sub">${esc(r.title)} · ${esc(fam.name)}</div>
+    return `<h3>${esc(actorName(a))}${a.clone ? ` <span class="tag">${esc(u.cloneTag)}</span>` : ''}${r.tier ? ` <span class="tag p2">${esc(u.p2)}</span>` : ''}</h3><div class="sub">${esc(r.title)} · ${esc(fam.name)}</div>
       <blockquote>${esc(r.say)}</blockquote>${a.decor ? '' : `<div class="now"><b>${esc(u.cardNow)}</b> ${esc(nowOf(a))}</div>`}${extra}
       ${sec(u.cardDoes, r.does)}${sec(u.cardWhy, r.why)}${sec(u.cardNote, r.note || swap)}${sec(u.cardFamily + ' · ' + fam.name, fam.note)}
       ${a.role === 'human' ? conceptBtn('hitl') : a.role === 'lead' ? conceptBtn('orchestrator') : a.role.startsWith('scout') ? conceptBtn('context') : a.role === 'dog' || a.role === 'cat' || a.role === 'gate' ? conceptBtn('guardrail') : conceptBtn('loop')}`;
@@ -429,7 +431,7 @@ function drawSelBubble() {
   const s = VIEW.sel; if (!s || s.kind !== 'actor') return;
   const a = SIM.A[s.id]; if (!a || (a.role === 'human' && !SIM.S.humanOn)) return;
   const r = roleInfo(a), q = actorXY(a), [sx, sy] = project(q.x, q.y, headTop(a) + 0.7);
-  bubble(sx, sy, r.name + ' · ' + nowOf(a), r.say);
+  bubble(sx, sy, actorName(a) + ' · ' + nowOf(a), r.say);
 }
 function drawTourBubble() {
   if (tourI < 0 || !VIEW.focus || !VIEW.focus.actor) return;
@@ -446,9 +448,9 @@ function resize(cv) {
 }
 function main() {
   const cv = $('cv'); ctx = cv.getContext('2d');
-  SIM = createSim({ seed: (Date.now() % 100000) + 1, auto: true, firstAuto: 4, content: C, logCap: 3000 });   // 页面可能挂很久：日志只留最近 3000 条
+  SIM = createSim({ seed: (Date.now() % 100000) + 1, auto: true, firstAuto: 4, content: C, logCap: 3000, ...(ART.on ? { params: { drone: DRONE } } : {}) });   // 第二版：远距离的单子由无人机送（第一版、?art=off 不给）   // 页面可能挂很久：日志只留最近 3000 条
   rerollHuman();
-  if (/[?&]debug=1/.test(location.search)) window.__FT = { SIM, HITS, VIEW, onPick, tourGo, tourEnd, cam, openReport, fitAll, drawWorld, props, refreshCard, ART };
+  if (/[?&]debug=1/.test(location.search)) window.__FT = { SIM, HITS, VIEW, onPick, tourGo, tourEnd, cam, openReport, fitAll, drawWorld, props, refreshCard, ART, DR };
   initUI(); resize(cv); Object.assign(cam, fitAll()); initInput(cv);
   let full = true;
   window.addEventListener('resize', () => { full = !camTarget && Math.abs(cam.k - fitAll().k) < 0.6; resize(cv); if (full) Object.assign(cam, fitAll()); });

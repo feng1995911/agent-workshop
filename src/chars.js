@@ -14,8 +14,8 @@ const MODEL_SCALE = { Opus: 1.1, Sonnet: 1, Haiku: 0.86, Fable: 1.05 };
 const COL_SHIRTS = ['#ff8fa3', '#5cc8a8', '#ffb347', '#8fb7ff', '#c49bff', '#f6d365', '#7bd389', '#ff9f6b', '#9ad0ec', '#e58fd1', '#6fc3b2', '#f2a65a'];
 const COL_HAIR = ['#8a5a3c', '#3a3340', '#c27a4a', '#3a3340', '#6b4a3a', '#2c2c2c', '#9b6b43', '#3a3340', '#5a3a2a', '#2c2c2c', '#7a4a2c', '#3a3340'];
 function charScale(role) { const lk = LOOKS[role]; return lk ? (MODEL_SCALE[lk.model] || 1) : 1; }
-function charHeight(role) {
-  const h = artCharHeight(role); if (h) return h;                           // 有贴图：按贴图站高
+function charHeight(role, a) {
+  const h = artCharHeight(role, a); if (h) return h;                           // 有贴图：按贴图站高
   const v = role === 'dog' ? 1.15 : role === 'cat' ? 1.0 : role === 'bench' ? 1.4 : role === 'human' ? 2.35 : role === 'expert' ? 2.55 : 2.05 * charScale(role);
   return ART.on ? v * ART_PROC : v;                                         // 贴图模式下没贴图的角色缩到和贴图角色一样高
 }

@@ -5,6 +5,8 @@ const HITS = [], SIGNS = [];
 const VIEW = { sel: null, follow: null, focus: null, chips: new Map() };
 function hit(kind, id, r, pri) { if (r) HITS.push({ kind, id, r, pri }); }
 function roleInfo(a) { return C.roles[a.role] || C.roles.colleague; }
+// 说明卡、气泡、「谁在用」里写的名字：本体写原名，分身写「原名-a」（和名牌一个写法）
+function actorName(a) { const n = roleInfo(a).name; return a.clone ? C.ui.cloneName.replace('{name}', n).replace('{letter}', a.letter || 'a') : n; }
 function actLabel(k) { return C.acts[k] || C.ui[k] || (k === 'bark' ? C.ui.bark : k); }
 function groupLetter(g) { return 'ABC'[g]; }
 
@@ -96,7 +98,7 @@ function drawReq(o) {
 }
 
 // ---------- 角色上方：圈、图标、名牌、气泡 ----------
-function headTop(a) { return charHeight(a.role) + 0.15; }
+function headTop(a) { return charHeight(a.role, a) + 0.15; }
 function overlay(a) {
   const u = cam.k, [sx, sy] = artOverlayAt(a, headTop(a) + 0.15);
   if (a.role === 'human' && !SIM.S.humanOn) return;
@@ -129,8 +131,8 @@ function drawTags() {
   }
   vis.forEach((a, i) => {
     const t = tags[i];
-    rr(t.x, t.y, t.w, t.h, t.h / 2); fillStroke(a.clone ? 'rgba(236,242,252,.78)' : a.down ? 'rgba(230,230,230,.92)' : 'rgba(255,253,247,.94)', a.id === sel ? '#3d7bff' : a.clone ? 'rgba(58,51,64,.2)' : 'rgba(58,51,64,.35)', a.id === sel ? 2 : 1);
-    text(t.label, t.x + t.w / 2, t.y + t.h / 2 + 0.5, t.fs, a.down ? '#777' : a.clone ? '#5a5466' : INK, 'center', a.clone ? 600 : 700);
+    rr(t.x, t.y, t.w, t.h, t.h / 2); fillStroke(a.down ? 'rgba(230,230,230,.92)' : 'rgba(255,253,247,.94)', a.id === sel ? '#3d7bff' : 'rgba(58,51,64,.35)', a.id === sel ? 2 : 1);   // 分身的名牌和本体一样，只是名字后面带 -a、-b
+    text(t.label, t.x + t.w / 2, t.y + t.h / 2 + 0.5, t.fs, a.down ? '#777' : INK, 'center', 700);
   });
   ctx.restore();
 }
@@ -240,6 +242,7 @@ function drawFx() {
 function drawWorld() {
   HITS.length = 0; SIGNS.length = 0;
   const S = SIM.S, mood = humanMood();
+  droneUpdate();                                                             // 第二版：给这一帧在飞的东西配无人机
   ctx.fillStyle = '#efe8da'; ctx.fillRect(0, 0, W, H);
   flat(-0.6, -0.4, 9.6, 27.6, '#e6f1ff');
   flat(9.6, -0.4, 10.6, 28.2, '#e0dacd');
@@ -256,6 +259,7 @@ function drawWorld() {
     hit('zone', r.id, rect, 0);
   }
   drawFlow(); drawThuLine();
+  droneShadows();                                                            // 无人机在地上的影子：家具和人之前
   const D = [];
   for (const r of ROOMS) D.push(...wallsOf(r));
   D.push(...props());
@@ -263,18 +267,19 @@ function drawWorld() {
     if (a.role === 'human' && !S.humanOn) continue;
     D.push({ key: actorKey(a), fn: () => {
       const q = actorXY(a), [sx, sy] = project(q.x, q.y, 0);
-      ctx.save(); let al = a.clone ? 0.7 : 1; if (a.clone) al *= Math.min(1, (S.t - a.born) * 2 + 0.2);
+      ctx.save(); let al = a.clone ? Math.min(1, (S.t - a.born) * 2 + 0.2) : 1;   // 分身和本体画得一样，只在刚出现时淡入一下
       if (VIEW.follow) { const t = S.tickets.find(x => x.id === VIEW.follow); if (!(t && t.loc.k === 'actor' && t.loc.a === a.id)) al *= 0.45; }
       ctx.globalAlpha = al; drawChar(a, sx, sy, cam.k, mood); ctx.restore();
-      const u = cam.k, ht = charHeight(a.role) * ZS;
+      const u = cam.k, ht = charHeight(a.role, a) * ZS;
       hit('actor', a.id, artHitRect(a, [sx - u * 0.6, sy - u * ht - u * 0.1, u * 1.2, u * ht + u * 0.25]), 2);
     } });
   }
-  for (const t of S.tickets) if (!(t.loc.k === 'archive' && !t.fly)) D.push({ key: t.y + 0.3, fn: () => drawTicket(t) });
-  for (const b of S.bundles) D.push({ key: b.y + 0.3, fn: () => drawBundle(b) });
-  for (const o of S.reqs) D.push({ key: o.y + 0.3, fn: () => drawReq(o) });
+  for (const t of S.tickets) if (!(t.loc.k === 'archive' && !t.fly) && !droneAir(t)) D.push({ key: t.y + 0.3, fn: () => drawTicket(t) });   // 吊在无人机下面的由无人机层画
+  for (const b of S.bundles) if (!droneAir(b)) D.push({ key: b.y + 0.3, fn: () => drawBundle(b) });
+  for (const o of S.reqs) if (!droneAir(o)) D.push({ key: o.y + 0.3, fn: () => drawReq(o) });
   D.sort((p, q) => p.key - q.key);
   for (const d of D) d.fn();
+  droneLayer();                                                              // 无人机和吊着的东西：在所有东西上面，牌子和名牌下面
   artLight();                                                                // 第二版：整个画面从左上来一层很淡的暖光（名牌、站号画在它上面）
   for (const [r, h] of SIGNS) roomSign(r, h);
   drawBadges();

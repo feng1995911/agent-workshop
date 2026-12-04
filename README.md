@@ -58,6 +58,7 @@ node tools/check-dist.mjs    # 成品自检：零外链、零位图、脚本能�
 | `src/sim.mjs`、`src/params.mjs` | 模拟：不碰 DOM，随机数可设种子 |
 | `src/layout.mjs` | 楼的布局 |
 | `src/world.js`、`src/props.js`、`src/chars.js`、`src/draw.js` | 画面：Canvas 2D，斜俯视 |
+| `src/art.js`、`src/drones.js` | 第二版：贴图、送单的小无人机 |
 | `src/ui.js`、`src/style.css`、`src/index.html` | 顶栏、说明卡、导览 |
 | `src/content.zh.json` | 全部文案 |
 | `test/` | 规则测试 |
