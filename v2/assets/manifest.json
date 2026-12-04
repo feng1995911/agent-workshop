@@ -557,6 +557,226 @@
     }
    }
   },
+  "data": {
+   "cell": 128,
+   "items": {
+    "shelf_docs": {
+     "file": "assets/props/data/shelf_docs.png",
+     "size": [
+      184,
+      313
+     ],
+     "foot": [
+      1.3,
+      0.65
+     ],
+     "anchor": [
+      92,
+      305
+     ]
+    },
+    "shelf_code": {
+     "file": "assets/props/data/shelf_code.png",
+     "size": [
+      184,
+      313
+     ],
+     "foot": [
+      1.3,
+      0.65
+     ],
+     "anchor": [
+      92,
+      305
+     ]
+    },
+    "shelf_config": {
+     "file": "assets/props/data/shelf_config.png",
+     "size": [
+      184,
+      313
+     ],
+     "foot": [
+      1.3,
+      0.65
+     ],
+     "anchor": [
+      92,
+      305
+     ]
+    },
+    "shelf_i18n": {
+     "file": "assets/props/data/shelf_i18n.png",
+     "size": [
+      184,
+      313
+     ],
+     "foot": [
+      1.3,
+      0.65
+     ],
+     "anchor": [
+      92,
+      305
+     ]
+    },
+    "shelf_proto": {
+     "file": "assets/props/data/shelf_proto.png",
+     "size": [
+      196,
+      239
+     ],
+     "foot": [
+      1.4,
+      0.6
+     ],
+     "anchor": [
+      98,
+      231
+     ]
+    },
+    "shelf_events": {
+     "file": "assets/props/data/shelf_events.png",
+     "size": [
+      196,
+      239
+     ],
+     "foot": [
+      1.4,
+      0.6
+     ],
+     "anchor": [
+      98,
+      231
+     ]
+    },
+    "shelf_logs": {
+     "file": "assets/props/data/shelf_logs.png",
+     "size": [
+      196,
+      239
+     ],
+     "foot": [
+      1.4,
+      0.6
+     ],
+     "anchor": [
+      98,
+      231
+     ]
+    },
+    "cart": {
+     "file": "assets/props/data/cart.png",
+     "size": [
+      118,
+      125
+     ],
+     "foot": [
+      0.8,
+      0.5
+     ],
+     "anchor": [
+      53,
+      117
+     ]
+    }
+   }
+  },
+  "dock": {
+   "cell": 128,
+   "items": {
+    "branch_shelf": {
+     "file": "assets/props/dock/branch_shelf.png",
+     "size": [
+      758,
+      250
+     ],
+     "foot": [
+      5.8,
+      0.75
+     ],
+     "anchor": [
+      379,
+      242
+     ]
+    },
+    "ai_reviewer": {
+     "file": "assets/props/dock/ai_reviewer.png",
+     "size": [
+      260,
+      264
+     ],
+     "foot": [
+      1.9,
+      1
+     ],
+     "anchor": [
+      130,
+      256
+     ]
+    },
+    "bin_fix": {
+     "file": "assets/props/dock/bin_fix.png",
+     "size": [
+      98,
+      91
+     ],
+     "foot": [
+      0.64,
+      0.44
+     ],
+     "anchor": [
+      49,
+      83
+     ]
+    },
+    "bin_skip": {
+     "file": "assets/props/dock/bin_skip.png",
+     "size": [
+      98,
+      91
+     ],
+     "foot": [
+      0.64,
+      0.44
+     ],
+     "anchor": [
+      49,
+      83
+     ]
+    },
+    "bin_user": {
+     "file": "assets/props/dock/bin_user.png",
+     "size": [
+      98,
+      91
+     ],
+     "foot": [
+      0.64,
+      0.44
+     ],
+     "anchor": [
+      49,
+      83
+     ]
+    },
+    "packer": {
+     "file": "assets/props/dock/packer.png",
+     "size": [
+      272,
+      328
+     ],
+     "foot": [
+      2,
+      1.4
+     ],
+     "anchor": [
+      136,
+      320
+     ]
+    }
+   }
+  },
   "feishu": {
    "cell": 128,
    "items": {
@@ -594,6 +814,44 @@
      ],
      "seats": [
       116
+     ]
+    }
+   }
+  },
+  "gate": {
+   "cell": 128,
+   "items": {
+    "guard_desk": {
+     "file": "assets/props/gate/guard_desk.png",
+     "size": [
+      222,
+      204
+     ],
+     "foot": [
+      1.6,
+      0.7
+     ],
+     "anchor": [
+      110,
+      196
+     ],
+     "seats": [
+      110
+     ]
+    },
+    "mailbox": {
+     "file": "assets/props/gate/mailbox.png",
+     "size": [
+      94,
+      295
+     ],
+     "foot": [
+      0.6,
+      1.15
+     ],
+     "anchor": [
+      46,
+      287
      ]
     }
    }
@@ -704,6 +962,86 @@
      "anchor": [
       16,
       44
+     ]
+    }
+   }
+  },
+  "lab": {
+   "cell": 128,
+   "items": {
+    "account_pool": {
+     "file": "assets/props/lab/account_pool.png",
+     "size": [
+      196,
+      256
+     ],
+     "foot": [
+      1.4,
+      0.7
+     ],
+     "anchor": [
+      98,
+      248
+     ]
+    },
+    "server_gm": {
+     "file": "assets/props/lab/server_gm.png",
+     "size": [
+      196,
+      302
+     ],
+     "foot": [
+      1.4,
+      0.7
+     ],
+     "anchor": [
+      98,
+      294
+     ]
+    },
+    "client_gm": {
+     "file": "assets/props/lab/client_gm.png",
+     "size": [
+      156,
+      182
+     ],
+     "foot": [
+      1.1,
+      0.65
+     ],
+     "anchor": [
+      78,
+      174
+     ]
+    },
+    "env_rack": {
+     "file": "assets/props/lab/env_rack.png",
+     "size": [
+      164,
+      314
+     ],
+     "foot": [
+      1.15,
+      0.7
+     ],
+     "anchor": [
+      82,
+      306
+     ]
+    },
+    "probe_desk": {
+     "file": "assets/props/lab/probe_desk.png",
+     "size": [
+      170,
+      210
+     ],
+     "foot": [
+      1.2,
+      0.7
+     ],
+     "anchor": [
+      85,
+      202
      ]
     }
    }
@@ -901,6 +1239,51 @@
     }
    }
   },
+  "queue": {
+   "cell": 128,
+   "items": {
+    "rail": {
+     "file": "assets/props/queue/rail.png",
+     "size": [
+      682,
+      175
+     ],
+     "foot": [
+      5.2,
+      0.6
+     ],
+     "anchor": [
+      341,
+      167
+     ]
+    }
+   }
+  },
+  "review": {
+   "cell": 128,
+   "items": {
+    "review_desk": {
+     "file": "assets/props/review/review_desk.png",
+     "size": [
+      426,
+      200
+     ],
+     "foot": [
+      3.2,
+      0.7
+     ],
+     "anchor": [
+      213,
+      192
+     ],
+     "seats": [
+      65,
+      212,
+      359
+     ]
+    }
+   }
+  },
   "unity": {
    "cell": 128,
    "items": {
@@ -1084,6 +1467,12 @@
   "corridor": "assets/tiles/corridor.png",
   "feishu_floor": "assets/tiles/feishu_floor.png",
   "plan_floor": "assets/tiles/plan_floor.png",
-  "lounge_floor": "assets/tiles/lounge_floor.png"
+  "lounge_floor": "assets/tiles/lounge_floor.png",
+  "data_floor": "assets/tiles/data_floor.png",
+  "gate_floor": "assets/tiles/gate_floor.png",
+  "queue_floor": "assets/tiles/queue_floor.png",
+  "lab_floor": "assets/tiles/lab_floor.png",
+  "review_floor": "assets/tiles/review_floor.png",
+  "dock_floor": "assets/tiles/dock_floor.png"
  }
 }

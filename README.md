@@ -10,7 +10,7 @@
 
 - 入口：<https://feng1995911.github.io/agent-workshop/>
 - 第一版（程序绘制）：<https://feng1995911.github.io/agent-workshop/v1/>
-- 第二版（正式美术版）：<https://feng1995911.github.io/agent-workshop/v2/>（还在铺开：角色已经全部换好，房间换了一半，剩下的陆续更新）
+- 第二版（正式美术版）：<https://feng1995911.github.io/agent-workshop/v2/>（还在铺开：角色和大部分房间已经换好，还剩完成柜、回执口、主干仓库和界面）
 
 单文件网页，不联网也能开：下载 [`v1/index.html`](v1/index.html) 双击就行。
 
