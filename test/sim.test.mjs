@@ -723,7 +723,11 @@ test('T48 文案自洽：导览每一站的 focus 都指得到东西；站号连
   for (const [k, a] of Object.entries(content.asks)) for (const q of a) assert.ok(content.roles[q.from], `${k} 单「${q.ask}」的 from ${q.from} 不是角色`);
   // 第六版统一的叫法：说明文字里不用这些旧说法（名字、岗位称呼、出处这些字段不查）
   const NAMEY = new Set(['src', 'name', 'title', 'term', 'id', 'key', 'family', 'model', 'look', 'where', 'focus', 'concept', 'who', 'see', 'from', 'type', 'station']);
-  const OLD = ['实机测试', '试玩员', '审查员', '服务端', '施工卡', '老板', '办公室', '严格'];
+  const OLD = ['实机测试', '试玩员', '审查员', '服务端', '施工卡', '老板', '办公室', '严格', '人的工位', '「人」', '人：上班', '人：已下班', '留给人', '等人拍板', '等人验收'];
+  // 楼正中那位真人叫「用户」，位子叫「用户的工位」（原来叫「人」，读着怪）
+  assert.equal(content.roles.human.name, '用户');
+  assert.equal(content.zones.human.name, '用户的工位');
+  assert.ok(content.ui.humanOn.startsWith('用户') && content.ui.humanOff.startsWith('用户'));
   (function walk(o, p) {
     for (const k of Object.keys(o)) {
       const v = o[k];
