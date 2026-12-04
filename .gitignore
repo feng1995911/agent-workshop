@@ -10,4 +10,6 @@ art/chars/
 art/props/
 art/tiles/
 art/tools/
+# 出图时留下的临时目录（名字以点开头）
+art/.*/
 v2/

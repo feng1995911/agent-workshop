@@ -34,9 +34,10 @@ const overlap = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(
 
 // items：tagItems 的输出（x, y 是期望的中心）。返回同样顺序的 [{ id, label, x, y, w, h, ax, ay, lead }]，x, y 是左上角。
 // bounds（可选）：{ x0, y0, x1, y1 } 名牌不出这个框
-export function layoutTags(items, bounds) {
+// blocks（可选）：[{ x, y, w, h }] 画面上挡不得的东西（门牌、单子卡片），名牌让开它们
+export function layoutTags(items, bounds, blocks) {
   const order = items.map((it, i) => i).sort((i, j) => (items[j].pri - items[i].pri) || (items[i].y - items[j].y) || (items[i].x - items[j].x));
-  const placed = [], out = new Array(items.length);
+  const placed = blocks ? blocks.slice() : [], out = new Array(items.length);
   for (const i of order) {
     const it = items[i];
     let best = null, bestO = Infinity;

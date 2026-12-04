@@ -694,6 +694,22 @@ test('T58 页面挂很久也不涨内存：传了 logCap 时日志不超过它�
   assert.deepEqual(capped.S.log.slice(-50), full.S.log.slice(-50), '留下来的是最近的那些');
 });
 
+test('T59 名牌让开挡不得的东西：给了门牌、单子卡片的矩形，名牌不压在上面；不给时照旧', () => {
+  // 竖切片验收时看到的：走动的人的名牌被别的名牌挤开，正好落在门牌上，把「Unity 项目 2」盖掉大半
+  const it = (id, x, y) => ({ id, label: '资深-Astra', fs: 12, w: 84, h: 16, ax: x, ay: y - 8, x, y, pri: 0 });
+  const plate = { x: 60, y: 96, w: 150, h: 30 };
+  const free = layoutTags([it('a', 110, 110)], null)[0];
+  assert.ok(overlapRatio(free, plate) > 0.5, '不给障碍时名牌就放在原位，会压住门牌');
+  const kept = layoutTags([it('a', 110, 110)], null, [plate])[0];
+  assert.equal(overlapRatio(kept, plate), 0, '给了障碍就让开');
+  assert.ok(kept.lead, '离本人远了要拉一条细线');
+  // 三块名牌挤在门牌旁边：谁也不压门牌，彼此也不压
+  const many = layoutTags([it('a', 100, 110), it('b', 130, 112), it('c', 160, 108)], { x0: 0, y0: 0, x1: 400, y1: 300 }, [plate]);
+  for (const t of many) assert.equal(overlapRatio(t, plate), 0, `${t.id} 压住了门牌`);
+  for (let i = 0; i < many.length; i++) for (let j = i + 1; j < many.length; j++) assert.equal(overlapRatio(many[i], many[j]), 0);
+  assert.equal(many.length, 3, '障碍本身不算名牌，不出现在结果里');
+});
+
 test('T47 地面动线的箭头顺着 ①→⑨ 往前走，不倒退', () => {
   // 箭头离路线起点的距离随时间变大；满一个间隔才回到 0（下一个箭头接上，看起来还是往前）
   let wraps = 0;

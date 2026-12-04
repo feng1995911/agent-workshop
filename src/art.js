@@ -1,7 +1,7 @@
 // 第二版美术：加载贴图，按清单画角色和家具，铺地面材质，叠投影和柔光。
 // ART_MANIFEST 由 build.mjs 注入：第一版单文件里是 null，什么都不加载，全部走程序画法；地址带 ?art=off 也一样。
 // 数据驱动：哪个角色、哪件家具的图加载成功了就用图，缺了或加载失败的那一样退回第一版的画法。
-const ART = { on: false, chars: {}, props: {}, tiles: {}, pats: {}, seat: 0, lastT: 0 };
+const ART = { on: false, chars: {}, props: {}, tiles: {}, pats: {}, seat: 0, lastT: 0, blocks: [] };   // blocks：这一帧画出来的门牌、单子卡片的屏幕矩形，名牌要让开
 const ART_PROC = 0.78;                                                        // 没贴图的角色缩到和贴图角色差不多高（贴图站高约 1.7 格）
 const ART_STAND_H = 218 / 128;                                                // 贴图角色站着的高度（格）
 const SHADOW_RGB = '90,74,106';                                               // 投影 #5A4A6A
@@ -169,7 +169,9 @@ function artPh(a) { if (a._ph === undefined) { let h = 0; for (const ch of Strin
 // 坐在桌后干活：Unity 项目开发区长桌后的座位上（桌子挡住腿，见 STYLE 7.1），或者用户坐在自己的椅子上
 function artSeated(a) {
   if (a.role === 'human') return !!a.seated && !!artProp('human', 'user_chair');
-  return a.at === 'desk' && !a.moving && artSlotSeat(a) !== null;
+  // 停在座位点上就算坐着，不管这会儿在不在干活（写完等审查、等实测时人还留在座位上）：
+  // 模拟里的座位点落在长桌的占地里，按站着画的话人矮一截，脸被笔记本挡住一半
+  return !a.moving && artSlotSeat(a) !== null;
 }
 function artOnPad(a) {
   if (a.moving || !artProp('unity', 'vr_pad')) return false;
@@ -207,13 +209,16 @@ function artSeatY() { return L.human.desk.y0 - 0.32; }
 function artSeatSpot(a) {
   if (!ART.on) return null;
   if (a.role === 'human') return a.seated && artProp('human', 'user_chair') ? { x: L.human.chair.x, y: artSeatY() } : null;
-  if (a.role === 'review' && !a.moving) for (const sl of L.slots) if (Math.hypot(a.x - sl.rev.x, a.y - sl.rev.y) < 0.15) return { x: sl.rev.x + 0.25, y: sl.rev.y };   // 审查站在长桌右端外侧，别压住桌角
+  if (a.role === 'review' && !a.moving) for (const sl of L.slots) if (Math.hypot(a.x - sl.rev.x, a.y - sl.rev.y) < 0.15) return { x: sl.rev.x + 0.25, y: sl.rev.y + 0.3 };   // 审查站在长桌右端外侧，别压住桌角；往前半步，头顶的图标不碰墙根的盆栽
   if (!artSeated(a)) return null;
   const [sl, k] = artSlotSeat(a);
   return artTeamSeats(sl)[k];
 }
 // 坐下、起身时在模拟坐标和座位之间平滑过渡（约 0.15 秒），不跳
+// 名牌挡不得的东西：画的时候登记一下它在屏幕上的矩形（每帧清空重记）
+function artBlock(x, y, w, h) { if (ART.on) ART.blocks.push({ x, y, w, h }); }
 function artFrame() {
+  ART.blocks.length = 0;
   if (!ART.on) return;
   const dt = Math.min(0.1, Math.max(0, NOW - ART.lastT)); ART.lastT = NOW;
   for (const a of SIM.S.actors) {
@@ -305,7 +310,8 @@ function artDecor(sl) {
   const out = [], hs = artProp('unity', 'headset_stand'), pl = artProp('unity', 'plant');
   const x0 = sl.dev.x0;
   if (hs) { const p = { x: sl.wall + 0.75, y: sl.y0 + 1.1 }; out.push({ key: p.y, fn: () => { artGroundShadow(p.x - 0.3, p.y - 0.35, p.x + 0.3, p.y, 0.18); return artPlace(hs, p.x, p.y, 0, 0.8); }, kind: 'station', id: 'headset:' + L.slots.indexOf(sl) }); }
-  if (pl) { const p = { x: x0 + 4.27, y: sl.y0 + 1.05 }; out.push({ key: p.y, fn: () => { artGroundShadow(p.x - 0.25, p.y - 0.3, p.x + 0.25, p.y, 0.18); artPlace(pl, p.x, p.y, 0, 0.62); return null; } }); }
+  // 盆栽贴着右后角的墙根，小一号。原来离墙一格，审查进来站在桌子右端时，盆栽正好顶在她头上（试过左后角：和左边座位那位的发饰挤在一起）
+  if (pl) { const p = { x: x0 + 4.38, y: sl.y0 + 0.45 }; out.push({ key: p.y, fn: () => { artGroundShadow(p.x - 0.22, p.y - 0.26, p.x + 0.22, p.y, 0.18); artPlace(pl, p.x, p.y, 0, 0.56); return null; } }); }
   // 白板不挂了：后墙前面空出来的地方留给门牌、占用灯、单号牌和分支小牌（STYLE 7.1 第 6 条）
   return out;
 }
@@ -313,7 +319,7 @@ function artDecor(sl) {
 // 位置以这一间开发区墙根的左端为原点，x 单位是格，y 是屏幕上的格（负数往上）：
 //   开发区那半面墙：门牌（左上，高 0.62 格）、单子卡片、「开发区」；
 //   实测间那半面墙：上一行占用灯、单号牌、分支小牌，下一行左边「实测间」（右边留给体验台上那位头顶的图标）。
-const ART_SIGN = { plateX: 0.2, plateY: -0.5, plateYTall: -1.7, plateH: 0.62, ticketX: 2.5, ticketBottom: -0.22, devX: 3.65, labelY: -0.5,
+const ART_SIGN = { plateX: 0.2, plateY: -0.5, plateYTall: -1.7, plateH: 0.62, ticketX: 2.72, ticketBottom: -0.22, devX: 3.65, labelY: -0.5,   // 单子卡片离门牌远一点（原来 2.5）：大单左下角的星标不压门牌的右端
   lampX: 5.0, lampY: -0.66, pillX: 5.3, idY: -0.66, testX: 5.55, testY: -0.3 };
 // 门牌：木牌两头（带铆钉）不拉，只把中间一段横向拉长到放得下字
 function artPlate(label, sx, sy, fs, tall) {
@@ -328,6 +334,7 @@ function artPlate(label, sx, sy, fs, tall) {
   ctx.drawImage(c, cap * s, 0, mid * s, ih, x + cap * f - 0.5, y, midW + 1, H);
   ctx.drawImage(c, (cap + mid) * s, 0, cap * s, ih, x + cap * f + midW, y, cap * f, H);
   text(label, x + cap * f + midW / 2, sy + H * 0.03, fs, '#4A3B4F', 'center', 800);
+  artBlock(x, y, cap * f * 2 + midW, H);
   return true;
 }
 function artPlateAt(r, label, fs) {

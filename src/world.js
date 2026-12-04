@@ -54,6 +54,7 @@ function drawTicket(t) {
   if (t.loc.k === 'col' && !t.fly) return drawAsk(t);
   const [sx, sy] = project(...artTicketXYZ(t)), u = cam.k, sz = t.sized ? { S: 0.85, M: 1, L: 1.18 }[t.size] : 0.9;
   const w = u * 0.5 * sz, h = u * 0.62 * sz;
+  if (t.loc.k === 'slot' && !t.fly) artBlock(sx - w / 2, sy - h, w, h);       // 第二版：挂在后墙上的单子卡片，名牌要让开
   ctx.save(); if (VIEW.follow && VIEW.follow !== t.id) ctx.globalAlpha = 0.35;
   rr(sx - w / 2, sy - h, w, h, u * 0.06); fillStroke(t.sized ? SIZE_COL[t.size] : '#fffbe8', INK, Math.max(1, u * 0.05));
   ctx.fillStyle = 'rgba(58,51,64,.45)'; for (let i = 0; i < 2; i++) ctx.fillRect(sx - w * 0.3, sy - h * 0.72 + i * h * 0.2, w * 0.6, Math.max(1, u * 0.04));
@@ -120,7 +121,7 @@ function battery(a) {
 function drawTags() {
   const S = SIM.S, sel = VIEW.sel && VIEW.sel.kind === 'actor' ? VIEW.sel.id : null;
   const vis = S.actors.filter(a => { if (a.role === 'human' && !S.humanOn) return false; const [x, y] = project(a.x, a.y, 0); return x > -40 && x < W + 40 && y > -40 && y < H + 60; }); // 镜头外的不排
-  const tags = layoutTags(tagItems(vis.map(artTagActor), a => tagName(a, C.roles, C.ui), project, cam.k), { x0: 2, y0: 2, x1: W - 2, y1: H - 2 });
+  const tags = layoutTags(tagItems(vis.map(artTagActor), a => tagName(a, C.roles, C.ui), project, cam.k), { x0: 2, y0: 2, x1: W - 2, y1: H - 2 }, ART.blocks);   // 第二版：名牌让开门牌和后墙上的单子卡片（美术关着时这张表是空的）
   ctx.save();
   for (const t of tags) if (t.lead) {
     ctx.strokeStyle = 'rgba(58,51,64,.45)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(t.ax, t.ay); ctx.lineTo(t.x + t.w / 2, t.y + (t.y > t.ay ? 0 : t.h)); ctx.stroke();
