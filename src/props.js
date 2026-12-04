@@ -81,8 +81,10 @@ function props() {
   });
   // ② 唯一入口
   add(0.02, () => sign(C.zones.gate.name, 13, 0, 2.1, '#6f5bb5', '#fff'), 'zone', 'gate');
-  add(4.0, () => solid({ x0: 10.85, y0: 2.85, x1: 11.45, y1: 4.0 }, 1.4, '#4a4458'), 'zone', 'gate');
-  add(L.gate.desk.y1, () => { const r = solid(L.gate.desk, 0.8, '#b9a7e6'); const [sx, sy] = project(13.5, L.gate.desk.y0 + 0.3, 0.82); ctx.fillStyle = '#c0392b'; ctx.fillRect(sx - 3, sy - 3, 6, 6); return r; }, 'actor', 'gate');
+  const MAILBOX = { x0: 10.85, y0: 2.85, x1: 11.45, y1: 4.0 };
+  add(4.0, () => artMailbox(MAILBOX) || solid(MAILBOX, 1.4, '#4a4458'), 'zone', 'gate');   // 投递口（第二版：深色邮筒的图）
+  add(L.gate.desk.y1, () => { const ar = artGuardDesk(); if (ar) return ar;   // 第二版：门卫台的图，施工网关站在它后面
+    const r = solid(L.gate.desk, 0.8, '#b9a7e6'); const [sx, sy] = project(13.5, L.gate.desk.y0 + 0.3, 0.82); ctx.fillStyle = '#c0392b'; ctx.fillRect(sx - 3, sy - 3, 6, 6); return r; }, 'actor', 'gate');
   add(L.gate.post.y + 0.1, () => {
     const g = SIM.A.gate, up = g && g.moving && g.x > 14 && g.y > 4, p = L.gate.post;
     solid({ x0: p.x - 0.15, y0: p.y - 0.15, x1: p.x + 0.15, y1: p.y + 0.15 }, 1.0, '#8a8a8a');
@@ -150,6 +152,7 @@ function props() {
   // 资料室：七排货架
   for (const [key, s] of Object.entries(L.data.shelves)) add(s.y1, () => {
     const [col, ic] = SHELF_LOOK[key], busy = actAt('shelf:' + key).length;
+    const ar = artShelf(key, s, busy, ic, (C.shelves[key] || {}).name || key); if (ar) return ar;   // 第二版：书架的图，图标和名字写在柜子正面上部的牌子上
     const r = solid(s, s.h, busy ? shade(col, 0.35) : col);
     for (let i = 1; i < 3; i++) { const a = project(s.x0 + 0.05, s.y1, s.h * i / 3), b = project(s.x1 - 0.05, s.y1, s.h * i / 3); ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = Math.max(1, k * 0.05); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
     const [sx, sy] = project((s.x0 + s.x1) / 2, s.y1, s.h * 0.45); text(ic, sx, sy, k * 0.45, '#fff', 'center', 800);
@@ -158,19 +161,27 @@ function props() {
     return r;
   }, 'shelf', key);
   // ④ 排队区：两排（后排小单专线，前排中单大单）
-  for (const [y0, y1] of L.queue.shelfRows) add(y1, () => solid({ x0: 29.4, y0, x1: 34.6, y1 }, 0.85, '#d8b98c'), 'zone', 'queue');
+  for (const [y0, y1] of L.queue.shelfRows) add(y1, () => { const o = { x0: 29.4, y0, x1: 34.6, y1 }; return artRail(o) || solid(o, 0.85, '#d8b98c'); }, 'zone', 'queue');   // 第二版：两条用同一张排队栏的图
   add(4.0, () => {
     const sSlot = S.slots.findIndex(t => t && t.size === 'S' && !t.overflow);
     const lanes = [[C.ui.laneS + (sSlot >= 0 ? ' → ' + C.ui.slot + ' ' + (sSlot + 1) : ''), S.qS, '#7bd389'], [C.ui.laneML, S.qML, '#ffb347']];
     lanes.forEach(([label, q, col], lane) => {
       const [y0, y1] = L.queue.shelfRows[lane];
-      const [lx, ly] = lane ? project(32, y1, 0.42) : project(32, 0, 1.55);
-      pill(label, lx, ly, Math.max(7, k * 0.28), col);
+      // 第二版：前排的牌子挪到这条排队栏的栏面右端（单子从左往右排，排到第七张才到这里）：栏的正面被坐在工作树长桌后面的人的头挡住
+      const [lx, ly] = lane ? (ART.on ? project(33.9, (y0 + y1) / 2, 1.0) : project(32, y1, 0.42)) : project(32, 0, 1.55);
+      const pr = pill(label, lx, ly, Math.max(7, k * 0.28), col);
+      if (lane && pr) artBlock(...pr);
       if (q.length) { const [sx, sy] = project(29.7, y0 + 0.35, 2.0); text('▼', sx, sy + Math.sin(NOW * 6) * 3, Math.max(10, k * 0.5), '#e74c3c', 'center', 900); }
     });
   });
+  // 第二版：三张工作树合成一张长桌（复用 Unity 项目的团队长桌），人坐在桌后，每人面前一台背对观众的笔记本；第 k 张工作树是第 k 个座位
+  if (ART.on) {
+    const wd = artWtDesk();
+    add(wd.y1, artDrawWtDesk, 'station', 'worktree:0');                    // 不再贴「工作树桌」的名字：桌子正面要放三位的动作图标，下沿排三位的名牌（点桌子照样出说明）
+    if (artProp('unity', 'chair')) for (const p of artWtSeats()) add(p.y - 0.02, () => artChair(p), 'station', 'worktree:0');
+  }
   // R6a 工作树小桌：一张小桌一台笔记本（没有引擎的大屏）
-  L.queue.wt.forEach((w, i) => add(w.desk.y1, () => {
+  if (!ART.on) L.queue.wt.forEach((w, i) => add(w.desk.y1, () => {
     const d = w.desk, r = solid(d, 0.72, '#cdb48a'), busy = S.actors.some(a => a.at === 'worktree:' + i && a.act);
     box(d.x0 + 0.3, d.y0 + 0.12, d.x1 - 0.3, d.y0 + 0.4, 0.04, '#c9ced8', '#9aa1ae', 0.72);
     const a = project(d.x0 + 0.32, d.y0 + 0.14, 1.2), b = project(d.x1 - 0.32, d.y0 + 0.14, 0.76);
@@ -303,50 +314,67 @@ function props() {
   // 测试准备区（不砌墙）
   const st = L.lab.stations;
   const tag = (key, o) => { const [px, py] = project((o.x0 + o.x1) / 2, o.y1, 0.02); pill((C.stations[key] || {}).name || key, px, py + k * 0.3, Math.max(7, k * 0.25), '#fffdf7', INK, 'rgba(58,51,64,.4)'); };
-  for (const key of Object.keys(st)) add(st[key].y1 + 0.5, () => tag(key, st[key]));
+  // 第二版：五台机器的名字小牌放到机器顶上（原来在地上、台子前面，人一站到站点上就踩住）
+  const topTag = (key, o) => {
+    const it = artProp('lab', ART_LAB[key]), cx = (o.x0 + o.x1) / 2, top = artTopOf('lab', ART_LAB[key], cx, o.y1, (o.x1 - o.x0) / (it ? it.foot[0] : 1)) ?? project(cx, o.y0, o.h)[1];
+    const fs = Math.max(7, k * 0.23);   // 高的机器：牌子压在顶边上（不伸进上面的排队区）；矮的放在顶上。不登记成名牌要让开的地方：这一排机器的顶在屏幕上和排队区前面那一条重叠，排队区的名牌会被挤到老远
+    pill((C.stations[key] || {}).name || key, project(cx, o.y1, 0)[0], top + (o.h >= 1.5 ? fs * 0.8 : -fs * 0.35), fs, '#fffdf7', INK, 'rgba(58,51,64,.45)');
+  };
+  for (const key of Object.keys(st)) add(ART.on ? st[key].y1 + 0.001 : st[key].y1 + 0.5, () => ART.on ? topTag(key, st[key]) : tag(key, st[key]));
   add(L.dock.build.y1 + 0.5, () => tag('build', L.dock.build));
   add(L.dock.ai.y1 + 0.9, () => tag('aireview', { x0: L.dock.ai.x0, x1: L.dock.ai.x1, y1: L.dock.ai.y1 + 0.75 }));
-  add(st.pool.y1, () => {
+  for (const key of Object.keys(ART_LAB)) if (artProp('lab', ART_LAB[key])) add(st[key].y1, () => artLab(key, key === 'client_gm' ? S.actors.some(a => a.role === 'play' && (a.act === 'playing' || a.act === 'prepGm')) : key === 'env' ? actAt('env').some(a => a.act === 'envChange' || a.act === 'refresh') : actAt(key).length), 'station', key);   // 第二版：机器的图（到了哪台换哪台）
+  if (!artProp('lab', ART_LAB.pool)) add(st.pool.y1, () => {
     const s = st.pool, r = solid(s, s.h, '#8fb8d8'), busy = actAt('pool').length;
     for (let i = 0; i < 3; i++) { const x = s.x0 + 0.2 + i * 0.4; box(x, s.y0 + 0.1, x + 0.3, s.y0 + 0.4, 0.5, 'rgba(220,245,255,.9)', 'rgba(190,230,250,.9)', s.h); const [jx, jy] = project(x + 0.15, s.y0 + 0.4, s.h + 0.22 + (busy && i === Math.floor(NOW * 2) % 3 ? 0.15 : 0)); ctx.beginPath(); ctx.arc(jx, jy, k * 0.07, 0, 7); ctx.fillStyle = '#556'; ctx.fill(); }
     return r;
   }, 'station', 'pool');
-  add(st.server_gm.y1, () => {
+  if (!artProp('lab', ART_LAB.server_gm)) add(st.server_gm.y1, () => {
     const s = st.server_gm, r = solid(s, s.h, '#4a5068'), busy = actAt('server_gm').length;
     for (let i = 0; i < 4; i++) { const [lx, ly] = project(s.x0 + 0.2 + i * 0.3, s.y1, s.h - 0.25); ctx.fillStyle = busy && (i + Math.floor(NOW * 6)) % 2 ? '#7dff9b' : '#2f7d4a'; ctx.fillRect(lx, ly, k * 0.12, k * 0.08); }
     monitor(s.x0 + 0.2, s.x1 - 0.2, s.y1, 0.35, true, busy ? '#a7ffbf' : '#4a6a5a');
     return r;
   }, 'station', 'server_gm');
-  add(st.client_gm.y1, () => {
+  if (!artProp('lab', ART_LAB.client_gm)) add(st.client_gm.y1, () => {
     const s = st.client_gm, r = solid(s, s.h, '#c9b8a4'), busy = S.actors.some(a => a.role === 'play' && (a.act === 'playing' || a.act === 'prepGm'));
     const a = project(s.x0 + 0.2, s.y0 + 0.2, s.h + 0.8), b = project(s.x0 + 0.65, s.y0 + 0.2, s.h); rr(a[0], a[1], b[0] - a[0], b[1] - a[1], k * 0.08); fillStroke('#222', OUT, 1);
     ctx.fillStyle = busy ? '#ffe28a' : '#556'; ctx.fillRect(a[0] + 2, a[1] + 3, b[0] - a[0] - 4, b[1] - a[1] - 6);
     return r;
   }, 'station', 'client_gm');
-  add(st.env.y1, () => {
+  if (!artProp('lab', ART_LAB.env)) add(st.env.y1, () => {
     const s = st.env, r = solid(s, s.h, '#6b6f80'), on = actAt('env').some(a => a.act === 'envChange' || a.act === 'refresh');
     for (let i = 0; i < 4; i++) { const a = project(s.x0 + i * 0.3, s.y1, 0.35), b = project(s.x0 + i * 0.3 + 0.15, s.y1, 0.1); ctx.fillStyle = '#ffd400'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); }
     const [sx, sy] = project(s.x0 + 0.6, s.y1, s.h * 0.62); ctx.save(); ctx.translate(sx, sy); ctx.rotate(on ? 0.6 : -0.6); ctx.fillStyle = '#e74c3c'; ctx.fillRect(-k * 0.06, -k * 0.4, k * 0.12, k * 0.4); ctx.beginPath(); ctx.arc(0, -k * 0.4, k * 0.11, 0, 7); ctx.fill(); ctx.restore();
     if (S.trays.env.some(o => !o.expert)) pill('!', sx + k * 0.5, sy - k * 0.6, k * 0.34, '#ffd95a');
     return r;
   }, 'station', 'env');
-  add(st.probe.y1, () => {
+  if (!artProp('lab', ART_LAB.probe)) add(st.probe.y1, () => {
     const s = st.probe, r = solid(s, s.h, '#7a6a90'), busy = actAt('probe').length;
     monitor(s.x0 + 0.15, s.x1 - 0.15, s.y0 + 0.3, s.h, true, busy ? '#ffe0a8' : '#9aa');
     const [mx, my] = project(s.x1 - 0.3, s.y1, s.h + 0.25); ctx.beginPath(); ctx.arc(mx, my, k * 0.15, 0, 7); fillStroke('rgba(200,235,255,.7)', OUT, k * 0.05);
     return r;
   }, 'station', 'probe');
-  // 审查台（不砌墙）
-  add(L.review.desk.y1, () => { const d = L.review.desk, r = solid(d, 0.8, '#b9c6e4'), on = S.actors.some(a => a.role === 'review' && a.act); monitor(d.x0 + 0.4, d.x0 + 1.5, d.y0 + 0.15, 0.8, true, on ? '#ffe9a8' : '#cfd9e6'); monitor(d.x1 - 1.5, d.x1 - 0.4, d.y0 + 0.15, 0.8, true, on ? '#ffe9a8' : '#cfd9e6'); return r; }, 'actor', 'review');
+  if (artProp('lab', ART_LAB.env)) add(st.env.y1 + 0.0005, () => {         // 第二版：有改环境的申请在等人批时，拉杆上方一个黄色「!」
+    if (!S.trays.env.some(o => !o.expert)) return;
+    const it = artProp('lab', ART_LAB.env), s = st.env, [px, py] = artPt(it, (s.x0 + s.x1) / 2, s.y1, (s.x1 - s.x0) / it.foot[0], 140, 128);
+    pill('!', px, py, k * 0.34, '#ffd95a');
+  });
+  // 审查台（不砌墙）。第二版：前三个待命的坐在审查桌后面（椅子、人、桌子），桌子按图画（没有图就程序画同样的样子）
+  if (ART.on) {
+    const rd = artReviewDesk();
+    add(rd.y1, () => artDrawReviewDesk(S.actors.some(a => a.role === 'review' && a.act)), 'actor', 'review');
+    if (artProp('unity', 'chair')) for (const p of artReviewSeats()) add(p.y - 0.02, () => artChair(p), 'actor', 'review');
+  } else add(L.review.desk.y1, () => { const d = L.review.desk, r = solid(d, 0.8, '#b9c6e4'), on = S.actors.some(a => a.role === 'review' && a.act); monitor(d.x0 + 0.4, d.x0 + 1.5, d.y0 + 0.15, 0.8, true, on ? '#ffe9a8' : '#cfd9e6'); monitor(d.x1 - 1.5, d.x1 - 0.4, d.y0 + 0.15, 0.8, true, on ? '#ffe9a8' : '#cfd9e6'); return r; }, 'actor', 'review');
   // ⑥ 合并码头：开发分支货架、AI 审核台和三个筐、墙上的周历、打包机
   add(L.dock.shelf.y1, () => {
-    const s = L.dock.shelf, r = solid(s, s.h, '#bfa27a'), n = S.shelf;
-    for (let i = 0; i < Math.min(n, 12); i++) { const x = s.x0 + 0.15 + (i % 6) * 0.93, z = s.h + Math.floor(i / 6) * 0.42; box(x, s.y0 + 0.1, x + 0.7, s.y0 + 0.55, 0.38, '#f0cf98', '#c99f5f', z); }
-    const [sx, sy] = project((s.x0 + s.x1) / 2, s.y1, 0.02); pill(C.stations.devshelf.name + ' · ' + n, sx, sy + k * 0.32, Math.max(8, k * 0.32), '#fffdf7');
+    const s = L.dock.shelf, ar = artBranchShelf(), r = ar || solid(s, s.h, '#bfa27a'), n = S.shelf;   // 第二版：货架的图（木箱画在图里）
+    if (!ar) for (let i = 0; i < Math.min(n, 12); i++) { const x = s.x0 + 0.15 + (i % 6) * 0.93, z = s.h + Math.floor(i / 6) * 0.42; box(x, s.y0 + 0.1, x + 0.7, s.y0 + 0.55, 0.38, '#f0cf98', '#c99f5f', z); }
+    const [sx, sy] = project((s.x0 + s.x1) / 2, s.y1, 0.02); const pr = pill(C.stations.devshelf.name + ' · ' + n, sx, sy + k * 0.32, Math.max(8, k * 0.32), '#fffdf7'); artBlock(...pr);
     return r;
   }, 'station', 'devshelf');
   add(L.dock.ai.y1, () => {
-    const d = L.dock.ai, on = !!S.aiBusy, r = solid(d, 1.4, '#4a5068');
+    const d = L.dock.ai, on = !!S.aiBusy, ar = artAiReviewer(on); if (ar) return ar;   // 第二版：有眼睛的审核机（审的时候眼睛左右扫）
+    const r = solid(d, 1.4, '#4a5068');
     const a = project(d.x0 + 0.2, d.y1, 1.25), b = project(d.x1 - 0.2, d.y1, 0.6);
     rr(a[0], a[1], b[0] - a[0], b[1] - a[1], 3); fillStroke('#1f2433', OUT, 1);
     for (let i = 0; i < 4; i++) { ctx.fillStyle = on && (i + Math.floor(NOW * 8)) % 4 === 0 ? '#7dff9b' : '#2f7d4a'; ctx.fillRect(a[0] + 4 + i * (b[0] - a[0] - 8) / 4, a[1] + 4, (b[0] - a[0] - 8) / 5, (b[1] - a[1]) * 0.25); }
@@ -356,10 +384,10 @@ function props() {
   }, 'station', 'aireview');
   for (const [key, label] of [['fix', 'binFix'], ['skip', 'binSkip'], ['left', 'binLeft']]) add(L.dock.bins[key].y + 0.3, () => {
     const p = L.dock.bins[key], col = { fix: '#ff9f6b', skip: '#9ad0ec', left: '#ffd95a' }[key];
-    const r = solid({ x0: p.x - 0.32, y0: p.y - 0.22, x1: p.x + 0.32, y1: p.y + 0.22 }, 0.4, col);
+    const r = artBin(key, p) || solid({ x0: p.x - 0.32, y0: p.y - 0.22, x1: p.x + 0.32, y1: p.y + 0.22 }, 0.4, col);   // 第二版：三个彩色筐的图
     const n = S.bundle && S.bundle.bins ? (key === 'left' ? S.bundle.leftN : S.bundle.bins[key]) : 0;
     for (let i = 0; i < Math.min(n, 5); i++) box(p.x - 0.22 + (i % 3) * 0.15, p.y - 0.1, p.x - 0.1 + (i % 3) * 0.15, p.y + 0.05, 0.02, '#fffdf7', '#ddd', 0.4 + Math.floor(i / 3) * 0.04);
-    const [sx, sy] = project(p.x, p.y + 0.22, 0); pill(C.ui[label] + (n ? ' ' + n : ''), sx, sy + k * 0.25, Math.max(7, k * 0.24), col, INK, 'rgba(58,51,64,.4)');
+    const [sx, sy] = project(p.x, p.y + 0.22, 0); const pr = pill(C.ui[label] + (n ? ' ' + n : ''), sx, sy + k * 0.25, Math.max(7, k * 0.24), col, INK, 'rgba(58,51,64,.4)'); artBlock(...pr);   // 筐的名字：名牌让开
     return r;
   }, 'station', 'aireview');
   add(20.02, () => {                                                         // 周历：周一到周五，今天那格亮，周四画着主干仓库的门
@@ -374,7 +402,8 @@ function props() {
     return r;
   }, 'station', 'calendar');
   add(L.dock.build.y1, () => {
-    const on = actAt('build').length, r = solid(L.dock.build, 1.6, '#5a7d9a');
+    const on = actAt('build').length, ar = artPacker(on); if (ar) return ar;   // 第二版：打包机的图，发合并请求时正面的圆灯闪
+    const r = solid(L.dock.build, 1.6, '#5a7d9a');
     const [lx, ly] = project(L.dock.build.x1 - 0.5, L.dock.build.y1, 1.25); ctx.beginPath(); ctx.arc(lx, ly, k * 0.14, 0, 7); ctx.fillStyle = on ? (Math.sin(NOW * 10) > 0 ? '#7dff9b' : '#2f7d4a') : '#334'; ctx.fill();
     return r;
   }, 'station', 'build');

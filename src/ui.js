@@ -343,7 +343,7 @@ function focusRect(key) {
 function stationRect(id) {
   const pad = (o, m = 1.2) => ({ x0: o.x0 - m, y0: o.y0 - m, x1: o.x1 + m, y1: o.y1 + m });
   const wt = L.queue.wt.map(w => w.desk), pt = (p, m) => ({ x0: p.x - m, y0: p.y - m, x1: p.x + m, y1: p.y + m });
-  const R0 = { worktree: { x0: Math.min(...wt.map(d => d.x0)), y0: wt[0].y0, x1: Math.max(...wt.map(d => d.x1)), y1: wt[0].y1 + 1.2 }, picktable: L.plan.picktable, devshelf: L.dock.shelf, build: L.dock.build,
+  const R0 = { worktree: { x0: Math.min(...wt.map(d => d.x0)), y0: wt[0].y0, x1: Math.max(...wt.map(d => d.x1), ART.on ? ART_WT_EXTRA[1].x : 0), y1: wt[0].y1 + 1.2 },   // 第二版：长桌右端外侧还站着多出来的人 picktable: L.plan.picktable, devshelf: L.dock.shelf, build: L.dock.build,
     calendar: { x0: L.dock.calendar.x0, y0: 20, x1: L.dock.calendar.x1, y1: 21 }, aireview: { x0: L.dock.ai.x0, y0: L.dock.ai.y0, x1: L.dock.bins.left.x + 0.4, y1: L.dock.aiFix.y },
     desk: L.slots[0].desk, headset: pt(L.slots[0].pad, 1) };
   if (R0[id]) return pad(R0[id]);

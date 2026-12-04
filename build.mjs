@@ -49,11 +49,11 @@ for (const key of dirs(join(ART, 'chars'))) {
 for (const room of dirs(join(ART, 'props'))) {
   const m = readJSON(join(ART, 'props', room, 'manifest.json')); if (!m || !Array.isArray(m.items) || !safe(room)) continue;
   const items = {};
-  for (const it of m.items) { const src = join(ART, 'props', room, it.file || ''); if (it.file && safe(it.file) && existsSync(src)) items[it.name] = { file: take(src, `props/${room}/${it.file}`), size: it.size, foot: it.foot, anchor: it.anchor, ...(Array.isArray(it.seats) ? { seats: it.seats } : {}),
+  for (const it of m.items) { const src = join(ART, 'props', room, it.file || ''); if (it.file && safe(it.file) && existsSync(src)) items[it.name] = { file: take(src, `props/${room}/${it.file}`), size: it.size, foot: it.foot, anchor: it.anchor, ...(Array.isArray(it.seats) ? { seats: it.seats } : {}), ...(Array.isArray(it.plate) ? { plate: it.plate } : {}),
     ...(Array.isArray(it.stickers) ? { stickers: it.stickers, stickerSize: it.stickerSize ?? 28 } : {}) }; }   // 长桌上笔记本贴纸的中心（图里的像素）和边长
   man.props[room] = { cell: m.cell || 128, items };
 }
-for (const name of ['mint_mat', 'esd_blue', 'peach_carpet', 'corridor', 'feishu_floor', 'plan_floor', 'lounge_floor']) {
+for (const name of ['mint_mat', 'esd_blue', 'peach_carpet', 'corridor', 'feishu_floor', 'plan_floor', 'lounge_floor', 'data_floor', 'gate_floor', 'queue_floor', 'lab_floor', 'review_floor', 'dock_floor']) {
   const src = join(ART, 'tiles', name + '.png'); if (existsSync(src)) man.tiles[name] = take(src, `tiles/${name}.png`);
 }
 // 压缩：调得到 python 和 PIL 就先压，拷进去的是压过的；调不到就照旧拷原图，打一行提示

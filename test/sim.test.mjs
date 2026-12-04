@@ -1046,3 +1046,18 @@ test('T64 项目经理只停在固定的点：看板墙下调流程，或者各�
   }
   assert.ok(stops > 20, `只停了 ${stops} 次`);
 });
+
+test('T65 钉住的名牌：放在要的位置不让开门牌这类挡不得的东西；彼此叠上时往下错一行；没钉住的让开钉住的', () => {
+  const it = (id, x, y, pin) => ({ id, label: id, fs: 12, w: 80, h: 16, ax: x, ay: y, x, y, pri: 0, ...(pin ? { pin: true } : {}) });
+  const block = { x: 60, y: 90, w: 80, h: 30 };                              // 一块门牌正好压在第一块钉住的名牌上
+  const items = [it('a', 100, 100, true), it('b', 150, 100, true), it('c', 100, 100), it('d', 300, 100, true)];
+  const out = layoutTags(items, { x0: 0, y0: 0, x1: 800, y1: 600 }, [block]);
+  assert.equal(out[0].x, 60); assert.equal(out[0].y, 92);                      // 钉住的：就在要的位置（中心 100,100），不让门牌
+  assert.ok(overlapRatio(out[0], out[1]) === 0 && out[1].y > out[0].y, '两块钉住的叠上了，后一块应该往下错一行');
+  assert.equal(out[3].x, 260); assert.equal(out[3].y, 92);                     // 不和别的钉住的叠：原样
+  for (const k of [0, 1, 3]) assert.equal(overlapRatio(out[2], out[k]), 0, '没钉住的名牌压在钉住的上面');
+  assert.ok(!out[0].lead && !out[1].lead && !out[3].lead);
+  // tagItems 把画面给的 pinTag 带过去
+  const ti = tagItems([{ id: 'lead', role: 'lead', x: 1, y: 1, pinTag: true }, { id: 'review', role: 'review', x: 3, y: 1 }], a => a.id, (x, y) => [x * 30, y * 24], 30);
+  assert.equal(ti[0].pin, true); assert.equal(ti[1].pin, undefined);
+});

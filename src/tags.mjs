@@ -20,7 +20,7 @@ export function tagItems(actors, nameOf, proj, k) {
     const fs = fs0, h = fs * 1.35;                                           // 分身的名牌和本体一样大
     const label = nameOf(a), [sx, sy] = proj(a.x, a.y, 0);
     const [ox, oy] = a.role === 'human' && a.seated ? [k * 1.25, -k * 0.75] : [0, k * 0.42];   // 人坐着：名牌放椅子旁边，别挡住五星脚
-    return { id: a.id, label, fs, w: textW(label, fs) + fs * 0.7, h, ax: sx, ay: sy, x: sx + ox, y: sy + oy, pri: a.busy || a.act ? 1 : 0 };
+    return { id: a.id, label, fs, w: textW(label, fs) + fs * 0.7, h, ax: sx, ay: sy, x: sx + ox, y: sy + oy, pri: a.busy || a.act ? 1 : 0, ...(a.pinTag ? { pin: true } : {}) };
   });
 }
 
@@ -35,12 +35,24 @@ const overlap = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(
 // items：tagItems 的输出（x, y 是期望的中心）。返回同样顺序的 [{ id, label, x, y, w, h, ax, ay, lead }]，x, y 是左上角。
 // bounds（可选）：{ x0, y0, x1, y1 } 名牌不出这个框
 // blocks（可选）：[{ x, y, w, h }] 画面上挡不得的东西（门牌、单子卡片），名牌让开它们
+// pin：钉住的名牌（指挥台后那三位）最先排，就放在期望的位置，不让开别的东西；只在和另一块钉住的叠上时往下错一行
 export function layoutTags(items, bounds, blocks) {
-  const order = items.map((it, i) => i).sort((i, j) => (items[j].pri - items[i].pri) || (items[i].y - items[j].y) || (items[i].x - items[j].x));
-  const placed = blocks ? blocks.slice() : [], out = new Array(items.length);
+  const order = items.map((it, i) => i).sort((i, j) => (items[j].pin ? 1 : 0) - (items[i].pin ? 1 : 0) || (items[j].pri - items[i].pri) || (items[i].y - items[j].y) || (items[i].x - items[j].x));
+  const placed = blocks ? blocks.slice() : [], pinned = [], out = new Array(items.length);
   for (const i of order) {
     const it = items[i];
     let best = null, bestO = Infinity;
+    if (it.pin) {
+      for (let dy = 0; dy < 4; dy++) {
+        let x = it.x - it.w / 2, y = it.y - it.h / 2 + dy * it.h * 1.04;
+        if (bounds) { x = Math.max(bounds.x0, Math.min(bounds.x1 - it.w, x)); y = Math.max(bounds.y0, Math.min(bounds.y1 - it.h, y)); }
+        best = { x, y, w: it.w, h: it.h };
+        if (!pinned.some(p => overlap(best, p) > 0)) break;
+      }
+      pinned.push(best); placed.push(best);
+      out[i] = { id: it.id, label: it.label, fs: it.fs, ...best, ax: it.ax, ay: it.ay, lead: false };
+      continue;
+    }
     for (const [dx, dy] of CANDS) {
       let x = it.x - it.w / 2 + dx * it.w, y = it.y - it.h / 2 + dy * it.h * 1.04;
       if (bounds) { x = Math.max(bounds.x0, Math.min(bounds.x1 - it.w, x)); y = Math.max(bounds.y0, Math.min(bounds.y1 - it.h, y)); }

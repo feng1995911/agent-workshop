@@ -42,13 +42,14 @@ function roomSign(r, hgt) {
   else if (r.zone === 'slot') label = C.ui.slot + ' ' + (r.slot + 1);
   else if (r.zone === 'human' || r.zone === 'gate' || r.zone === 'receipt') return;
   else label = C.zones[r.zone].name;
-  let [sx, sy] = project(r.x0 + 0.35, r.y0, hgt);
+  let [sx, sy] = project(r.x0 + 0.35, r.y0, hgt + (r.zone === 'data' && ART.on && artProp('data', 'shelf_docs') ? 0.22 : 0));   // 第二版资料室：门牌抬高一点，不压后排第一个书架上的牌子
   const fs = Math.max(9, k * (r.zone === 'slot' ? 0.32 : 0.42));            // Unity 项目的门牌小一号，别盖住桌上的屏幕
   if (r.zone === 'slot' && artPlateAt(r, label, fs)) return;                // 第二版：木牌门牌，挂在后墙左上角
   ctx.font = `800 ${fs}px system-ui,"Microsoft YaHei",sans-serif`;
   const w = ctx.measureText(label).width + k * 0.5;
   if (r.zone === 'lounge' && ART.on && artProp('lounge', 'sofa')) sx = project(r.x1 - 0.35, r.y0, hgt)[0] - w;   // 第二版休息角：门牌挂到后墙右边（咖啡机上方），左边留给沙发上那排人的名牌
   rr(sx, sy - k * 0.3, w, k * 0.6, k * 0.3); fillStroke(r.outside ? '#e8f1ff' : 'rgba(255,253,247,.95)', 'rgba(58,51,64,.4)', 1);
+  artBlock(sx, sy - k * 0.3, w, k * 0.6);                                    // 第二版：名牌让开房间的牌子
   text(label, sx + k * 0.25, sy, fs, r.outside ? '#2a55b8' : INK, 'left', 800);
 }
 
@@ -67,7 +68,7 @@ function drawTicket(t) {
   const tagFs = Math.max(7, u * 0.24);
   if (t.status === 'iterate' || (t.revises && t.status === 'in_review' && t.loc.k !== 'tray')) pill(C.ui.iterRound.replace('{n}', t.revises), sx, sy - h - u * 0.35, tagFs, '#ffe3e3', '#c0392b', 'rgba(192,57,43,.5)');
   else if (t.codeReady && t.loc.k === 'queue') pill(C.ui.codeReady, sx, sy - h - u * 0.35, tagFs, '#d9f7e0', '#2f7d4a', 'rgba(47,125,74,.5)');
-  else if (t.wtActive && t.status === 'in_progress') pill(C.ui.worktreeTag, sx, sy - h - u * 0.35, tagFs, '#eef3ff', '#2a55b8', 'rgba(42,85,184,.5)');
+  else if (t.wtActive && t.status === 'in_progress' && !(ART.on && t.loc.k === 'pt')) pill(C.ui.worktreeTag, sx, sy - h - u * 0.35, tagFs, '#eef3ff', '#2a55b8', 'rgba(42,85,184,.5)');
   if (VIEW.iterHL && t.status === 'iterate') { ctx.beginPath(); ctx.arc(sx, sy - h / 2, u * 0.65 + Math.sin(NOW * 6) * u * 0.08, 0, 7); ctx.strokeStyle = '#ff6b6b'; ctx.lineWidth = 3; ctx.stroke(); }
   ctx.restore();
   hit('ticket', t.id, [sx - w / 2 - 3, sy - h - 3, w + 6, h + 6], 3);
@@ -108,7 +109,8 @@ function overlay(a) {
   else if (a.act && ACT_ICON[a.act]) {
     ctx.beginPath(); ctx.arc(sx, sy - u * 0.1, u * 0.2, NOW * 5, NOW * 5 + 4.2); ctx.strokeStyle = '#3d7bff'; ctx.lineWidth = Math.max(1.5, u * 0.06); ctx.stroke();
     if (a.prog) { ctx.beginPath(); ctx.arc(sx, sy - u * 0.1, u * 0.09, -Math.PI / 2, -Math.PI / 2 + a.prog * Math.PI * 2); ctx.lineTo(sx, sy - u * 0.1); ctx.fillStyle = 'rgba(61,123,255,.5)'; ctx.fill(); }
-    text(ACT_ICON[a.act], sx + u * 0.45, sy - u * 0.12, u * 0.36, INK);
+    const st = ART.on ? artStation(a) : null;                                // 站在书架、机器左沿前面的人：图标画在头的左边，不盖右边的牌子和屏
+    text(ACT_ICON[a.act], sx + u * (st && st.iconL ? -0.45 : 0.45), sy - u * 0.12, u * 0.36, INK);
   }
   if (a.watchedAt && SIM.S.t - a.watchedAt < 3 && a.act) { ctx.beginPath(); ctx.ellipse(sx + u * 0.55, sy + u * 0.35 + ((SIM.S.t - a.watchedAt) % 1) * u * 0.25, u * 0.07, u * 0.11, 0, 0, 7); fillStroke('#8fd3ff', OUT, 1); }   // 被人盯着冒一滴汗（P1）
   if (a.check && SIM.S.t - a.check < 5) { ctx.beginPath(); ctx.arc(sx, sy - u * 0.2, u * 0.26, 0, 7); fillStroke('#2ecc71', INK, 1.5); text('✓', sx, sy - u * 0.18, u * 0.34, '#fff', 'center', 900); hit('check', a.id, [sx - u * 0.3, sy - u * 0.5, u * 0.6, u * 0.6], 3); }
@@ -181,14 +183,18 @@ function drawBadges() {
   const u = cam.k, lit = tourZone();
   for (const [zone, [x, y, z, room]] of Object.entries(BADGE_AT)) {
     const n = C.zones[zone] && C.zones[zone].station; if (!n) continue;
-    const [sx, sy] = project(x, y, z), on = zone === lit, r = Math.max(8, u * (on ? 0.5 : 0.36)) * (on ? 1 + 0.08 * Math.sin(NOW * 6) : 1);
+    // 第二版休息角：长凳那排坐着的人名牌在茶几下沿，正好压在回执口后墙上的 ⑧ 上，圆牌挪到墙的下半截（名牌也让开它）
+    const low = zone === 'receipt' && ART.on && artProp('lounge', 'bench');
+    const [sx, sy] = project(x, y, low ? ART_BADGE8_Z : z), on = zone === lit, r = Math.max(8, u * (on ? 0.5 : 0.36)) * (on ? 1 + 0.08 * Math.sin(NOW * 6) : 1);
     if (on) { ctx.beginPath(); ctx.arc(sx, sy, r * 1.55, 0, 7); ctx.fillStyle = 'rgba(255,217,90,.45)'; ctx.fill(); }
     ctx.beginPath(); ctx.arc(sx, sy, r, 0, 7); fillStroke(on ? '#ffd95a' : '#ff9a3c', '#fff', Math.max(1.5, u * 0.06));
     ctx.beginPath(); ctx.arc(sx, sy, r + Math.max(1, u * 0.03), 0, 7); ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.stroke();
     text(String(n), sx, sy + 0.5, r * 1.15, on ? INK : '#fff', 'center', 900);
     hit('zone', room, [sx - r - 2, sy - r - 2, r * 2 + 4, r * 2 + 4], 4);
+    artBlock(sx - r - 2, sy - r - 2, r * 2 + 4, r * 2 + 4);                 // 站号圆牌：名牌让开（第二版）
   }
 }
+const ART_BADGE8_Z = 0.4;
 function bubble(sx, sy, title, body, maxW) {
   ctx.font = `600 13px system-ui,"Microsoft YaHei",sans-serif`;
   const lines = wrap(body, maxW || 220); const w = Math.min(maxW || 220, Math.max(...lines.map(l => ctx.measureText(l).width), ctx.measureText(title).width)) + 20, h = 24 + lines.length * 18;
