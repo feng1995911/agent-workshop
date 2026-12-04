@@ -1,0 +1,41 @@
+{
+  "room": "gate",
+  "cell": 128,
+  "items": [
+    {
+      "name": "guard_desk",
+      "file": "guard_desk.png",
+      "size": [
+        222,
+        204
+      ],
+      "foot": [
+        1.6,
+        0.7
+      ],
+      "anchor": [
+        110,
+        196
+      ],
+      "seats": [
+        110
+      ]
+    },
+    {
+      "name": "mailbox",
+      "file": "mailbox.png",
+      "size": [
+        94,
+        295
+      ],
+      "foot": [
+        0.6,
+        1.15
+      ],
+      "anchor": [
+        46,
+        287
+      ]
+    }
+  ]
+}

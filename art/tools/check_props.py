@@ -10,14 +10,21 @@ from PIL import Image, ImageChops, ImageFilter
 
 ART = Path(__file__).resolve().parents[1]
 ROOM_ITEMS = {
+    "data": set("shelf_docs shelf_code shelf_config shelf_i18n shelf_proto shelf_events shelf_logs cart".split()),
+    "gate": {"guard_desk", "mailbox"},
+    "queue": {"rail"},
     "common": {"drone"},
     "unity": set("dev_desk team_desk chair whiteboard vr_pad headset_stand camera photo_slot plant plate".split()),
     "human": set("standing_desk user_chair tray_green tray_orange tray_pink tray_purple can".split()),
     "feishu": {"col_desk_a", "col_desk_b"},
     "plan": {"command_desk", "pick_table", "expert_desk", "expert_chair", "cushion", "inbox", "blueprints"},
     "lounge": {"sofa", "bench", "tea_table", "coffee_machine"},
+    "lab": {"account_pool", "server_gm", "client_gm", "env_rack", "probe_desk"},
+    "review": {"review_desk"},
+    "dock": {"branch_shelf", "ai_reviewer", "bin_fix", "bin_skip", "bin_user", "packer"},
 }
-TILE_NAMES = ("mint_mat", "esd_blue", "peach_carpet", "corridor", "feishu_floor", "plan_floor", "lounge_floor")
+TILE_NAMES = ("mint_mat", "esd_blue", "peach_carpet", "corridor", "feishu_floor", "plan_floor", "lounge_floor", "data_floor", "gate_floor", "queue_floor")
+TILE_NAMES += ("lab_floor", "review_floor", "dock_floor")
 MIN_PADDING = 4
 MAX_SEAM_DELTA = 6
 MAX_OUTLINE_RATIO = 1.5

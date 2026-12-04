@@ -1,0 +1,102 @@
+{
+  "room": "dock",
+  "cell": 128,
+  "items": [
+    {
+      "name": "branch_shelf",
+      "file": "branch_shelf.png",
+      "size": [
+        758,
+        250
+      ],
+      "foot": [
+        5.8,
+        0.75
+      ],
+      "anchor": [
+        379,
+        242
+      ]
+    },
+    {
+      "name": "ai_reviewer",
+      "file": "ai_reviewer.png",
+      "size": [
+        260,
+        264
+      ],
+      "foot": [
+        1.9,
+        1.0
+      ],
+      "anchor": [
+        130,
+        256
+      ]
+    },
+    {
+      "name": "bin_fix",
+      "file": "bin_fix.png",
+      "size": [
+        98,
+        91
+      ],
+      "foot": [
+        0.64,
+        0.44
+      ],
+      "anchor": [
+        49,
+        83
+      ]
+    },
+    {
+      "name": "bin_skip",
+      "file": "bin_skip.png",
+      "size": [
+        98,
+        91
+      ],
+      "foot": [
+        0.64,
+        0.44
+      ],
+      "anchor": [
+        49,
+        83
+      ]
+    },
+    {
+      "name": "bin_user",
+      "file": "bin_user.png",
+      "size": [
+        98,
+        91
+      ],
+      "foot": [
+        0.64,
+        0.44
+      ],
+      "anchor": [
+        49,
+        83
+      ]
+    },
+    {
+      "name": "packer",
+      "file": "packer.png",
+      "size": [
+        272,
+        328
+      ],
+      "foot": [
+        2.0,
+        1.4
+      ],
+      "anchor": [
+        136,
+        320
+      ]
+    }
+  ]
+}

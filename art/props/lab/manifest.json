@@ -1,0 +1,86 @@
+{
+  "room": "lab",
+  "cell": 128,
+  "items": [
+    {
+      "name": "account_pool",
+      "file": "account_pool.png",
+      "size": [
+        196,
+        256
+      ],
+      "foot": [
+        1.4,
+        0.7
+      ],
+      "anchor": [
+        98,
+        248
+      ]
+    },
+    {
+      "name": "server_gm",
+      "file": "server_gm.png",
+      "size": [
+        196,
+        302
+      ],
+      "foot": [
+        1.4,
+        0.7
+      ],
+      "anchor": [
+        98,
+        294
+      ]
+    },
+    {
+      "name": "client_gm",
+      "file": "client_gm.png",
+      "size": [
+        156,
+        182
+      ],
+      "foot": [
+        1.1,
+        0.65
+      ],
+      "anchor": [
+        78,
+        174
+      ]
+    },
+    {
+      "name": "env_rack",
+      "file": "env_rack.png",
+      "size": [
+        164,
+        314
+      ],
+      "foot": [
+        1.15,
+        0.7
+      ],
+      "anchor": [
+        82,
+        306
+      ]
+    },
+    {
+      "name": "probe_desk",
+      "file": "probe_desk.png",
+      "size": [
+        170,
+        210
+      ],
+      "foot": [
+        1.2,
+        0.7
+      ],
+      "anchor": [
+        85,
+        202
+      ]
+    }
+  ]
+}

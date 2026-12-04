@@ -1,0 +1,22 @@
+{
+  "room": "queue",
+  "cell": 128,
+  "items": [
+    {
+      "name": "rail",
+      "file": "rail.png",
+      "size": [
+        682,
+        175
+      ],
+      "foot": [
+        5.2,
+        0.6
+      ],
+      "anchor": [
+        341,
+        167
+      ]
+    }
+  ]
+}
