@@ -1,0 +1,186 @@
+{
+    "room":  "unity",
+    "cell":  128,
+    "items":  [
+                  {
+                      "name":  "dev_desk",
+                      "file":  "dev_desk.png",
+                      "size":  [
+                                   384,
+                                   256
+                               ],
+                      "foot":  [
+                                   3,
+                                   1
+                               ],
+                      "anchor":  [
+                                     192,
+                                     248
+                                 ]
+                  },
+                  {
+                      "name":  "chair",
+                      "file":  "chair.png",
+                      "size":  [
+                                   128,
+                                   192
+                               ],
+                      "foot":  [
+                                   1,
+                                   1
+                               ],
+                      "anchor":  [
+                                     64,
+                                     184
+                                 ]
+                  },
+                  {
+                      "name":  "whiteboard",
+                      "file":  "whiteboard.png",
+                      "size":  [
+                                   256,
+                                   176
+                               ],
+                      "foot":  [
+                                   2,
+                                   0
+                               ],
+                      "anchor":  [
+                                     128,
+                                     168
+                                 ]
+                  },
+                  {
+                      "name":  "vr_pad",
+                      "file":  "vr_pad.png",
+                      "size":  [
+                                   256,
+                                   224
+                               ],
+                      "foot":  [
+                                   2,
+                                   2
+                               ],
+                      "anchor":  [
+                                     128,
+                                     216
+                                 ]
+                  },
+                  {
+                      "name":  "headset_stand",
+                      "file":  "headset_stand.png",
+                      "size":  [
+                                   128,
+                                   192
+                               ],
+                      "foot":  [
+                                   1,
+                                   1
+                               ],
+                      "anchor":  [
+                                     64,
+                                     184
+                                 ]
+                  },
+                  {
+                      "name":  "camera",
+                      "file":  "camera.png",
+                      "size":  [
+                                   128,
+                                   192
+                               ],
+                      "foot":  [
+                                   1,
+                                   1
+                               ],
+                      "anchor":  [
+                                     64,
+                                     184
+                                 ]
+                  },
+                  {
+                      "name":  "photo_slot",
+                      "file":  "photo_slot.png",
+                      "size":  [
+                                   128,
+                                   136
+                               ],
+                      "foot":  [
+                                   1,
+                                   0
+                               ],
+                      "anchor":  [
+                                     64,
+                                     128
+                                 ]
+                  },
+                  {
+                      "name":  "plant",
+                      "file":  "plant.png",
+                      "size":  [
+                                   128,
+                                   144
+                               ],
+                      "foot":  [
+                                   1,
+                                   1
+                               ],
+                      "anchor":  [
+                                     64,
+                                     136
+                                 ]
+                  },
+                  {
+                      "name":  "plate",
+                      "file":  "plate.png",
+                      "size":  [
+                                   192,
+                                   104
+                               ],
+                      "foot":  [
+                                   1.5,
+                                   0
+                               ],
+                      "anchor":  [
+                                     96,
+                                     96
+                                 ]
+                  },
+                  {
+                      "name":  "team_desk",
+                      "file":  "team_desk.png",
+                      "size":  [
+                                   496,
+                                   224
+                               ],
+                      "foot":  [
+                                   3.6,
+                                   0.75
+                               ],
+                      "anchor":  [
+                                     248,
+                                     216
+                                 ],
+                      "seats":  [
+                                    100,
+                                    248,
+                                    396
+                                ],
+                      "stickers":  [
+                                       [
+                                           100,
+                                           68
+                                       ],
+                                       [
+                                           248,
+                                           67
+                                       ],
+                                       [
+                                           397,
+                                           70
+                                       ]
+                                   ],
+                      "stickerSize":  28
+                  }
+              ]
+}

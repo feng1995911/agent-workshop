@@ -1,0 +1,22 @@
+{
+  "room": "common",
+  "cell": 128,
+  "items": [
+    {
+      "name": "drone",
+      "file": "drone.png",
+      "size": [
+        96,
+        80
+      ],
+      "foot": [
+        0.75,
+        0.6
+      ],
+      "anchor": [
+        48,
+        64
+      ]
+    }
+  ]
+}

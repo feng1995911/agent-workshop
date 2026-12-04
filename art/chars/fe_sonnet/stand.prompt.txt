@@ -1,0 +1,5 @@
+Built-in image_gen action sheet. Generation rounds: 2. Selected round: 2.
+Production: split the sheet into poses, clean the native alpha edge, then size and anchor in a 256 px frame at y=236.
+Sheet pose: stand.
+
+用途：修正智能体工坊第二版前端-Sonnet六格游戏贴图。把输入 PNG 当作编辑原图。唯一修改是将六个格子的橙色长发整体改成明显及肩的波波头：直齐刘海与现有两侧耳边短发保留，后层头发与鬓发只包住肩头，在肩线处以小外卷收尾。视觉上腰部、双肘、袖口以及裙摆两侧全部是透明留白，绝对不能有到腰、到围裙或到裙摆的橙发，露出衣袖的干净外轮廓。右下躺倒的头发也只沿头部延伸到肩边。不要改变六格布局、格内位置和人物高度，不改脸、表情、姿势、服饰、白围裙、小刷子或橙色太阳花和黑白条纹蝴蝶结。花饰保持六格同一侧，走路两帧的头部尽量完全相同，保留原图双腿交替。正面轻微斜俯视，深棕紫色描边 #4A3B4F，外轮廓粗内线细，平涂、基色加一层硬边阴影、左上暖光。橙 #F08A24（暗 #C9601A，高光 #FFC06A）、白 #FFF8EE、黑 #2E2630、金 #D9A441。输出真正的透明底，无投影、动作线、文字、标注、水印、写实或三维渲染。

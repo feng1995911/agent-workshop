@@ -1,0 +1,44 @@
+{
+  "room": "feishu",
+  "cell": 128,
+  "items": [
+    {
+      "name": "col_desk_a",
+      "file": "col_desk_a.png",
+      "size": [
+        232,
+        176
+      ],
+      "foot": [
+        1.6,
+        0.7
+      ],
+      "anchor": [
+        116,
+        168
+      ],
+      "seats": [
+        116
+      ]
+    },
+    {
+      "name": "col_desk_b",
+      "file": "col_desk_b.png",
+      "size": [
+        232,
+        176
+      ],
+      "foot": [
+        1.6,
+        0.7
+      ],
+      "anchor": [
+        116,
+        168
+      ],
+      "seats": [
+        116
+      ]
+    }
+  ]
+}

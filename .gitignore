@@ -5,11 +5,13 @@ node_modules/
 *.zip
 # 风格样板是讨论用的草图，定稿的资源才进仓库
 art/samples/
-# 试制中的资源和工具：验收通过后再放开
-art/chars/
-art/props/
-art/tiles/
-art/tools/
 # 出图时留下的临时目录（名字以点开头）
 art/.*/
 v2/
+# 美术目录里只收定稿的图、清单、提示词和检查脚本；检查图、拼图、总览、旧版备份不收
+art/**/check-*
+art/**/mock-*
+art/**/overview-*
+art/**/*-v[0-9]*.png
+art/**/*.bak*
+art/**/_v1/

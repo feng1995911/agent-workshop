@@ -1,0 +1,118 @@
+{
+  "room": "human",
+  "cell": 128,
+  "items": [
+    {
+      "name": "standing_desk",
+      "file": "standing_desk.png",
+      "size": [
+        384,
+        224
+      ],
+      "foot": [
+        3,
+        1
+      ],
+      "anchor": [
+        192,
+        216
+      ]
+    },
+    {
+      "name": "user_chair",
+      "file": "user_chair.png",
+      "size": [
+        128,
+        200
+      ],
+      "foot": [
+        1,
+        1
+      ],
+      "anchor": [
+        64,
+        192
+      ]
+    },
+    {
+      "name": "tray_green",
+      "file": "tray_green.png",
+      "size": [
+        96,
+        64
+      ],
+      "foot": [
+        0.75,
+        0.5
+      ],
+      "anchor": [
+        48,
+        56
+      ]
+    },
+    {
+      "name": "tray_orange",
+      "file": "tray_orange.png",
+      "size": [
+        96,
+        64
+      ],
+      "foot": [
+        0.75,
+        0.5
+      ],
+      "anchor": [
+        48,
+        56
+      ]
+    },
+    {
+      "name": "tray_pink",
+      "file": "tray_pink.png",
+      "size": [
+        96,
+        64
+      ],
+      "foot": [
+        0.75,
+        0.5
+      ],
+      "anchor": [
+        48,
+        56
+      ]
+    },
+    {
+      "name": "tray_purple",
+      "file": "tray_purple.png",
+      "size": [
+        96,
+        64
+      ],
+      "foot": [
+        0.75,
+        0.5
+      ],
+      "anchor": [
+        48,
+        56
+      ]
+    },
+    {
+      "name": "can",
+      "file": "can.png",
+      "size": [
+        32,
+        52
+      ],
+      "foot": [
+        0.25,
+        0.25
+      ],
+      "anchor": [
+        16,
+        44
+      ]
+    }
+  ]
+}

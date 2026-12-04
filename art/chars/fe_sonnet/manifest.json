@@ -1,0 +1,18 @@
+{
+  "key": "fe_sonnet",
+  "frame": [
+    256,
+    256
+  ],
+  "footY": 236,
+  "scale": 0.93,
+  "flipWalk": false,
+  "poses": {
+    "stand": "stand.png",
+    "walk_1": "walk_1.png",
+    "walk_2": "walk_2.png",
+    "sit": "sit.png",
+    "act": "act.png",
+    "down": "down.png"
+  }
+}

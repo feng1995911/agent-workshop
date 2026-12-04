@@ -1,0 +1,16 @@
+{
+  "key": "cat",
+  "frame": [
+    256,
+    256
+  ],
+  "footY": 236,
+  "scale": 0.5,
+  "flipWalk": true,
+  "poses": {
+    "stand": "stand.png",
+    "walk_1": "walk_1.png",
+    "walk_2": "walk_2.png",
+    "act": "act.png"
+  }
+}

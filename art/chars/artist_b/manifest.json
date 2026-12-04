@@ -1,0 +1,14 @@
+{
+  "key": "artist_b",
+  "of": "artist",
+  "frame": [
+    256,
+    256
+  ],
+  "footY": 236,
+  "scale": 0.95,
+  "flipWalk": false,
+  "poses": {
+    "sit": "sit.png"
+  }
+}
