@@ -72,6 +72,10 @@ node tools/check-dist.mjs    # 成品自检：零外链、零位图、脚本能�
 
 小人的样子取自网上流行的 AI 娘化二创，做了卡通简化：橙色长发加太阳花的是 Claude 家，白色卷发加龙角的是 Codex 家，紫色的猫娘是 Gemini 家。谢谢社区里画这些形象的人。
 
+## 商标
+
+第二版里「Unity 项目」那几间房的笔记本上有一个简化重绘的 Unity 标志，只用来说明这些房间做的是哪个引擎的项目。Unity 和它的标志是 Unity Technologies 的商标；这个页面和 Unity Technologies 没有关系，也不代表它的立场。
+
 ## 许可证
 
 MIT
