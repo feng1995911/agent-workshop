@@ -394,6 +394,7 @@ function onPick(h) {
   if (!h) return select(null);
   if (h.kind === 'ticket') return follow(h.id);
   if (h.kind === 'egg') eggPick(h.id);                                     // 彩蛋：点鲸娘抽一句
+  if (h.kind === 'actor') eggTapActor(h.id);                               // 彩蛋：接着再点同一个人，选中气泡换成他的梗
   if (h.kind === 'check') { select({ kind: 'actor', id: h.id }); const a = SIM.A[h.id]; if (a && a.checkId) openReport(a.checkId); return; }
   select({ kind: h.kind, id: h.id });
 }
@@ -433,7 +434,7 @@ function drawSelBubble() {
   const s = VIEW.sel; if (!s || s.kind !== 'actor') return;
   const a = SIM.A[s.id]; if (!a || (a.role === 'human' && !SIM.S.humanOn)) return;
   const r = roleInfo(a), q = actorXY(a), [sx, sy] = project(q.x, q.y, headTop(a) + 0.7);
-  bubble(sx, sy, actorName(a) + ' · ' + nowOf(a), r.say);
+  bubble(sx, sy, actorName(a) + ' · ' + nowOf(a), eggTapBody(a.id) || r.say);   // 彩蛋：第二下起换成梗（彩蛋关着恒为 null）
 }
 function drawTourBubble() {
   if (tourI < 0 || !VIEW.focus || !VIEW.focus.actor) return;

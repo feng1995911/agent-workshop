@@ -240,7 +240,7 @@ function stationSignsInto(D) {
 }
 function bubble(sx, sy, title, body, maxW) {
   ctx.font = `600 13px system-ui,"Microsoft YaHei",sans-serif`;
-  const lines = wrap(body, maxW || 220); const w = Math.min(maxW || 220, Math.max(...lines.map(l => ctx.measureText(l).width), ctx.measureText(title).width)) + 20, h = 24 + lines.length * 18;
+  const lines = Array.isArray(body) ? body.flatMap(l => wrap(l, maxW || 220)) : wrap(body, maxW || 220); const w = Math.min(maxW || 220, Math.max(...lines.map(l => ctx.measureText(l).width), ctx.measureText(title).width)) + 20, h = 24 + lines.length * 18;
   const x = Math.max(4, Math.min(W - w - 4, sx - w / 2)), y = Math.max(4, sy - h - 12);
   if (ART.on) { artBalloon(x, y, w, h, sx, '#FFF8EE', ART_INK); text(title, x + 10, y + 13, 11, '#6C72E4', 'left', 800); lines.forEach((l, i) => text(l, x + 10, y + 31 + i * 18, 13, ART_INK, 'left', 600)); return; }
   rr(x, y, w, h, 12); fillStroke('#fff', INK, 2);
@@ -320,7 +320,7 @@ function drawWorld() {
     hit('zone', r.id, rect, 0);
   }
   drawFlow(); drawThuLine();
-  droneShadows();                                                            // 无人机在地上的影子：家具和人之前
+  droneShadows(); eggDroneShadow();                                          // 无人机在地上的影子：家具和人之前（彩蛋层送饮料的那架也是）
   const D = [];
   for (const r of ROOMS) D.push(...wallsOf(r));
   D.push(...props());
@@ -333,7 +333,7 @@ function drawWorld() {
       const q = actorXY(a), [sx, sy] = project(q.x, q.y, 0);
       ctx.save(); let al = a.clone ? Math.min(1, (S.t - a.born) * 2 + 0.2) : 1;   // 分身和本体画得一样，只在刚出现时淡入一下
       if (VIEW.follow) { const t = S.tickets.find(x => x.id === VIEW.follow); if (!(t && t.loc.k === 'actor' && t.loc.a === a.id)) al *= 0.45; }
-      ctx.globalAlpha = al; drawChar(a, sx, sy, cam.k, mood); ctx.restore();
+      ctx.globalAlpha = al; drawChar(a, sx, sy - eggHop(a), cam.k, mood); ctx.restore();   // eggHop：秘籍时原地蹦三下（彩蛋关着恒为 0）
       const u = cam.k, ht = charHeight(a.role, a) * ZS;
       hit('actor', a.id, artHitRect(a, [sx - u * 0.6, sy - u * ht - u * 0.1, u * 1.2, u * ht + u * 0.25]), 2);
     } });
@@ -343,14 +343,14 @@ function drawWorld() {
   for (const o of S.reqs) if (!droneAir(o)) D.push({ key: o.y + 0.3, fn: () => drawReq(o) });
   D.sort((p, q) => p.key - q.key);
   for (const d of D) d.fn();
-  droneLayer();                                                              // 无人机和吊着的东西：在所有东西上面，牌子和名牌下面
+  droneLayer(); eggDroneLayer();                                             // 无人机和吊着的东西：在所有东西上面，牌子和名牌下面（彩蛋层送饮料的那架画在后面）
   artLight();                                                                // 第二版：整个画面从左上来一层很淡的暖光（名牌、站号画在它上面）
   for (const [r, h] of SIGNS) roomSign(r, h);
   drawBadges();
   for (const a of S.actors) overlay(a);
   drawTags();
   drawFx();
-  eggDrawLate();                                                             // 彩蛋气泡（全楼最多一个）、Unity 编译悬浮条
   const b = SIM.A.human; const [sx, sy] = project(b.x + 2.6, b.y + 0.2, 2.6);
   pill((mood === 'fried' ? '💦 ' : mood === 'off' ? '🌙 ' : '') + C.humanMoods[mood], sx, sy, Math.max(9, cam.k * 0.36), mood === 'fried' ? '#ffb0b0' : mood === 'swamped' ? '#ffd0d0' : mood === 'off' ? '#ddd' : '#fff');
+  eggDrawLate();                                                             // 彩蛋气泡（全楼最多一个）、Unity 编译悬浮条：画在用户心情牌子上面，不被它挡
 }

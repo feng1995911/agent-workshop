@@ -1,7 +1,7 @@
 // 彩蛋层（只在第二版、美术开着时有；?egg=off 整体关掉）：门口来面试的鲸娘、招聘告示、几处梗、标签页标题、控制台。
 // 单独一层：只读模拟的状态（SIM.S），不改模拟、不用模拟的随机数；规矩（抽句、冷却、闭嘴、最多一个气泡）在 eggs.mjs。
 // 位置只用楼外、墙上：鲸娘和告示板站在唯一入口左边、楼外那条街的上头（② 站号立牌上面，飞书群的单子从下面递进投递口）。
-const EGG = { on: false, eng: null, w: {}, logRef: null, pend: [], title: '', b: null };
+const EGG = { on: false, eng: null, w: {}, logRef: null, pend: [], title: '', b: null, acts: new Map(), fxSeen: new WeakSet(), drone: null, cargo: [], help: null };
 const EGG_DS = { x: 9.66, y: 1.55 };                                         // 鲸娘站在哪（脚底，世界坐标）：告示板两根腿中间，② 站号立牌的左上方
 const EGG_BOARD = { x0: 8.95, x1: 10.72, y: 0.3, z0: 1.2, z1: 2.35 };       // 告示板：两根腿撑着立在她身后，板子在她头顶上方（这条街只有一格半宽，并排放不下）
 const EGG_SCALE = 0.95;                                                      // 没有图时程序画的占位也按这个个头
@@ -12,7 +12,9 @@ function eggInit() {
   EGG.on = ART.on && !eggOff() && !!C.eggs;
   if (!EGG.on) return;
   document.body.classList.add('eggs');
-  EGG.eng = createEggs(C.eggs, { rand: eggRand((Date.now() % 1e9) + 7), t: NOW, faceOf: k => k === 'plan' ? eggFace(22) : 1 });
+  EGG.eng = createEggs(C.eggs, { rand: eggRand((Date.now() % 1e9) + 7), t: NOW, faceOf: k => k === 'plan' ? eggFace(22) : 1,
+    onSay: b => { if (b.kind === 'tea') eggDroneGo('tea'); } });            // 下午茶那句说出来，无人机就从楼外起飞
+  document.addEventListener('keydown', e => { if (!e.ctrlKey && !e.metaKey && !e.altKey) eggKey(e.key); });   // 秘籍
   const K = C.eggs.console;
   console.log('%c' + K.whale.join('\n') + '\n\n' + K.hire + '\n' + K.off, 'font-family:monospace;color:#2a55b8');
   EGG.title = document.title;
@@ -57,6 +59,7 @@ function eggWatch(quiet) {
   // 被打回、开始返工：读模拟的日志（只读）。审查、实测打回 → build rework；验收打回 → build coding iter；方案被打回 → planStart（重写方案）
   const G = S.log; let i = EGG.logRef ? G.lastIndexOf(EGG.logRef) + 1 : G.length;
   if (i === 0) i = G.length;                                                 // 找不到上次读到的那条（被裁掉了）：从现在起读
+  const i0 = i;
   for (; i < G.length; i++) {
     const e = G[i];
     if (e.k === 'build' && (e.act === 'rework' || e.iter)) EGG.pend.push({ id: e.id, act: e.act === 'rework' ? 'rework' : 'coding', machine: e.act === 'rework' && eggWasBounce(G, i, e.id), t: now });
@@ -66,10 +69,51 @@ function eggWatch(quiet) {
   EGG.pend = EGG.pend.filter(p => {                                          // 等到返工的人真的开始干（坐下、头上冒扳手）那一下
     if (now - p.t > 6) return false;
     const who = S.actors.filter(a => a.act === p.act && String(a.tk) === String(p.id)); if (!who.length) return true;
-    const a = who[Math.floor(Math.random() * who.length)];
-    eng.bounced(now, { actor: a.id, claude: roleInfo(a).family === 'claude', machine: p.machine && EGG_CON.includes(a.role), quiet });
+    // 刚说了「全部完成」的人、紧接着被审查打回：挑他，一定冒「您说得完全正确！」
+    // 分身算同一个人：说「全部完成」的和回来返工的可能是同一岗位的不同分身，按岗位认
+    const sb = !p.machine && p.act === 'rework' ? eng.shippedBy(p.id, now) : null, sr = sb && String(sb).split('~')[0];
+    const me = sb && (who.find(x => x.id === sb) || who.find(x => (x.base || x.id) === sr));
+    const a = me || who[Math.floor(Math.random() * who.length)];
+    eng.bounced(now, { actor: a.id, claude: roleInfo(a).family === 'claude', machine: p.machine && EGG_CON.includes(a.role), quiet, force: !!me, tk: p.id });
     return false;
   });
+  eggWatch2(quiet, G, i0);
+}
+// 第二批：挂在事件上的梗。读模拟的状态、日志、特效（都只读），抽中了交给 eggs.mjs 排队
+const eggClaude = a => roleInfo(a).family === 'claude';
+function eggWatch2(quiet, G, i0) {
+  const S = SIM.S, eng = EGG.eng, now = NOW, w = EGG.w, ch = (k, d) => eng.chance(k, now, d, quiet);
+  // 每个人手上这件活：交付（施工最后一步「静态检查」做完）、干得特别久、合并、资深-Astra 接大单
+  const seen = new Set();
+  for (const a of S.actors) {
+    seen.add(a.id);
+    const p = EGG.acts.get(a.id), cur = a.act || null;
+    if (!p || p.act !== cur || p.tk !== a.tk) {
+      if (p && p.act === 'static' && cur !== 'static' && eggClaude(a)) ch('ship', { actor: a.id, tk: p.tk });
+      if (a.role === 'merge' && cur === 'merging') ch('lock', { actor: a.id });
+      if (a.role === 'senior_astra' && (cur === 'coding' || cur === 'worktree')) { const t = S.tickets.find(x => x.id === a.tk); if (t && t.size === 'L') ch('incense', { actor: a.id }); }
+      EGG.acts.set(a.id, { act: cur, tk: a.tk, t0: S.t, long: false });
+    } else if (cur && !p.long && eggClaude(a) && S.t - p.t0 >= EGG_T.long) { p.long = true; ch('ctx', { actor: a.id }); }
+  }
+  for (const id of EGG.acts.keys()) if (!seen.has(id)) EGG.acts.delete(id);
+  // 日志：Bugbot 回群说完、用户点合并
+  for (let j = i0; j < G.length; j++) {
+    const e = G[j];
+    if (e.k === 'told' || e.k === 'toldReview') { const c = SIM.A[e.col], g = c && S.groups[c.group]; if (g) ch('ack', { actor: g.cols[Math.floor(Math.random() * g.cols.length)].id }); }
+    else if (e.k === 'decide' && e.ch === 'mergeBtn') ch('shipit', { actor: 'human' });
+  }
+  // 特效：主程定规模定出大单 → 发单那个群的策划
+  for (const f of S.fx) {
+    if (EGG.fxSeen.has(f)) continue; EGG.fxSeen.add(f);
+    if (f.k === 'size' && f.size === 'L') { const t = S.tickets.find(x => x.id === f.id), g = t && S.groups[t.group]; if (g) ch('small', { actor: g.cols[COL_ROLES.indexOf('planner')].id }); }
+  }
+  // 下午茶：每一天走到六成（下午三点），用户在班就送一杯奶茶（冷却按真实时间算，见 EGG_EV.tea）
+  if (S.humanOn && (S.t / S.P.day) % 1 >= 0.6 && w.teaDay !== S.day) { w.teaDay = S.day; ch('tea', { actor: 'human' }); }
+  // 无人机送饮料：心情到「再来一罐」，同一天最多一次（一天只有 30 秒：再加真实时间 120 秒的冷却）
+  const mood = humanMood();
+  if (mood === 'fried' && w.mood !== 'fried' && w.canDay !== S.day && now - (w.canAt ?? -1e9) >= 120 && !quiet && !EGG.drone) { w.canDay = S.day; w.canAt = now; eggDroneGo('can'); }
+  w.mood = mood;
+  eggHelpTick(quiet);
 }
 // 这次返工之前，这张单最近一次是被实测打回（bounce），还是被审查打回
 function eggWasBounce(G, i, id) { for (let j = i - 1, n = 0; j >= 0 && n < 200; j--, n++) { const e = G[j]; if (e.id !== id) continue; if (e.k === 'bounce') return true; if (e.k === 'review' || e.k === 'reviewPass' || e.k === 'testStart') return false; } return false; }
@@ -78,7 +122,31 @@ function eggTick() {
   if (!EGG.on) return;
   const env = eggQuietEnv(), quiet = eggQuiet(env), formal = eggFormal();
   eggWatch(quiet);
-  EGG.b = EGG.eng.update(NOW, { ...env, formal, seats: eggSeats() });
+  const A = SIM.S.actors, servers = A.filter(a => a.role === 'server').map(a => a.id), fes = A.filter(a => (a.role === 'fe_opus' || a.role === 'fe_sonnet') && !a.moving).map(a => a.id);
+  EGG.b = EGG.eng.update(NOW, { ...env, formal, seats: eggSeats(), servers, fes });
+  eggDroneUpdate();
+}
+// 点现有角色：第一下照旧是正式介绍；接着再点同一个人，选中气泡的正文换成他的梗。onPick 在 select 之前调
+function eggTapActor(id) {
+  if (!EGG.on) return;
+  const a = SIM.A[id], s = VIEW.sel; if (!a) return;
+  EGG.eng.tap(id, a.role, s && s.kind === 'actor' ? s.id : null, { day: SIM.S.day + 1 });
+}
+// 选中气泡这会儿该说哪句：换成梗的返回梗（俳句是三行），没有就 null（照旧是正式介绍）
+function eggTapBody(id) {
+  if (!EGG.on) return null;
+  return EGG.eng.tapText(id);
+}
+// 秘籍：按对了全楼蹦三下，鲸娘冒一句
+function eggKey(k) {
+  if (!EGG.on) return;
+  const b = EGG.eng.key(k, NOW); if (b) EGG.b = b;
+}
+// 蹦三下：这个人这一帧往上抬多少像素（只是画面上的偏移；没在蹦就是 0）
+function eggHop(a) {
+  if (!EGG.on) return 0;
+  const id = a ? String(a.id) : 'deepseek', d = ([...id].reduce((s, c) => s + c.charCodeAt(0), 0) % 7) * 0.025;
+  return EGG.eng.hop(NOW, d) * cam.k * 0.42;
 }
 // 点了鲸娘或告示
 function eggPick(id) {
@@ -91,12 +159,15 @@ function eggsInto(D) {
   if (!EGG.on) return;
   D.push({ key: EGG_BOARD.y, fn: eggDrawBoard });
   D.push({ key: EGG_DS.y + 0.01, fn: eggDrawDS });
+  D.push({ key: EGG_FRI.y, fn: eggDrawFriday });
+  D.push({ key: L.human.desk.y1 + 0.005, fn: eggDrawCargo });
+  if (EGG.help) D.push({ key: 99, fn: eggDrawHelp });
 }
 function eggDSHeight() { return ART_STAND_H * EGG_SCALE / ZS; }
 function eggDrawDS() {
   const u = cam.k, [sx, sy] = project(EGG_DS.x, EGG_DS.y, 0), lk = EGG.eng.look(NOW), e = ART.chars.deepseek, f = u / 128 * EGG_SCALE;
   artShadowAt(sx + 0.08 * u, sy + 0.02 * u, 0.4 * u * EGG_SCALE, 0.15 * u, 0.24);
-  ctx.save(); ctx.translate(sx, sy - (Math.sin(NOW * 1.7) * 0.5 + 0.5) * 0.05 * u);   // 轻轻上下浮
+  ctx.save(); ctx.translate(sx, sy - (Math.sin(NOW * 1.7) * 0.5 + 0.5) * 0.05 * u - eggHop(null));   // 轻轻上下浮（秘籍时一起蹦）
   const b = Math.sin(NOW * 2.4 + 1.3) * 0.013; ctx.scale(1 - b * 0.4, 1 + b);            // 呼吸
   if (lk.flip) ctx.scale(-1, 1);
   const m = e && (e.poses[lk.pose] || e.poses.stand);
@@ -263,4 +334,109 @@ function eggCard(id) {
   }
   const D = E.deepseek, lic = `<a href="${esc(D.licenseUrl)}" target="_blank" rel="noopener noreferrer">${esc(D.license)}</a>`;
   return `<h3>${esc(D.name)} <span class="tag">${esc(D.tag)}</span></h3><p>${esc(D.card)}</p><p class="who eggcredit">${esc(D.credit).replace('{license}', lic)}</p>`;
+}
+
+// ---------- 第二批：墙上的「周五发版」、无人机送饮料和下午茶、联盟帮助 ----------
+// 合并码头后墙：开发分支货架右端上方（货架和周历之间是门，门里立着 ⑥ 站号；周历、房间牌、站号都不压）
+const EGG_FRI = { x0: 34.0, x1: 35.2, y: 20.03, z0: 1.25, z1: 1.95 };
+function eggDrawFriday() {
+  const F = EGG_FRI, u = cam.k, [x, y, w, h] = face(F.x0, F.x1, F.y, F.z0, F.z1, '#FFFBEA', 'rgba(74,59,79,.55)', 0.02);
+  ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.rotate(0.03); ctx.translate(-(x + w / 2), -(y + h / 2));
+  ctx.fillStyle = 'rgba(240,200,120,.75)'; ctx.fillRect(x + w * 0.36, y - h * 0.08, w * 0.28, h * 0.16);   // 一截胶带
+  const [l1, l2] = C.eggs.friday, fs = Math.min(w / 4.9, h * 0.34);
+  if (fs >= 3) { text(l1, x + w / 2, y + h * 0.36, fs, '#C0392B', 'center', 900); text(l2, x + w / 2, y + h * 0.72, fs * 0.86, ART_INK, 'center', 800); }
+  else { ctx.fillStyle = '#C0392B'; ctx.fillRect(x + w * 0.15, y + h * 0.3, w * 0.7, Math.max(1, h * 0.1)); ctx.fillStyle = 'rgba(74,59,79,.5)'; ctx.fillRect(x + w * 0.2, y + h * 0.62, w * 0.6, Math.max(1, h * 0.08)); }
+  ctx.restore();
+  artBlock(x, y, w, h);
+}
+
+// 用户桌上放东西的那一点（桌面，两块屏幕之间偏左）：屏幕坐标 [x, y]，桌图没到就按布局估
+function eggDeskSpot() {
+  const d = L.human.desk, it = artProp('human', 'standing_desk');
+  if (it) { const sc = (d.x1 - d.x0) / it.foot[0], [px, py] = artPt(it, (d.x0 + d.x1) / 2, d.y1, sc, 150, 128); return [px, py]; }   // 左边那块屏幕右边的桌面上
+  return project(d.x0 + 1.5, d.y0 + 0.45, 0.85);
+}
+// 无人机（真实时间）：从楼外上空飞进来 → 降到桌面上方放下 → 抬起来 → 飞出楼外。kind 'can' 一罐饮料，'tea' 一杯奶茶
+const EGG_DRONE_T = { in: 2.4, down: 0.7, drop: 0.35, up: 0.5, out: 2.0 };
+function eggDroneGo(kind) {
+  if (!EGG.on || EGG.drone) return;
+  EGG.drone = { kind, t0: NOW, dropped: false };
+}
+function eggDroneUpdate() {
+  if (!EGG.on) return;
+  const d = EGG.drone, T = EGG_DRONE_T;
+  if (d && !d.dropped && NOW - d.t0 >= T.in + T.down + T.drop) { d.dropped = true; EGG.cargo.push({ kind: d.kind, t0: NOW }); }
+  if (d && NOW - d.t0 >= T.in + T.down + T.drop + T.up + T.out) EGG.drone = null;
+  EGG.cargo = EGG.cargo.filter(c => NOW - c.t0 < 25).slice(-2);
+}
+// 这一刻无人机在哪（屏幕坐标）、影子在哪、货还挂没挂着
+function eggDronePos() {
+  const d = EGG.drone; if (!d) return null;
+  const T = EGG_DRONE_T, u = cam.k, el = NOW - d.t0, dk = L.human.desk, [tx, ty0] = eggDeskSpot(), hang = u * 0.34, ty = ty0 - hang, hover = 1.5 * u * ZS * 0.9;   // 夹爪停在货顶上：货底正好落到桌面
+  const ease = v => v * v * (3 - 2 * v), lerp = (a, b, v) => a + (b - a) * v;
+  const from = project(dk.x0 - 3, -3, 3.4), to = project(dk.x1 + 4, -3, 3.4), g0 = project(dk.x0 - 3, -3, 0), g1 = project(dk.x1 + 4, -3, 0), gt = project((dk.x0 + dk.x1) / 2 - 0.4, dk.y1 + 0.1, 0);
+  let x, y, gx, gy, carry = !d.dropped, t1 = T.in, t2 = t1 + T.down, t3 = t2 + T.drop, t4 = t3 + T.up;
+  if (el < t1) { const v = ease(el / t1); x = lerp(from[0], tx, v); y = lerp(from[1], ty - hover, v); gx = lerp(g0[0], gt[0], v); gy = lerp(g0[1], gt[1], v); }
+  else if (el < t3) { const v = ease(Math.min(1, (el - t1) / T.down)); x = tx; y = lerp(ty - hover, ty, v); gx = gt[0]; gy = gt[1]; }
+  else if (el < t4) { const v = ease((el - t3) / T.up); x = tx; y = lerp(ty, ty - hover, v); gx = gt[0]; gy = gt[1]; }
+  else { const v = ease(Math.min(1, (el - t4) / T.out)); x = lerp(tx, to[0], v); y = lerp(ty - hover, to[1], v); gx = lerp(gt[0], g1[0], v); gy = lerp(gt[1], g1[1], v); }
+  return { x, y, gx, gy, carry, hang, tilt: el < t1 ? 0.1 : el >= t4 ? 0.1 : 0 };
+}
+function eggDroneShadow() {
+  if (!EGG.on) return;
+  const p = eggDronePos(); if (!p) return;
+  artShadowAt(p.gx, p.gy, 0.2 * cam.k, 0.07 * cam.k, 0.18);
+}
+// 空中那一层（送单的无人机之后画）：小无人机和挂着的那罐 / 那杯
+function eggDroneLayer() {
+  if (!EGG.on) return;
+  const p = eggDronePos(); if (!p) return;
+  const u = cam.k, it = artProp('common', 'drone'), wpx = Math.max(DRONE_W * u, DRONE_MIN_PX) * 0.85;
+  if (p.carry) eggDrawThing(EGG.drone.kind, p.x, p.y + p.hang, 1);         // 货挂在夹爪下面
+  ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.tilt);
+  if (it) { const f = wpx / 86; artBlit(it.img, -it.anchor[0] * f, -it.anchor[1] * f, it.size[0] * f, it.size[1] * f); }
+  else droneProc(wpx / 0.5);
+  ctx.restore();
+}
+// 放下的东西在桌上留 25 秒（最后一秒淡掉）
+function eggDrawCargo() {
+  if (!EGG.cargo.length) return;
+  const [x, y] = eggDeskSpot();
+  EGG.cargo.forEach((c, i) => eggDrawThing(c.kind, x - i * cam.k * 0.32, y, Math.min(1, 25 - (NOW - c.t0))));
+}
+// 一罐饮料（用桌上那种罐子的图）或一杯奶茶（程序画：透明杯、奶茶、珍珠、封口和吸管）。(x, y) 是底边正中
+function eggDrawThing(kind, x, y, alpha) {
+  const u = cam.k, can = artProp('human', 'can');
+  ctx.save(); ctx.globalAlpha *= Math.max(0, alpha);
+  if (kind === 'can') {
+    if (can) { const it = artProp('human', 'standing_desk'), f = u / 128 * (it ? (L.human.desk.x1 - L.human.desk.x0) / it.foot[0] : 1) * 0.95; artBlit(can.img, x - can.anchor[0] * f, y - can.anchor[1] * f, can.size[0] * f, can.size[1] * f); }
+    else { const w = u * 0.16, h = u * 0.26; rr(x - w / 2, y - h, w, h, w * 0.2); fillStroke('#E0483E', ART_INK, Math.max(1, u * 0.03)); }
+  } else {
+    const w = Math.max(9, u * 0.24), h = w * 1.35, lw = Math.max(1, u * 0.028);
+    ctx.beginPath(); ctx.moveTo(x - w / 2, y - h); ctx.lineTo(x + w / 2, y - h); ctx.lineTo(x + w * 0.38, y); ctx.lineTo(x - w * 0.38, y); ctx.closePath(); ctx.fillStyle = '#E9C9A0'; ctx.fill();   // 奶茶
+    ctx.fillStyle = '#4A3328'; for (const [dx, dy] of [[-0.18, 0.12], [0.02, 0.1], [0.2, 0.13], [-0.06, 0.24], [0.12, 0.25]]) { ctx.beginPath(); ctx.arc(x + dx * w, y - dy * h, w * 0.08, 0, 7); ctx.fill(); }   // 珍珠
+    ctx.beginPath(); ctx.moveTo(x - w / 2, y - h); ctx.lineTo(x + w / 2, y - h); ctx.lineTo(x + w * 0.38, y); ctx.lineTo(x - w * 0.38, y); ctx.closePath(); ctx.strokeStyle = ART_INK; ctx.lineWidth = lw; ctx.stroke();
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(x - w / 2 - lw * 0.5, y - h - lw * 1.2, w + lw, lw * 1.6);   // 封口
+    ctx.beginPath(); ctx.moveTo(x + w * 0.08, y - h); ctx.lineTo(x + w * 0.22, y - h * 1.45); ctx.strokeStyle = '#E0483E'; ctx.lineWidth = Math.max(1.5, w * 0.12); ctx.stroke();   // 吸管
+  }
+  ctx.restore();
+}
+// 联盟帮助：排队区等得久的单子上，偶尔冒出一只小手和「帮助 +1」（不是气泡，飘一下就散）
+const EGG_HELP = { every: [70, 120], wait: 15, dur: 1.8 };
+function eggHelpTick(quiet) {
+  const w = EGG.w, S = SIM.S;
+  if (EGG.help && NOW - EGG.help.t0 > EGG_HELP.dur) EGG.help = null;
+  if (w.helpAt === undefined) w.helpAt = NOW + EGG_HELP.every[0];
+  if (EGG.help || NOW < w.helpAt) return;
+  if (quiet) { w.helpAt = NOW + 10; return; }
+  const c = S.tickets.filter(t => t.loc.k === 'queue' && !t.fly && S.t - (t.qAt ?? S.t) >= EGG_HELP.wait);
+  w.helpAt = NOW + EGG_HELP.every[0] + Math.random() * (EGG_HELP.every[1] - EGG_HELP.every[0]);
+  if (c.length) EGG.help = { id: c[Math.floor(Math.random() * c.length)].id, t0: NOW };
+}
+function eggDrawHelp() {
+  const h = EGG.help, t = h && SIM.S.tickets.find(x => x.id === h.id); if (!t) return;
+  const age = NOW - h.t0, u = cam.k, [sx, sy] = project(t.x, t.y, t.z + 0.55 + age * 0.35);
+  ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, age * 5, (EGG_HELP.dur - age) * 2.5));
+  pill('✋ ' + C.eggs.help, sx, sy, Math.max(8, u * 0.26), '#E8EEF6', '#2a55b8', 'rgba(42,85,184,.6)');
+  ctx.restore();
 }

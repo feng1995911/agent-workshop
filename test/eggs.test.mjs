@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createEggs, eggBag, eggRand, eggQuiet, EGG_T } from '../src/eggs.mjs';
+import { createEggs, eggBag, eggRand, eggQuiet, EGG_T, EGG_EV, EGG_TAP_OF, EGG_KONAMI } from '../src/eggs.mjs';
 
 const content = JSON.parse(readFileSync(new URL('../src/content.zh.json', import.meta.url), 'utf8'));
 const EG = content.eggs, D = EG.deepseek;
@@ -63,8 +63,8 @@ test('E4 全楼同时最多一个彩蛋气泡：几件事一起来，一个说�
   const g = mk(); g.event('off', 0, { face: 1 });
   for (let t2 = 0; t2 < 3; t2 += 0.1) assert.equal(g.update(t2, { ...LOUD, formal: true }), null);
   assert.equal(g.update(3.1, LOUD).text, D.events.off);
-  const h = mk(); h.event('off', 0, { face: 1 }); for (let t2 = 0; t2 < 20; t2 += 0.1) h.update(t2, { ...LOUD, formal: true });
-  assert.equal(h.update(20.1, LOUD), null, '等太久的事件还在说');
+  const h = mk(), K = EGG_T.keep.deepseek + 1; h.event('off', 0, { face: 1 }); for (let t2 = 0; t2 < K; t2 += 0.1) h.update(t2, { ...LOUD, formal: true });
+  assert.equal(h.update(K + 0.1, LOUD), null, '等太久的事件还在说');
 });
 
 test('E5 闭嘴：导览、说明卡、4 倍速及以上、暂停、后台时不自己说话，事件也不收；用户点出来的照常回应', () => {
@@ -81,11 +81,11 @@ test('E5 闭嘴：导览、说明卡、4 倍速及以上、暂停、后台时不
   assert.ok(!eggQuiet(LOUD));
 });
 
-test('E6 没事时隔 EGG_T.idle 说一句（真实时间），开发区有人坐时隔 EGG_T.compile 冒一次编译，彩蛋气泡之间至少空 6 秒', () => {
-  const e = mk(9); const idle = [], comp = []; let last = null;
+test('E6 没事时隔 EGG_T.idle 说一句（真实时间），开发区有人坐时隔 EGG_T.compile 冒一次编译，彩蛋气泡之间从开口算起至少隔 EGG_T.gap 秒', () => {
+  const e = mk(9); const idle = [], comp = []; let last = null; e.E.nextBanter = Infinity;   // 只看这两种（对口另有 E14）
   for (let t = 0; t < 3600; t += 0.1) {
     const b = e.update(t, { ...LOUD, seats: [{ actor: 'fe1', slot: 1, seat: 0 }] });
-    if (b && b !== last) { (b.kind === 'idle' ? idle : comp).push(b.t0); if (last) assert.ok(b.t0 - last.until >= EGG_T.gap - 1e-9, '两句挨得太近'); last = b; }
+    if (b && b !== last) { (b.kind === 'idle' ? idle : comp).push(b.t0); if (last) assert.ok(b.t0 - last.t0 >= EGG_T.gap - 1e-9 && b.t0 - last.until >= EGG_T.rest - 1e-9, '两句挨得太近'); last = b; }
   }
   const gaps = a => a.slice(1).map((x, i) => x - a[i]);
   const [i0, i1] = EGG_T.idle, [c0, c1] = EGG_T.compile;
@@ -94,7 +94,7 @@ test('E6 没事时隔 EGG_T.idle 说一句（真实时间），开发区有人�
   assert.ok(comp.length >= 3600 / (c1 + 15) && idle.length >= 3600 / (i1 + 15), `一小时里只说了 ${idle.length} 句、编译 ${comp.length} 次`);
   const c = e.E.said.find(b => b.kind === 'compile'); assert.deepEqual(c.seat, { actor: 'fe1', slot: 1, seat: 0 }); assert.deepEqual(c.who, { actor: 'fe1' });
   // 开发区没人坐：不冒编译
-  const f = mk(9); for (let t = 0; t < 600; t += 0.1) f.update(t, { ...LOUD, seats: [] });
+  const f = mk(9); f.E.nextBanter = Infinity; for (let t = 0; t < 600; t += 0.1) f.update(t, { ...LOUD, seats: [] });
   assert.ok(!f.E.said.some(b => b.kind === 'compile'));
 });
 
@@ -155,7 +155,7 @@ test('E9 eggs 段每句都用得到：说出来的句子都在、说明卡、告
 function loadPage({ search = '', art = true } = {}) {
   const src = readFileSync(new URL('../src/eggs.js', import.meta.url), 'utf8');
   const logs = [], cls = new Set(), doc = { title: 'T', hidden: false, body: { classList: { add: c => cls.add(c) } }, addEventListener() {} };
-  const f = new Function('ART', 'location', 'C', 'document', 'console', 'createEggs', 'eggRand', 'NOW', src + '\n;return { EGG, eggInit, eggOff };');
+  const f = new Function('ART', 'location', 'C', 'document', 'console', 'createEggs', 'eggRand', 'NOW', src + '\n;return { EGG, eggInit, eggOff, eggTapBody, eggHop, eggKey, eggTapActor };');
   const P = f({ on: art, chars: {} }, { search }, content, doc, { log: (...a) => logs.push(a) }, createEggs, eggRand, 0);
   P.eggInit();
   return { ...P, logs, cls };
@@ -170,9 +170,13 @@ test('E10 开关：?egg=off 整体关掉，第一版（没有贴图清单）和 
     assert.equal(p.logs.length, 0); assert.ok(!p.cls.has('eggs'));
   }
   assert.ok(loadPage({ search: '?egg=offx' }).EGG.on, '别的参数名带 egg=off 的前缀不算关');
+  // 第二批的入口：关着时点角色不换梗、秘籍不蹦、不出句
+  const off = loadPage({ search: '?egg=off' });
+  off.eggTapActor('lead'); assert.equal(off.eggTapBody('lead'), null); assert.equal(off.eggHop({ id: 'lead' }), 0);
+  for (const k of EGG_KONAMI) off.eggKey(k); assert.equal(off.EGG.b, null, '?egg=off 时秘籍出了句');
   // 关着时页面上的入口都先看 EGG.on（引擎没建，一句都不会出）
   const src = readFileSync(new URL('../src/eggs.js', import.meta.url), 'utf8');
-  for (const fn of ['eggTick', 'eggPick', 'eggsInto', 'eggDrawLate', 'eggCalendar']) assert.match(src, new RegExp(`function ${fn}\\([^)]*\\) \\{\\n  if \\(!EGG\\.on`), `${fn} 没先看开关`);
+  for (const fn of ['eggTick', 'eggPick', 'eggsInto', 'eggDrawLate', 'eggCalendar', 'eggTapActor', 'eggTapBody', 'eggKey', 'eggHop', 'eggDroneGo', 'eggDroneUpdate', 'eggDroneShadow', 'eggDroneLayer']) assert.match(src, new RegExp(`function ${fn}\\([^)]*\\) \\{\\n  if \\(!EGG\\.on`), `${fn} 没先看开关`);
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
   assert.match(ui, /\$\{EGG\.on \? ` data-egg=/, '首充双倍角标没看开关');
 });
@@ -180,7 +184,7 @@ test('E10 开关：?egg=off 整体关掉，第一版（没有贴图清单）和 
 test('E11 周四交替：每个周四只出一句，第 1、3 个周四同事「v 我 50」，第 2、4 个鲸娘「周四开门了！」；闭嘴的周四也算一轮', () => {
   const e = mk(31); let t = 0; const got = [];
   for (let w = 0; w < 6; w++) {
-    t += 150; const quiet = w === 4; e.E.nextIdle = e.E.nextCompile = Infinity;   // 只看周四这一句
+    t += 150; const quiet = w === 4; e.E.nextIdle = e.E.nextCompile = e.E.nextBanter = e.E.nextBlame = Infinity;   // 只看周四这一句
     const r = e.thursday(t, { actors: ['col01', 'col12'], face: 1 }, quiet);
     const said = [];
     for (let k = 0; k < 300; k++) { const b = e.update(t + k * 0.1, quiet ? { ...LOUD, paused: true } : LOUD); if (b && said.at(-1) !== b) said.push(b); }
@@ -189,4 +193,161 @@ test('E11 周四交替：每个周四只出一句，第 1、3 个周四同事「
     if (!quiet) assert.equal(said[0].text, r.kind === 'v50' ? EG.gags.v50 : D.events.thu);
   }
   assert.deepEqual(got, ['v50', 'thu', 'v50', 'thu', 'v50', 'thu']);
+});
+
+// ---------- 第二批 ----------
+const TAP = EG.tap;
+test('E12 点现有角色：第一下是正式介绍，接着再点同一个人换成梗（洗牌，一轮抽完才重复）；点了别人再点回来又从正式介绍开始；没有梗的人一直是正式介绍', () => {
+  const e = mk(41);
+  assert.equal(e.tap('lead', 'lead', null), null, '第一下就出梗了');
+  assert.equal(e.tapText('lead'), null);
+  assert.equal(e.tap('lead', 'lead', 'lead'), TAP.lead[0]); assert.equal(e.tapText('lead'), TAP.lead[0], '选中气泡没换成梗');
+  assert.equal(e.tap('dog', 'dog', 'lead'), null, '换了人第一下就出梗了'); assert.equal(e.tapText('dog'), null); assert.equal(e.tapText('lead'), null);
+  assert.equal(e.tap('lead', 'lead', 'dog'), null, '点回来没从正式介绍开始');
+  assert.equal(e.tap('lead', 'lead', 'lead'), TAP.lead[0]);
+  e.tap('lead', 'lead', null); assert.equal(e.tapText('lead'), null, '取消选中再点，没从正式介绍开始');
+  // 洗牌：俳句三首、Codex 家三句、军师两句，一轮里各出一次
+  for (const [role, key] of [['scout_haiku', 'haiku'], ['fix_sol', 'codex'], ['advisor_copy', 'gemini']]) {
+    const f = mk(7); f.tap(role, role, null);
+    for (let round = 0; round < 5; round++) {
+      const got = TAP[key].map(() => JSON.stringify(f.tap(role, role, role)));
+      assert.equal(new Set(got).size, TAP[key].length, `${role} 一轮里有重复`);
+      for (const g of got) assert.ok(TAP[key].some(x => JSON.stringify(x) === g));
+    }
+  }
+  assert.ok(TAP.haiku.every(h => Array.isArray(h) && h.length === 3), '俳句不是三行');
+  assert.ok(TAP.codex.every(x => x.includes('——') || x.includes('……')), 'Codex 家的句子没有破折号');
+  // 逻辑-Astra、资深-Astra、修复-Sol、审查-Sol、合并-Sol 都是 Codex 家那组；两位军师是一组
+  for (const r of ['logic_astra', 'senior_astra', 'fix_sol', 'review', 'merge']) assert.equal(EGG_TAP_OF[r], 'codex');
+  for (const r of ['advisor_plan', 'advisor_copy']) assert.equal(EGG_TAP_OF[r], 'gemini');
+  // 替补席：{n} 换成模拟过了几天
+  const g = mk(3); g.tap('bench', 'bench', null); assert.equal(g.tap('bench', 'bench', 'bench', { day: 6 }), TAP.bench[0].replace('{n}', 6));
+  assert.ok(!g.tapText('bench').includes('{n}'));
+  // 没有梗的人：点几下都是正式介绍
+  const h = mk(3); for (const r of ['play', 'mika', 'fe_opus', 'bugbot', 'planner', 'human', 'cat']) { h.tap(r, r, null); assert.equal(h.tap(r, r, r), null, `${r} 出了梗`); }
+  // 点出来的梗不占彩蛋气泡（它是选中气泡的正文），不影响自己冒出来的那些
+  assert.equal(e.E.bubble, null);
+});
+
+const sayAll = (e, t0, t1, env = LOUD, dt = 0.05) => { const out = []; for (let t = t0; t < t1; t += dt) { const b = e.update(t, env); if (b && out.at(-1) !== b) out.push(b); } return out; };
+const quietTimers = e => { e.E.nextIdle = e.E.nextCompile = e.E.nextBlame = e.E.nextBanter = Infinity; return e; };
+
+test('E13 事件梗：每条只在它的事件上出，谁说、说什么、概率、冷却对得上；闭嘴时不收', () => {
+  const N = 3000;
+  for (const [kind, k] of Object.entries(EGG_EV)) {
+    let hit = 0;
+    for (let i = 0; i < N; i++) if (mk(i + 100).chance(kind, 0, { actor: 'x' })) hit++;
+    assert.ok(Math.abs(hit / N - k.p) < 0.035, `${kind} 的概率 ${hit / N}，应为 ${k.p}`);
+    const e = quietTimers(mk(5)); let t = 0;
+    while (!e.chance(kind, t, { actor: 'who1', tk: 9 })) t += 0.01;
+    const [b] = sayAll(e, t, t + 1);
+    assert.equal(b.text, EG.gags[kind]); assert.deepEqual(b.who, { actor: 'who1' }); assert.equal(b.kind, kind);
+    // 冷却：抽中以后 cool 秒内同一种再怎么抽都不收
+    for (let j = 0; j < 200; j++) assert.ok(!e.chance(kind, t + k.cool * (j / 200) * 0.999, { actor: 'who1' }), `${kind} 冷却里又收了`);
+    assert.ok(!mk(1).chance(kind, 0, { actor: 'x' }, true) || false, `${kind} 闭嘴时收了`);
+    assert.ok(!mk(1).chance(kind, 0, {}), `${kind} 没有说话的人也收了`);
+  }
+  // 没有事件的时候：一小时里只有自言自语、编译、两段对口，一条事件梗都不出
+  const f = mk(8), all = sayAll(f, 0, 3600, { ...LOUD, seats: [{ actor: 'a', slot: 0, seat: 0 }], servers: ['col03'], fes: ['fe_opus'] }, 0.25);
+  const evText = new Set(Object.keys(EGG_EV).map(k => EG.gags[k]));
+  assert.ok(all.length > 30 && all.every(b => !evText.has(b.text)), '没有事件也冒了事件梗');
+  assert.deepEqual([...new Set(all.map(b => b.kind))].sort(), ['banter', 'banter2', 'blame', 'blame2', 'compile', 'idle']);
+});
+
+test('E14 「全部完成」紧接着被审查打回：一定冒「您说得完全正确！」（不抽 40%、不看冷却、不等 12 秒）；没说「全部完成」的照旧 40%', () => {
+  for (let i = 0; i < 300; i++) {
+    const e = quietTimers(mk(i + 3)); let t = 10;
+    while (!e.chance('ship', t, { actor: 'fe_opus', tk: 42 })) t += 61;
+    const [s] = sayAll(e, t, t + 4.2); assert.equal(s.text, EG.gags.ship);
+    assert.equal(e.shippedBy(42, t + 6), 'fe_opus'); assert.equal(e.shippedBy(41, t + 6), null);
+    e.E.cool.claude = t + 4;                                                  // 刚冒过「您说得完全正确！」也不挡
+    assert.ok(e.bounced(t + 6, { actor: 'fe_opus', claude: true, machine: false, force: true, tk: 42 }));
+    const [c] = sayAll(e, t + 6, t + 8);
+    assert.ok(c && c.text === EG.gags.claude && c.forced, '紧接着打回没冒「您说得完全正确！」');
+    assert.ok(c.t0 - s.t0 < EGG_T.gap, '这一对被 12 秒挡住了');
+    assert.equal(e.shippedBy(42, t + 9), null, '同一张单再打回还算「紧接着」');
+  }
+  const e = mk(2); e.chance('ship', 0, { actor: 'a', tk: 1 }); assert.equal(e.shippedBy(1, 0), null, '还没说出来就算说过了');
+  assert.equal(mk(1).shippedBy(5, 0), null);
+});
+
+test('E15 两句对口算一次：第一句停 2 秒、第二句接上，中间不插别的彩蛋；闭嘴了第二句不接', () => {
+  for (const seed of [1, 2, 3, 4]) {
+    const e = mk(seed); e.E.nextIdle = e.E.nextCompile = Infinity; e.E.nextBanter = Infinity; e.E.nextBlame = 5;
+    const env = { ...LOUD, servers: ['col03', 'col13'], fes: ['fe_opus', 'fe_sonnet'] };
+    let t = 4.9; for (; t < 5.2; t += 0.05) e.update(t, env);
+    for (const k of ['dog', 'off']) e.event(k, t, { face: 1 }); e.chance('ack', t, { actor: 'col00' });   // 对口说到一半来了事
+    const out = sayAll(e, t, t + 40, env);
+    assert.equal(out[0].kind, 'blame'); assert.equal(out[0].text, EG.pairs.blame[0]); assert.ok(['col03', 'col13'].includes(out[0].who.actor));
+    const k1 = out.findIndex(b => b.kind === 'blame2'); assert.equal(k1, 1, '对口中间插了别的');
+    assert.equal(out[1].text, EG.pairs.blame[1]); assert.ok(['fe_opus', 'fe_sonnet'].includes(out[1].who.actor));
+    assert.ok(Math.abs(out[1].t0 - out[0].t0 - EGG_T.pairLead) < 0.11, '第二句不是 2 秒后接上的');
+    if (out[2]) assert.ok(out[2].t0 - out[1].t0 >= EGG_T.gap - 1e-9, '对口完了太快又冒了一个');
+  }
+  // 鲸娘和门卫：门卫先说，鲸娘接
+  const g = mk(5); g.E.nextIdle = g.E.nextCompile = g.E.nextBlame = Infinity; g.E.nextBanter = 1;
+  const o = sayAll(g, 0, 10);
+  assert.deepEqual(o.map(b => [b.who.actor || b.who, b.text]), [['gate', EG.pairs.gate[0]], ['deepseek', EG.pairs.gate[1]]]);
+  // 每 3–5 分钟最多一次
+  const h = mk(6); h.E.nextIdle = h.E.nextCompile = h.E.nextBlame = Infinity; const ban = sayAll(h, 0, 3600).filter(b => b.kind === 'banter');
+  for (let i = 1; i < ban.length; i++) assert.ok(ban[i].t0 - ban[i - 1].t0 >= EGG_T.banter[0] - 1e-9);
+  assert.ok(ban.length >= 3600 / (EGG_T.banter[1] + 15));
+  // 第一句说着时闭嘴了：第二句不接
+  const q = mk(5); q.E.nextIdle = q.E.nextCompile = q.E.nextBlame = Infinity; q.E.nextBanter = 1;
+  sayAll(q, 0, 1.5); const rest = [...sayAll(q, 1.5, 2.5, { ...LOUD, tour: true }), ...sayAll(q, 2.5, 20)];
+  assert.ok(!rest.some(b => b.kind === 'banter2'), '闭嘴以后第二句还接上了');
+});
+
+test('E16 所有自己冒出来的彩蛋气泡之间至少隔 EGG_T.gap 秒（不少于 12 秒；从开口算起，对口算一次、「紧接着」那句除外）；用户点出来的不受限', () => {
+  const e = mk(77), r = eggRand(5), env = { ...LOUD, seats: [{ actor: 'a', slot: 0, seat: 0 }], servers: ['col03'], fes: ['fe_opus'] };
+  const kinds = Object.keys(EGG_EV);
+  const out = [];
+  for (let t = 0; t < 3600; t += 0.1) {
+    if (r() < 0.02) e.chance(kinds[Math.floor(r() * kinds.length)], t, { actor: 'x' });
+    if (r() < 0.005) e.event(['dog', 'off', 'quota'][Math.floor(r() * 3)], t, { face: 1, channel: 'c' });
+    if (r() < 0.003) e.bounced(t, { actor: 'y', claude: true, machine: true });
+    if (r() < 0.002) out.push(e.click(t));
+    const b = e.update(t, env); if (b && out.at(-1) !== b) out.push(b);
+  }
+  assert.ok(EGG_T.gap >= 12, '间隔比说明里的 12 秒还短');
+  const self = out.filter(b => !b.user && b.kind !== 'blame2' && b.kind !== 'banter2' && !b.forced);
+  for (let i = 1; i < self.length; i++) {
+    const prev = out[out.indexOf(self[i]) - 1];
+    const ref = prev && (prev.kind === 'blame2' || prev.kind === 'banter2') ? prev.t0 : self[i - 1].t0;
+    assert.ok(self[i].t0 - ref >= EGG_T.gap - 1e-9, `第 ${i} 个只隔了 ${(self[i].t0 - ref).toFixed(2)} 秒`);
+  }
+  assert.ok(self.length <= 3600 / EGG_T.gap && self.length > 100);
+  for (let i = 1; i < out.length; i++) assert.ok(out[i].t0 >= out[i - 1].until - 1e-9 || out[i].user, '两个彩蛋气泡叠在一起了');
+  // 用户点出来的：上一个气泡刚收就能点出来
+  const u = mk(2); u.E.nextBanter = 0; sayAll(u, 0, 0.2); assert.ok(u.click(0.3).user);
+});
+
+test('E17 秘籍：按对了 ↑↑↓↓←→←→BA 才触发；全楼蹦三下（1.2 秒），鲸娘冒「这算录用了吗？」，用户按出来的永远回应', () => {
+  const press = (e, ks, t) => ks.map((k, i) => e.key(k, t + i * 0.1)).filter(Boolean);
+  const K = EGG_KONAMI;
+  for (const wrong of [[...K].reverse(), K.slice(0, 9), ['ArrowUp', ...K.slice(2)], [...K.slice(0, 8), 'a', 'b'], K.map(k => k === 'ArrowLeft' ? 'ArrowRight' : k)])
+    assert.equal(press(mk(1), wrong, 0).length, 0, '按错了也触发了：' + wrong.join(','));
+  const e = mk(1);
+  const got = press(e, ['x', 'ArrowUp', ...K.slice(0, 5), 'Enter', 'ArrowUp', ...K.slice(0, 9), 'B'.toLowerCase() === 'b' ? 'A' : 'a'], 10);
+  assert.equal(got.length, 1); assert.equal(got[0].text, EG.gags.konami); assert.equal(got[0].who, 'deepseek'); assert.ok(got[0].user);
+  const t = got[0].t0;
+  assert.equal(e.hop(t - 0.01), 0); assert.ok(e.hop(t + 0.2) > 0.5, '没蹦起来'); assert.equal(e.hop(t + EGG_T.hop + 0.01), 0, '蹦完了还在空中');
+  let ups = 0, was = false; for (let x = t; x < t + 1.5; x += 0.01) { const up = e.hop(x) > 0.05; if (up && !was) ups++; was = up; } assert.equal(ups, 3, `蹦了 ${ups} 下`);
+  assert.equal(e.hop(t + 0.2, 0.05) !== e.hop(t + 0.2), true, '各人没错开');
+  // 闭嘴、正式气泡在场时也照样回应；按完从头数
+  const f = mk(2); assert.equal(press(f, K, 0).length, 1); assert.equal(f.update(0.95, { ...LOUD, formal: true, tour: true }), f.E.bubble, '正式气泡把秘籍那句收了');
+  assert.equal(press(f, K.slice(1), 5).length, 0, '按完没从头数');
+});
+
+test('E18 eggs 段第二批的句子都有、都用得到', () => {
+  for (const k of [...Object.keys(EGG_EV), 'konami']) assert.ok(EG.gags[k], `少了 gags.${k}`);
+  for (const k of ['blame', 'gate']) assert.equal(EG.pairs[k].length, 2);
+  for (const key of new Set(Object.values(EGG_TAP_OF))) assert.ok(TAP[key] && TAP[key].length, `少了 tap.${key}`);
+  assert.deepEqual(Object.keys(TAP).sort(), [...new Set(Object.values(EGG_TAP_OF))].sort(), 'tap 里有没人用的组');
+  const src = readFileSync(new URL('../src/eggs.js', import.meta.url), 'utf8');
+  for (const ref of ['C.eggs.friday', 'C.eggs.help']) assert.ok(src.includes(ref), `页面没用到 ${ref}`);
+  assert.equal(EG.friday.length, 2);
+  // 正式文案一个字不动：第二批的句子只在 eggs 段
+  const formal = JSON.stringify({ ...content, eggs: undefined });
+  for (const s of [...Object.keys(EGG_EV).map(k => EG.gags[k]), EG.gags.konami, ...EG.pairs.blame, ...EG.pairs.gate]) assert.ok(!formal.includes(s), `「${s}」跑到正式文案里了`);
 });
