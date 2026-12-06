@@ -70,7 +70,7 @@ function syncDash(force) {
     const c = Q.ch[ch], f = Math.max(0, c.left / c.cap), empty = c.emptyAt !== null;
     const models = Object.entries(FAMILY_OF).filter(([, f2]) => f2 === ch).map(([m]) => Q.model[m]);
     const mf = Math.min(...models.map(m => m.left / m.cap));
-    return `<div class="qbar ${empty ? 'empty' : ''}" data-act="quota:${ch}"><span class="qn">${esc(C.quota.channels[ch].name)}</span><span class="qtrack"><i style="width:${(f * 100).toFixed(1)}%;background:${barCol(empty ? 0 : f)}"></i><i class="qm" style="width:${(Math.max(0, mf) * 100).toFixed(1)}%"></i></span><button class="reset ${empty ? 'blink' : ''}" data-act="reset:${ch}">${esc(C.quota.resetCard)}</button></div>`;
+    return `<div class="qbar ${empty ? 'empty' : ''}" data-act="quota:${ch}"><span class="qn">${esc(C.quota.channels[ch].name)}</span><span class="qtrack"><i style="width:${(f * 100).toFixed(1)}%;background:${barCol(empty ? 0 : f)}"></i><i class="qm" style="width:${(Math.max(0, mf) * 100).toFixed(1)}%"></i></span><button class="reset ${empty ? 'blink' : ''}" data-act="reset:${ch}"${EGG.on ? ` data-egg="${esc(C.eggs.firstCharge)}"` : ''}>${esc(C.quota.resetCard)}</button></div>`;
   }).join('');
   const meters = [['stats', CS.output, String(st.output), CS.outputHint], ['stats', CS.quality, meterVal(st.quality, st), CS.qualityHint], ['stats', CS.rework, meterVal(st.rework, st), CS.reworkHint], ['tokens', C.tokens.title, fmtTok(tt.total), C.tokens.title]]
     .map(([k, n, v, hint]) => `<span class="meter" data-act="meter:${k}" title="${esc(hint)}"><b class="${v === CS.warming ? 'warm' : ''}">${esc(v)}</b>${esc(n)}</span>`).join('');
@@ -218,6 +218,7 @@ function cardFor(sel) {
       ${t.report ? `<button class="chip" data-act="report:${t.id}">${esc(u.openReport)}</button>` : ''}
       <button class="chip" data-act="${VIEW.follow === t.id ? 'unfollow' : 'follow:' + t.id}">${esc(VIEW.follow === t.id ? u.followOff : u.follow)}</button>${conceptBtn('routing')}`;
   }
+  if (sel.kind === 'egg') return eggCard(sel.id);
   if (sel.kind === 'bundle' || sel.kind === 'summary') return summaryHTML(S.bundles.find(x => x.id === +sel.id));
   return '';
 }
@@ -392,6 +393,7 @@ function pickAt(sx, sy) {
 function onPick(h) {
   if (!h) return select(null);
   if (h.kind === 'ticket') return follow(h.id);
+  if (h.kind === 'egg') eggPick(h.id);                                     // 彩蛋：点鲸娘抽一句
   if (h.kind === 'check') { select({ kind: 'actor', id: h.id }); const a = SIM.A[h.id]; if (a && a.checkId) openReport(a.checkId); return; }
   select({ kind: h.kind, id: h.id });
 }
@@ -450,8 +452,9 @@ function main() {
   const cv = $('cv'); ctx = cv.getContext('2d');
   SIM = createSim({ seed: (Date.now() % 100000) + 1, auto: true, firstAuto: 4, content: C, logCap: 3000, keepDone: 60, ...(ART.on ? { params: { drone: DRONE } } : {}) });   // 第二版：远距离的单子由无人机送（第一版、?art=off 不给）   // 页面可能挂很久：日志只留最近 3000 条
   rerollHuman();
-  if (/[?&]debug=1/.test(location.search)) window.__FT = { SIM, HITS, VIEW, onPick, tourGo, tourEnd, cam, openReport, fitAll, drawWorld, props, refreshCard, ART, DR };
+  if (/[?&]debug=1/.test(location.search)) window.__FT = { SIM, HITS, VIEW, onPick, tourGo, tourEnd, cam, openReport, fitAll, drawWorld, props, refreshCard, ART, DR, EGG };
   initUI(); resize(cv); Object.assign(cam, fitAll()); initInput(cv);
+  NOW = performance.now() / 1000; eggInit();                               // 彩蛋层（?egg=off、第一版、?art=off 都不开）
   let full = true;
   window.addEventListener('resize', () => { full = !camTarget && Math.abs(cam.k - fitAll().k) < 0.6; resize(cv); if (full) Object.assign(cam, fitAll()); });
   SIM.spawn('S', 0); SIM.spawn('M', 2);
@@ -459,7 +462,7 @@ function main() {
   function frame(now) {
     const dt = Math.min(0.1, (now - last) / 1000); last = now; NOW = now / 1000;
     if (!paused) SIM.step(dt * speed, dt);                                     // 第二个数是真实秒数：自动用重置卡不随倍速变
-    updateCam();
+    updateCam(); eggTick();
     drawWorld(); drawFocus(); drawSelBubble(); drawTourBubble();
     if (now - tCard > 300) { tCard = now; $('hint').style.display = (tourI >= 0 || VIEW.follow) ? 'none' : ''; refreshCard(false); syncStats(); renderJourney(); syncTop(); syncDash(); }
     requestAnimationFrame(frame);

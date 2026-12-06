@@ -400,6 +400,7 @@ function props() {
       if (thu) { ctx.fillStyle = '#7d6a4a'; rr(x + i * cw + cw * 0.25, y + h * 0.45, cw * 0.5, h * 0.45, cw * 0.25); ctx.fill(); }
       if (today) { ctx.strokeStyle = '#e74c3c'; ctx.lineWidth = 2; ctx.strokeRect(x + i * cw + 1, y + h * 0.3, cw - 2, h * 0.66); }
     });
+    eggCalendar(x, y, w, h, cw);                                             // 彩蛋：周四那格一只小炸鸡桶
     return r;
   }, 'station', 'calendar');
   add(L.dock.build.y1, () => {

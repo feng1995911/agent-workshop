@@ -19,7 +19,8 @@ function page(manifest) {
     stripModule(rd('camera.mjs')),
     stripModule(rd('tags.mjs')),
     stripModule(rd('sim.mjs')),
-    rd('draw.js'), rd('art.js'), rd('chars.js'), rd('props.js'), rd('drones.js'), rd('world.js'), rd('ui.js'),
+    stripModule(rd('eggs.mjs')),
+    rd('draw.js'), rd('art.js'), rd('chars.js'), rd('props.js'), rd('drones.js'), rd('eggs.js'), rd('world.js'), rd('ui.js'),
   ].join('\n;\n');
   return rd('index.html')
     .replace('/*CSS*/', () => rd('style.css'))

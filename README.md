@@ -20,6 +20,7 @@
 - 顶上三个旋钮：来多少活（S、M、L 出单按钮可以狂点）、用户把关下多大工夫（普通、努力、卷）、模型额度够不够。
 - 三个仪表：出了多少、好不好、模型用掉多少。
 - 让用户下班两分钟，或者别点重置卡，看楼里哪一段先停。
+- 门口有位来面试的，点她试试；地址加 `?egg=off` 关掉彩蛋。
 
 你会发现：楼里常常不是 AI 慢，是在等用户。
 
@@ -61,7 +62,8 @@ node tools/check-dist.mjs    # 成品自检：零外链、零位图、脚本能�
 | `src/world.js`、`src/props.js`、`src/chars.js`、`src/draw.js` | 画面：Canvas 2D，斜俯视 |
 | `src/art.js`、`src/drones.js` | 第二版：贴图、送单的小无人机 |
 | `src/ui.js`、`src/style.css`、`src/index.html` | 顶栏、说明卡、导览 |
-| `src/content.zh.json` | 全部文案 |
+| `src/eggs.mjs`、`src/eggs.js` | 第二版的彩蛋层：抽句、冷却、什么时候闭嘴（纯函数）；门口的鲸娘、招聘告示和几处梗（只读模拟的状态） |
+| `src/content.zh.json` | 全部文案（彩蛋的句子在 `eggs` 段） |
 | `test/` | 规则测试 |
 | `v1/` | 第一版的成品 |
 
@@ -78,6 +80,14 @@ node tools/check-dist.mjs    # 成品自检：零外链、零位图、脚本能�
 
 第二版里「Unity 项目」那几间房的笔记本上有一个简化重绘的 Unity 标志，只用来说明这些房间做的是哪个引擎的项目。Unity 和它的标志是 Unity Technologies 的商标；这个页面和 Unity Technologies 没有关系，也不代表它的立场。
 
+Claude、Codex、Gemini、DeepSeek、Kimi、通义、豆包等名字归各自的公司所有，页面和它们没有关系。
+
+## 形象署名
+
+门口来面试的鲸娘（DeepSeek 娘）：原角色上善无形，二创 ZipZipPipe，协议 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans)。我们改成了 Q 版，加了简历、白米饭和西瓜。
+
+`art/chars/deepseek/` 下的图按 CC BY-NC-SA 4.0 发布，不适用本仓库的 MIT 协议。
+
 ## 许可证
 
-MIT
+MIT（`art/chars/deepseek/` 除外，见上面的「形象署名」）

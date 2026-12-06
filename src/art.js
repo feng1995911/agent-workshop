@@ -23,6 +23,7 @@ function artLoad(done) {
   ART.on = true; document.body.classList.add('art2');                         // 第二版的界面皮（style.css 里 body.art2 开头的那些）
   const jobs = [];
   for (const [key, c] of Object.entries(M.chars || {})) {
+    if (key === 'deepseek' && eggOff()) continue;                             // 门口的鲸娘是彩蛋层的：彩蛋关着就不加载她
     const e = ART.chars[key] = { scale: c.scale || 1, flipWalk: !!c.flipWalk, footY: c.footY || 236, of: c.of || null, poses: {} };
     for (const [pose, f] of Object.entries(c.poses || {})) jobs.push([f, im => { e.poses[pose] = artMips(im); }]);
   }

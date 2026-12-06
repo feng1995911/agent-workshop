@@ -325,6 +325,7 @@ function drawWorld() {
   for (const r of ROOMS) D.push(...wallsOf(r));
   D.push(...props());
   stationSignsInto(D);
+  eggsInto(D);                                                               // 彩蛋层：门口的鲸娘和招聘告示（第二版、美术开着才有）
   for (const a of S.actors) {
     if (a.role === 'human' && !S.humanOn) continue;
     if (artBenchProp(a)) continue;                                           // 替补席：第二版长凳的图到了就是那条长凳（点长凳出它的说明）
@@ -349,6 +350,7 @@ function drawWorld() {
   for (const a of S.actors) overlay(a);
   drawTags();
   drawFx();
+  eggDrawLate();                                                             // 彩蛋气泡（全楼最多一个）、Unity 编译悬浮条
   const b = SIM.A.human; const [sx, sy] = project(b.x + 2.6, b.y + 0.2, 2.6);
   pill((mood === 'fried' ? '💦 ' : mood === 'off' ? '🌙 ' : '') + C.humanMoods[mood], sx, sy, Math.max(9, cam.k * 0.36), mood === 'fried' ? '#ffb0b0' : mood === 'swamped' ? '#ffd0d0' : mood === 'off' ? '#ddd' : '#fff');
 }

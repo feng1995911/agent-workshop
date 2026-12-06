@@ -184,3 +184,8 @@ body.art2 #hint{background:#FFF8EE;border:2px solid #4A3B4F;border-radius:12px;b
 body.art2 #toast{background:#4A3B4F;border:2px solid #FFF8EE;box-shadow:0 3px 0 rgba(74,59,79,.3)}
 /* 窄屏（1280 左右）：第二行多了边框和内边距，额度条的槽收短一点、间距收紧，最后一块「今日 token」不被挤出去 */
 @media (max-width:1400px){body.art2 #top .row2{gap:6px}body.art2 .qtrack{width:52px}body.art2 #quotaBars{gap:5px}body.art2 .meter{padding:0 5px}body.art2 #meters{gap:4px}}
+/* 彩蛋层（第二版、美术开着才有）：重置卡右上角斜着的「首充双倍」小角标；鲸娘说明卡里的署名 */
+body.art2.eggs button.reset{position:relative;overflow:visible}
+body.art2.eggs button.reset[data-egg]::after{content:attr(data-egg);position:absolute;right:-10px;top:-9px;transform:rotate(14deg);font-size:8px;line-height:1;font-weight:900;color:#fff;background:#E0483E;border:1px solid #4A3B4F;border-radius:4px;padding:1px 3px;white-space:nowrap;pointer-events:none;box-shadow:0 1px 0 rgba(74,59,79,.25);z-index:1}
+#card p.eggcredit a{color:#2a55b8}
+#card td.eggw{text-align:left!important;font-weight:600!important}

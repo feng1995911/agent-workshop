@@ -9,7 +9,9 @@ const LOCAL = { 'X:\\': /[A-Za-z]:\\/g, 'X:/': /\b[A-Za-z]:\/(?!\/)/g, IP: /\b\d
 const LINKS = { 'http:': /http:/gi, 'https:': /https:/gi, '//cdn': /["'(]\/\//g };
 // 第六版统一的叫法：手游同事会把「实机」读成真手机，说「进游戏实测」；「服务器」「施工单」。按字段查的在测试 T48 里
 const WORDS = { '老板': /老板/g, '办公室': /办公室/g, '严格': /严格/g, '实机测试': /实机测试/g, '服务端': /服务端/g, '施工卡': /施工卡/g };
-const count = (h, pats) => { let bad = 0; for (const [k, re] of Object.entries(pats)) { const n = (h.match(re) || []).length; bad += n; console.log(k.padEnd(10), n); } return bad; };
+// 唯一放行的一条链接：鲸娘说明卡里的协议名（CC BY-NC-SA 4.0 要求附协议链接）。只是 <a> 链接，页面不从那里加载任何东西
+const ALLOW = ['https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans'];
+const count = (h, pats) => { let bad = 0; h = ALLOW.reduce((s, u) => s.split(u).join(''), h); for (const [k, re] of Object.entries(pats)) { const n = (h.match(re) || []).length; bad += n; console.log(k.padEnd(10), n); } return bad; };
 // 画面那几份脚本（art、world、props、ui）测试不会去加载，语法错只有打开页面才看得见：这里把成品里的脚本解析一遍
 const parse = h => { let n = 0; for (const m of h.matchAll(/<script>([\s\S]*?)<\/script>/g)) { try { new Function(m[1]); } catch (e) { n++; console.log('脚本语法错：' + e.message); } } console.log('脚本语法错 ', n); return n; };
 

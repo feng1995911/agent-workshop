@@ -8,7 +8,7 @@ from pathlib import Path
 from PIL import Image, ImageFilter
 
 
-POSES = ("stand", "walk_1", "walk_2", "sit", "act", "down")
+POSES = ("stand", "walk_1", "walk_2", "sit", "act", "down", "melon")   # melon：门口的鲸娘吃瓜（彩蛋层）
 EXPECTED_SIZE = (256, 256)
 FOOT_ROW = 236
 FOOT_TOLERANCE = 2
