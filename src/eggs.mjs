@@ -83,6 +83,13 @@ export function createEggs(lines, { rand = eggRand(1), t = 0, faceOf = () => 1 }
     E.queue.push({ b, t: now, keep: EGG_T.keep[isGag ? 'gag' : kind === 'v50' ? 'v50' : 'deepseek'] });
     return true;
   }
+  // 周四到了：每个周四只出一句，交替着来。第 1、3、5… 个周四一位飞书群同事「v 我 50」，第 2、4… 个鲸娘「周四开门了！……」
+  // 闭嘴时那个周四就算过了（轮次照样往下走）
+  let thuN = 0;
+  function thursday(now, { actors, face } = {}, quiet = false) {
+    const k = thuN++ % 2 === 0 ? 'v50' : 'thu';
+    return { kind: k, ok: event(k, now, k === 'v50' ? { actors } : { face }, quiet) };
+  }
   // 被打回、开始返工的那一下：claude 是不是 Claude 家的人，machine 是不是被实测打回的施工专员。40% 冒一句；两条都满足各一半
   function bounced(now, { actor, claude, machine, quiet }) {
     if ((!claude && !machine) || quiet) return false;
@@ -90,19 +97,19 @@ export function createEggs(lines, { rand = eggRand(1), t = 0, faceOf = () => 1 }
     const kind = claude && machine ? (rand() < 0.5 ? 'claude' : 'machine') : claude ? 'claude' : 'machine';
     return event(kind, now, { actor });
   }
-  // 用户点了鲸娘：抽一句（洗牌）；3 秒内连点 3 下出「服务器繁忙」（不算抽句）。闭嘴的时候也照常回应
-  function click(now, env = {}) {
+  // 用户点了鲸娘：抽一句（洗牌）；3 秒内连点 3 下出「服务器繁忙」（不算抽句）。
+  // 用户点出来的永远回应：闭嘴的时候、别处正有正式气泡（Bugbot 回群、同事要后续单）的时候都照常说
+  function click(now) {
     E.taps = E.taps.filter(x => now - x <= EGG_T.tapWin); E.taps.push(now);
     const busy = E.taps.length >= EGG_T.taps;
     if (busy) E.taps = [];
-    if (env.formal) return null;     // 正式气泡在：彩蛋不开口（这一下也不算抽句）
     const b = busy ? { who: 'deepseek', text: D.busy, kind: 'busy' } : line(D.click[E.clickBag.next()], { kind: 'click' });
     return say(b, now, true);
   }
   // 每帧：env = { quiet, formal, seats: [{ actor, slot, seat }]（开发区长桌上有人坐的座位） }。返回这一帧要画的彩蛋气泡（没有就 null）
   function update(now, env = {}) {
     if (E.pose && now >= E.pose.until && !(E.pose.bubble && E.bubble)) E.pose = null;
-    if (E.bubble && (env.formal || now >= E.bubble.until)) end(now);     // 正式气泡来了：立刻收起
+    if (E.bubble && ((env.formal && !E.bubble.user) || now >= E.bubble.until)) end(now);   // 正式气泡来了：她自己冒出来的立刻收起（用户点出来的不收）
     E.queue = E.queue.filter(q => now - q.t <= q.keep);
     // 站着时翻身张望
     if (now >= E.peek.at) { E.peek.until = now + EGG_T.peekDur; E.peek.at = now + between(rand, EGG_T.peek); }
@@ -135,5 +142,5 @@ export function createEggs(lines, { rand = eggRand(1), t = 0, faceOf = () => 1 }
     if (p) return { pose: p.name, flip: p.face > 0, bang: !!p.bang };
     return { pose: 'stand', flip: now < E.peek.until, bang: false };
   }
-  return { E, event, bounced, click, update, look, get bubble() { return E.bubble; } };
+  return { E, event, thursday, bounced, click, update, look, get bubble() { return E.bubble; } };
 }

@@ -49,10 +49,8 @@ function eggWatch(quiet) {
   }
   if (w.on === true && !S.humanOn) ev('off', { face: eggFace(SIM.A.human.x) });   // 用户下班
   w.on = S.humanOn;
-  if (w.wd !== undefined && w.wd !== 3 && S.weekday === 3) {                 // 周四到了，主干开门：先一位飞书群同事「v 我 50」，鲸娘接着说
-    ev('v50', { actors: S.actors.filter(a => COL_ROLES.includes(a.role)).map(a => a.id) });
-    ev('thu', { face: eggFace(L.master.vault.x) });
-  }
+  if (w.wd !== undefined && w.wd !== 3 && S.weekday === 3)                   // 周四到了，主干开门：这个周四同事「v 我 50」，下个周四鲸娘说，交替着来
+    eng.thursday(now, { actors: S.actors.filter(a => COL_ROLES.includes(a.role)).map(a => a.id), face: eggFace(L.master.vault.x) }, quiet);
   w.wd = S.weekday;
   const d = SIM.A.dog;                                                       // 巡检狗冲去叫人
   if (d) { if (d.dash && w.dash === false) { const s = S.actors.find(a => a.dogged); ev('dog', { face: eggFace(s ? s.x : d.x) }); } w.dash = !!d.dash; }
@@ -85,7 +83,7 @@ function eggTick() {
 // 点了鲸娘或告示
 function eggPick(id) {
   if (!EGG.on) return;
-  if (id === 'deepseek') EGG.b = EGG.eng.click(NOW, { formal: eggFormal() });
+  if (id === 'deepseek') EGG.b = EGG.eng.click(NOW);                      // 点她永远出一句（别处有正式气泡也说）
 }
 
 // ---------- 画：鲸娘、告示板（跟家具一起按前后排序）、名牌 ----------

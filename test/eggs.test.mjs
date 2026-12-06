@@ -48,12 +48,17 @@ test('E4 全楼同时最多一个彩蛋气泡：几件事一起来，一个说�
   e.event('v50', t, { actors: ['col01'] }); e.event('thu', t, { face: 1 }); e.event('dog', t, { face: -1 });
   const shown = [];
   for (let k = 0; k < 400; k++, t += 0.05) { const b = e.update(t, LOUD); if (b && shown.at(-1) !== b) shown.push(b); if (b) assert.equal(e.E.bubble, b); }
-  assert.deepEqual(shown.slice(0, 2).map(b => b.kind), ['v50', 'event'], '周四先「v 我 50」再鲸娘');
+  assert.deepEqual(shown.slice(0, 2).map(b => b.kind), ['v50', 'event'], '几件事按来的先后说');
   for (let i = 1; i < shown.length; i++) assert.ok(shown[i].t0 >= shown[i - 1].until, '两个彩蛋气泡叠在一起了');
   // 正式气泡来了：立刻收起
   const f = mk(); f.event('dog', 0, { face: 1 }); const b = f.update(1, LOUD); assert.ok(b);
   assert.equal(f.update(1.1, { ...LOUD, formal: true }), null, '正式气泡出来了彩蛋还在');
-  assert.equal(f.click(1.2, { formal: true }), null, '正式气泡在的时候点她也不该开口');
+  // 用户点出来的照常回应：正式气泡在场也出句，下一帧正式气泡还在也不收；连点三下的「服务器繁忙」也一样
+  const c1 = f.click(1.2); assert.ok(c1 && c1.text, '正式气泡在的时候点她没出句');
+  assert.equal(f.update(1.3, { ...LOUD, formal: true }), c1, '点出来的句子被正式气泡收掉了');
+  f.click(10); f.click(10.5); const c3 = f.click(11); assert.equal(c3.text, D.busy);
+  assert.equal(f.update(11.1, { ...LOUD, formal: true }), c3, '服务器繁忙被正式气泡收掉了');
+  assert.equal(f.update(15.2, { ...LOUD, formal: true }), null, '4 秒到了还不收');
   // 正式气泡在的时候事件先等着，正式的走了再说（最多等几秒）
   const g = mk(); g.event('off', 0, { face: 1 });
   for (let t2 = 0; t2 < 3; t2 += 0.1) assert.equal(g.update(t2, { ...LOUD, formal: true }), null);
@@ -170,4 +175,18 @@ test('E10 开关：?egg=off 整体关掉，第一版（没有贴图清单）和 
   for (const fn of ['eggTick', 'eggPick', 'eggsInto', 'eggDrawLate', 'eggCalendar']) assert.match(src, new RegExp(`function ${fn}\\([^)]*\\) \\{\\n  if \\(!EGG\\.on`), `${fn} 没先看开关`);
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
   assert.match(ui, /\$\{EGG\.on \? ` data-egg=/, '首充双倍角标没看开关');
+});
+
+test('E11 周四交替：每个周四只出一句，第 1、3 个周四同事「v 我 50」，第 2、4 个鲸娘「周四开门了！」；闭嘴的周四也算一轮', () => {
+  const e = mk(31); let t = 0; const got = [];
+  for (let w = 0; w < 6; w++) {
+    t += 150; const quiet = w === 4; e.E.nextIdle = e.E.nextCompile = Infinity;   // 只看周四这一句
+    const r = e.thursday(t, { actors: ['col01', 'col12'], face: 1 }, quiet);
+    const said = [];
+    for (let k = 0; k < 300; k++) { const b = e.update(t + k * 0.1, quiet ? { ...LOUD, paused: true } : LOUD); if (b && said.at(-1) !== b) said.push(b); }
+    got.push(r.kind);
+    assert.equal(said.length, quiet ? 0 : 1, `第 ${w + 1} 个周四出了 ${said.length} 句`);
+    if (!quiet) assert.equal(said[0].text, r.kind === 'v50' ? EG.gags.v50 : D.events.thu);
+  }
+  assert.deepEqual(got, ['v50', 'thu', 'v50', 'thu', 'v50', 'thu']);
 });
