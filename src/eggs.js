@@ -123,7 +123,8 @@ function eggTick() {
   const env = eggQuietEnv(), quiet = eggQuiet(env), formal = eggFormal();
   eggWatch(quiet);
   const A = SIM.S.actors, servers = A.filter(a => a.role === 'server').map(a => a.id), fes = A.filter(a => (a.role === 'fe_opus' || a.role === 'fe_sonnet') && !a.moving).map(a => a.id);
-  EGG.b = EGG.eng.update(NOW, { ...env, formal, seats: eggSeats(), servers, fes });
+  const fam = k => A.filter(a => EGG_TAP_OF[a.role] === k && !a.moving && !a.down).map(a => a.id);   // 三人接龙：没在走路、没躺的 Codex 家、Gemini 军师
+  EGG.b = EGG.eng.update(NOW, { ...env, formal, seats: eggSeats(), servers, fes, codexes: fam('codex'), geminis: fam('gemini') });
   eggDroneUpdate();
 }
 // 点现有角色：第一下照旧是正式介绍；接着再点同一个人，选中气泡的正文换成他的梗。onPick 在 select 之前调

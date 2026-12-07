@@ -22,6 +22,7 @@ export const EGG_T = {
   pairLead: 2, pairKeep: 8,
   blame: [90, 180],   // 服务器同事「客户端的锅。」→ 楼里一位前端「服务器的锅。」
   banter: [180, 300], // 门卫「名单上没你。」→ 鲸娘「我在 GitHub 上很有名的！」（每 3–5 分钟最多一次）
+  trio: [180, 300],   // 三人接龙（算一次）：鲸娘 → 一位 Codex 家 → 一位 Gemini 军师，各隔 pairLead 秒；两组轮流，每 3–5 分钟最多一次
   long: 10,           // Claude 家的人一件活干满几秒（模拟时间）算「特别久」
   shipFor: 30,        // 「全部完成」说完多久之内被审查打回，算「紧接着」
   hop: 1.2,           // 秘籍：蹦三下一共几秒
@@ -42,8 +43,9 @@ export const EGG_EV = {
   tea: { p: 1, cool: 360, keep: 15 },      // 下午茶：用户「下午三点，奶茶续命，班味退散！」（楼里正式气泡多，多等一会儿）
 };
 // 点现有角色第二下起说的梗：角色 → eggs.tap 里的哪一组
+// 口癖梗：Codex 家「防御龙」（叠甲）、Gemini 军师「极其猫」、Claude 家「文学 Claude」（前端-Opus、前端-Sonnet、项目经理、解读-Sonnet；主程、专家、采集-Haiku 照旧用自己的）
 export const EGG_TAP_OF = { lead: 'lead', expert: 'expert', scout_haiku: 'haiku', logic_astra: 'codex', senior_astra: 'codex', fix_sol: 'codex', review: 'codex', merge: 'codex',
-  advisor_plan: 'gemini', advisor_copy: 'gemini', bench: 'bench', gate: 'gate', dog: 'dog' };
+  advisor_plan: 'gemini', advisor_copy: 'gemini', fe_opus: 'claude', fe_sonnet: 'claude', mika: 'claude', scout_sonnet: 'claude', bench: 'bench', gate: 'gate', dog: 'dog' };
 export const EGG_KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
 
 // 随机数：mulberry32，自己一个源
@@ -76,7 +78,7 @@ export function createEggs(lines, { rand = eggRand(1), t = 0, faceOf = () => 1, 
   const E = {
     bubble: null, queue: [], cool: {}, taps: [], lastEnd: -Infinity, lastStart: -Infinity, chain: null,
     nextIdle: t + between(rand, EGG_T.idle), nextCompile: t + between(rand, EGG_T.compile),
-    nextBlame: t + between(rand, EGG_T.blame), nextBanter: t + between(rand, EGG_T.banter),
+    nextBlame: t + between(rand, EGG_T.blame), nextBanter: t + between(rand, EGG_T.banter), nextTrio: t + between(rand, EGG_T.trio), trioN: 0,
     shipped: {},                     // 单号 → { actor, t }：谁刚说了「全部完成」
     tapBags: {}, tapNow: null,       // 点现有角色出梗：每组一个洗牌袋；这会儿选中气泡换成了哪句
     keys: [], hopT: -Infinity,       // 秘籍：最近按的几个键、蹦起来的时刻
@@ -185,9 +187,10 @@ export function createEggs(lines, { rand = eggRand(1), t = 0, faceOf = () => 1, 
     const p = (now - E.hopT - delay) / EGG_T.hop; if (p <= 0 || p >= 1) return 0;
     return Math.abs(Math.sin(p * Math.PI * 3)) * (1 - Math.floor(p * 3) * 0.15);
   }
-  // 两句对口：第一句停 pairLead 秒，第二句接上。两句算一次
-  function pair(b1, b2, now) { E.chain = { b: b2, at: now + EGG_T.pairLead, keep: EGG_T.pairKeep }; return say(b1, now, false, EGG_T.pairLead); }
-  // 每帧：env = { quiet, formal, seats: [{ actor, slot, seat }]（开发区长桌上有人坐的座位）, servers, fes（服务器同事、楼里的前端，actor id） }。
+  // 对口：第一句停 pairLead 秒，下一句接上，最后一句停 show 秒。两句对口、三人接龙都算一次；E.chain 在的时候不开新的一段（一次只跑一段）
+  function pair(b1, ...rest) { const now = rest.pop(); E.chain = { list: rest, at: now + EGG_T.pairLead, keep: EGG_T.pairKeep }; return say(b1, now, false, EGG_T.pairLead); }
+  // 每帧：env = { quiet, formal, seats: [{ actor, slot, seat }]（开发区长桌上有人坐的座位）, servers, fes（服务器同事、楼里的前端）,
+  //   codexes, geminis（没在走路、没躺的 Codex 家、Gemini 军师；三人接龙用），都是 actor id }。
   // 返回这一帧要画的彩蛋气泡（没有就 null）
   function update(now, env = {}) {
     if (E.pose && now >= E.pose.until && !(E.pose.bubble && E.bubble)) E.pose = null;
@@ -199,10 +202,15 @@ export function createEggs(lines, { rand = eggRand(1), t = 0, faceOf = () => 1, 
     if (E.chain && (quiet || now > E.chain.at + E.chain.keep)) E.chain = null;   // 对口的第二句：闭嘴了、或等太久，就不接了
     if (E.bubble || env.formal) return E.bubble;
     if (quiet) {                      // 闭嘴期间不攒自言自语：重新开始计时
-      for (const k of ['nextIdle', 'nextCompile', 'nextBlame', 'nextBanter']) if (now >= E[k]) E[k] = now + between(rand, [10, 20]);
+      for (const k of ['nextIdle', 'nextCompile', 'nextBlame', 'nextBanter', 'nextTrio']) if (now >= E[k]) E[k] = now + between(rand, [10, 20]);
       return null;
     }
-    if (E.chain) { if (now < E.chain.at) return null; const b = E.chain.b; E.chain = null; return say(b, now); }   // 对口的第二句：中间不插别的
+    if (E.chain) {                    // 对口接下一句：中间不插别的
+      if (now < E.chain.at) return null;
+      const b = E.chain.list.shift();
+      if (!E.chain.list.length) { E.chain = null; return say(b, now); }
+      E.chain.at = now + EGG_T.pairLead; return say(b, now, false, EGG_T.pairLead);
+    }
     const u = E.queue.find(q => q.urgent);
     if (u) { if (now - E.lastEnd < 0.6) return null; E.queue.splice(E.queue.indexOf(u), 1); return say(u.b, now); }   // 紧接着的那句：不等 12 秒
     if (now - E.lastStart < EGG_T.gap || now - E.lastEnd < EGG_T.rest) return null;
@@ -219,6 +227,14 @@ export function createEggs(lines, { rand = eggRand(1), t = 0, faceOf = () => 1, 
       E.nextBanter = now + between(rand, EGG_T.banter);
       const P = lines.pairs.gate;
       return pair({ who: { actor: 'gate' }, text: P[0], kind: 'banter' }, { who: 'deepseek', text: P[1], kind: 'banter2' }, now);
+    }
+    if (now >= E.nextTrio) {          // 三人接龙：Codex 家或 Gemini 军师一个都不在场，这次就不出（不算轮次）
+      const cx = env.codexes || [], gm = env.geminis || [], T = lines.trio;
+      E.nextTrio = now + between(rand, EGG_T.trio);
+      if (T && T.length && cx.length && gm.length) {
+        const P = T[E.trioN++ % T.length], a = cx[Math.floor(rand() * cx.length)], g = gm[Math.floor(rand() * gm.length)];
+        return pair({ who: 'deepseek', text: P[0], kind: 'trio' }, { who: { actor: a }, text: P[1], kind: 'trio2' }, { who: { actor: g }, text: P[2], kind: 'trio3' }, now);
+      }
     }
     if (now >= E.nextIdle) {
       E.nextIdle = now + between(rand, EGG_T.idle);

@@ -206,8 +206,8 @@ test('E12 点现有角色：第一下是正式介绍，接着再点同一个人�
   assert.equal(e.tap('lead', 'lead', 'dog'), null, '点回来没从正式介绍开始');
   assert.equal(e.tap('lead', 'lead', 'lead'), TAP.lead[0]);
   e.tap('lead', 'lead', null); assert.equal(e.tapText('lead'), null, '取消选中再点，没从正式介绍开始');
-  // 洗牌：俳句三首、Codex 家三句、军师两句，一轮里各出一次
-  for (const [role, key] of [['scout_haiku', 'haiku'], ['fix_sol', 'codex'], ['advisor_copy', 'gemini']]) {
+  // 洗牌：俳句、Codex 家、军师、Claude 家，一轮里各出一次（按各池子的长度算）
+  for (const [role, key] of [['scout_haiku', 'haiku'], ['fix_sol', 'codex'], ['advisor_copy', 'gemini'], ['fe_opus', 'claude']]) {
     const f = mk(7); f.tap(role, role, null);
     for (let round = 0; round < 5; round++) {
       const got = TAP[key].map(() => JSON.stringify(f.tap(role, role, role)));
@@ -216,7 +216,7 @@ test('E12 点现有角色：第一下是正式介绍，接着再点同一个人�
     }
   }
   assert.ok(TAP.haiku.every(h => Array.isArray(h) && h.length === 3), '俳句不是三行');
-  assert.ok(TAP.codex.every(x => x.includes('——') || x.includes('……')), 'Codex 家的句子没有破折号');
+  assert.equal(TAP.codex[0], '暂不排除是时序问题——但仅基于当前观测。', 'Codex 家第一句没换成叠甲版');
   // 逻辑-Astra、资深-Astra、修复-Sol、审查-Sol、合并-Sol 都是 Codex 家那组；两位军师是一组
   for (const r of ['logic_astra', 'senior_astra', 'fix_sol', 'review', 'merge']) assert.equal(EGG_TAP_OF[r], 'codex');
   for (const r of ['advisor_plan', 'advisor_copy']) assert.equal(EGG_TAP_OF[r], 'gemini');
@@ -224,13 +224,13 @@ test('E12 点现有角色：第一下是正式介绍，接着再点同一个人�
   const g = mk(3); g.tap('bench', 'bench', null); assert.equal(g.tap('bench', 'bench', 'bench', { day: 6 }), TAP.bench[0].replace('{n}', 6));
   assert.ok(!g.tapText('bench').includes('{n}'));
   // 没有梗的人：点几下都是正式介绍
-  const h = mk(3); for (const r of ['play', 'mika', 'fe_opus', 'bugbot', 'planner', 'human', 'cat']) { h.tap(r, r, null); assert.equal(h.tap(r, r, r), null, `${r} 出了梗`); }
+  const h = mk(3); for (const r of ['play', 'bugbot', 'planner', 'human', 'cat', 'scout_luna']) { h.tap(r, r, null); assert.equal(h.tap(r, r, r), null, `${r} 出了梗`); }
   // 点出来的梗不占彩蛋气泡（它是选中气泡的正文），不影响自己冒出来的那些
   assert.equal(e.E.bubble, null);
 });
 
 const sayAll = (e, t0, t1, env = LOUD, dt = 0.05) => { const out = []; for (let t = t0; t < t1; t += dt) { const b = e.update(t, env); if (b && out.at(-1) !== b) out.push(b); } return out; };
-const quietTimers = e => { e.E.nextIdle = e.E.nextCompile = e.E.nextBlame = e.E.nextBanter = Infinity; return e; };
+const quietTimers = e => { e.E.nextIdle = e.E.nextCompile = e.E.nextBlame = e.E.nextBanter = e.E.nextTrio = Infinity; return e; };
 
 test('E13 事件梗：每条只在它的事件上出，谁说、说什么、概率、冷却对得上；闭嘴时不收', () => {
   const N = 3000;
@@ -248,10 +248,10 @@ test('E13 事件梗：每条只在它的事件上出，谁说、说什么、概�
     assert.ok(!mk(1).chance(kind, 0, {}), `${kind} 没有说话的人也收了`);
   }
   // 没有事件的时候：一小时里只有自言自语、编译、两段对口，一条事件梗都不出
-  const f = mk(8), all = sayAll(f, 0, 3600, { ...LOUD, seats: [{ actor: 'a', slot: 0, seat: 0 }], servers: ['col03'], fes: ['fe_opus'] }, 0.25);
+  const f = mk(8), all = sayAll(f, 0, 3600, { ...LOUD, seats: [{ actor: 'a', slot: 0, seat: 0 }], servers: ['col03'], fes: ['fe_opus'], codexes: ['fix_sol'], geminis: ['advisor_plan'] }, 0.25);
   const evText = new Set(Object.keys(EGG_EV).map(k => EG.gags[k]));
   assert.ok(all.length > 30 && all.every(b => !evText.has(b.text)), '没有事件也冒了事件梗');
-  assert.deepEqual([...new Set(all.map(b => b.kind))].sort(), ['banter', 'banter2', 'blame', 'blame2', 'compile', 'idle']);
+  assert.deepEqual([...new Set(all.map(b => b.kind))].sort(), ['banter', 'banter2', 'blame', 'blame2', 'compile', 'idle', 'trio', 'trio2', 'trio3']);
 });
 
 test('E14 「全部完成」紧接着被审查打回：一定冒「您说得完全正确！」（不抽 40%、不看冷却、不等 12 秒）；没说「全部完成」的照旧 40%', () => {
@@ -299,7 +299,7 @@ test('E15 两句对口算一次：第一句停 2 秒、第二句接上，中间�
 });
 
 test('E16 所有自己冒出来的彩蛋气泡之间至少隔 EGG_T.gap 秒（不少于 12 秒；从开口算起，对口算一次、「紧接着」那句除外）；用户点出来的不受限', () => {
-  const e = mk(77), r = eggRand(5), env = { ...LOUD, seats: [{ actor: 'a', slot: 0, seat: 0 }], servers: ['col03'], fes: ['fe_opus'] };
+  const e = mk(77), r = eggRand(5), env = { ...LOUD, seats: [{ actor: 'a', slot: 0, seat: 0 }], servers: ['col03'], fes: ['fe_opus'], codexes: ['fix_sol'], geminis: ['advisor_plan'] };
   const kinds = Object.keys(EGG_EV);
   const out = [];
   for (let t = 0; t < 3600; t += 0.1) {
@@ -310,10 +310,12 @@ test('E16 所有自己冒出来的彩蛋气泡之间至少隔 EGG_T.gap 秒（�
     const b = e.update(t, env); if (b && out.at(-1) !== b) out.push(b);
   }
   assert.ok(EGG_T.gap >= 12, '间隔比说明里的 12 秒还短');
-  const self = out.filter(b => !b.user && b.kind !== 'blame2' && b.kind !== 'banter2' && !b.forced);
+  const follow = new Set(['blame2', 'banter2', 'trio2', 'trio3']);              // 对口、接龙后面接的句子
+  const self = out.filter(b => !b.user && !follow.has(b.kind) && !b.forced);
+  assert.ok(out.some(b => b.kind === 'trio3'), '一小时里一次三人接龙都没出');
   for (let i = 1; i < self.length; i++) {
     const prev = out[out.indexOf(self[i]) - 1];
-    const ref = prev && (prev.kind === 'blame2' || prev.kind === 'banter2') ? prev.t0 : self[i - 1].t0;
+    const ref = prev && follow.has(prev.kind) ? prev.t0 : self[i - 1].t0;
     assert.ok(self[i].t0 - ref >= EGG_T.gap - 1e-9, `第 ${i} 个只隔了 ${(self[i].t0 - ref).toFixed(2)} 秒`);
   }
   assert.ok(self.length <= 3600 / EGG_T.gap && self.length > 100);
@@ -350,4 +352,69 @@ test('E18 eggs 段第二批的句子都有、都用得到', () => {
   // 正式文案一个字不动：第二批的句子只在 eggs 段
   const formal = JSON.stringify({ ...content, eggs: undefined });
   for (const s of [...Object.keys(EGG_EV).map(k => EG.gags[k]), EG.gags.konami, ...EG.pairs.blame, ...EG.pairs.gate]) assert.ok(!formal.includes(s), `「${s}」跑到正式文案里了`);
+});
+
+// ---------- 口癖梗 ----------
+test('E19 文学 Claude：前端-Opus、前端-Sonnet、项目经理、解读-Sonnet 点第二下出 tap.claude；主程、专家、采集-Haiku 照旧用自己的', () => {
+  for (const r of ['fe_opus', 'fe_sonnet', 'mika', 'scout_sonnet']) {
+    assert.equal(EGG_TAP_OF[r], 'claude', `${r} 不是 Claude 家那组`);
+    const e = mk(9); assert.equal(e.tap(r, r, null), null, `${r} 第一下就出梗了`);
+    const got = TAP.claude.map(() => e.tap(r, r, r));
+    assert.deepEqual([...got].sort(), [...TAP.claude].sort(), `${r} 一轮没把 tap.claude 抽全`);
+    assert.equal(e.tap(r, r, 'lead'), null, `${r} 换了人第一下就出梗了`);
+  }
+  for (const [r, key] of [['lead', 'lead'], ['expert', 'expert'], ['scout_haiku', 'haiku']]) {
+    assert.equal(EGG_TAP_OF[r], key); const e = mk(4); e.tap(r, r, null);
+    const got = JSON.stringify(e.tap(r, r, r));
+    assert.ok(TAP[key].some(x => JSON.stringify(x) === got), `${r} 没用自己的池子`);
+    assert.ok(!TAP.claude.some(x => JSON.stringify(x) === got));
+  }
+  assert.equal(TAP.claude.length, 4);
+});
+
+const TRIO_ENV = { ...LOUD, codexes: ['fix_sol', 'review'], geminis: ['advisor_plan', 'advisor_copy'] };
+const trioOnly = (seed, at = 1) => { const e = quietTimers(mk(seed)); e.E.nextTrio = at; return e; };
+test('E20 三人接龙算一次：鲸娘先说，隔 pairLead 秒一位 Codex 家接，再隔 pairLead 秒一位 Gemini 军师接；中间不插别的；两组轮流、都出得到', () => {
+  assert.equal(EG.trio.length, 2); assert.ok(EG.trio.every(g => g.length === 3));
+  for (const seed of [1, 2, 3, 4, 5]) {
+    const e = trioOnly(seed);
+    let t = 0.9; for (; t < 1.2; t += 0.05) e.update(t, TRIO_ENV);
+    for (const k of ['dog', 'off']) e.event(k, t, { face: 1 }); e.chance('ack', t, { actor: 'col00' });   // 接龙说到一半来了事
+    e.E.nextBlame = e.E.nextBanter = t;                                                                    // 两段对口也到点了：不能撞上
+    const out = sayAll(e, t, t + 120, { ...TRIO_ENV, servers: ['col03'], fes: ['fe_opus'] });
+    assert.deepEqual(out.slice(0, 3).map(b => b.kind), ['trio', 'trio2', 'trio3'], '接龙中间插了别的');
+    const g = EG.trio.find(x => x[0] === out[0].text); assert.ok(g, '第一句不是接龙的');
+    assert.deepEqual(out.slice(0, 3).map(b => b.text), g);
+    assert.equal(out[0].who, 'deepseek');
+    assert.ok(TRIO_ENV.codexes.includes(out[1].who.actor) && TRIO_ENV.geminis.includes(out[2].who.actor), '接的人不对');
+    for (const i of [1, 2]) assert.ok(Math.abs(out[i].t0 - out[i - 1].t0 - EGG_T.pairLead) < 0.11, `第 ${i + 1} 句不是隔 ${EGG_T.pairLead} 秒接上的`);
+    assert.ok(out[0].until <= out[1].t0 + 1e-9 && out[1].until <= out[2].t0 + 1e-9, '接龙的气泡叠在一起了');
+    if (out[3]) assert.ok(out[3].t0 - out[2].t0 >= EGG_T.gap - 1e-9, '接龙完了太快又冒了一个');
+    assert.ok(out.some(b => b.kind === 'blame') && out.some(b => b.kind === 'banter'), '两段对口被接龙吃掉了');
+  }
+  // 两组轮流：第 1、3 次是第一组，第 2、4 次是第二组；每 3–5 分钟最多一次
+  const e = quietTimers(mk(11)); e.E.nextTrio = 1;
+  const all = sayAll(e, 0, 3600, TRIO_ENV), heads = all.filter(b => b.kind === 'trio');
+  assert.ok(heads.length >= 3600 / (EGG_T.trio[1] + 15), `一小时只接了 ${heads.length} 次`);
+  heads.forEach((b, i) => assert.equal(b.text, EG.trio[i % 2][0], `第 ${i + 1} 次不是第 ${i % 2 + 1} 组`));
+  for (let i = 1; i < heads.length; i++) assert.ok(heads[i].t0 - heads[i - 1].t0 >= EGG_T.trio[0] - 1e-9, '接龙比 3 分钟一次还密');
+  assert.ok(EGG_T.trio[0] >= 180 && EGG_T.trio[1] <= 300);
+  const said = new Set(all.map(b => b.text));
+  for (const s of EG.trio.flat()) assert.ok(said.has(s), `「${s}」一次都没说出来`);
+});
+
+test('E21 三人接龙：闭嘴了后面的就不接；Codex 家或 Gemini 军师一个都不在场就不出', () => {
+  for (const cut of [1.5, 3.5]) {                                            // 第一句、第二句说着时闭嘴
+    const q = trioOnly(5); sayAll(q, 0, cut, TRIO_ENV);
+    const rest = [...sayAll(q, cut, cut + 1, { ...TRIO_ENV, tour: true }), ...sayAll(q, cut + 1, 30, TRIO_ENV)];
+    assert.ok(!rest.some(b => b.kind === 'trio3'), `${cut} 秒闭嘴以后第三句还接上了`);
+    if (cut < 3) assert.ok(!rest.some(b => b.kind === 'trio2'), '闭嘴以后第二句还接上了');
+  }
+  for (const env of [{ ...TRIO_ENV, codexes: [] }, { ...TRIO_ENV, geminis: [] }, LOUD]) {
+    const e = trioOnly(3); assert.equal(sayAll(e, 0, 20, env).length, 0, '有一家不在场也出了接龙');
+    assert.ok(e.E.nextTrio > 20, '没出也没往后排');
+  }
+  // 不在场的那次不算轮次：下回在场时还是第一组
+  const e = trioOnly(3); sayAll(e, 0, 5, { ...TRIO_ENV, geminis: [] }); e.E.nextTrio = 10;
+  assert.equal(sayAll(e, 10, 12, TRIO_ENV)[0].text, EG.trio[0][0]);
 });
