@@ -20,14 +20,14 @@ test('E1 洗牌：一轮里每句出一次才重复，新一轮的第一句不�
   }
 });
 
-test('E2 点她：13 句一轮抽完才重复；3 秒内连点 3 下出「服务器繁忙」，这一下不算抽句', () => {
+test('E2 点她：一轮抽完才重复；3 秒内连点 3 下出「服务器繁忙」，这一下不算抽句', () => {
   const e = mk(5); let t = 100; const seen = [];
-  for (let i = 0; i < 13; i++) { t += 5; const b = e.click(t); seen.push(b.text); }
-  assert.equal(new Set(seen).size, 13, '一轮里有重复');
+  for (let i = 0; i < D.click.length; i++) { t += 5; const b = e.click(t); seen.push(b.text); }
+  assert.equal(new Set(seen).size, D.click.length, '一轮里有重复');
   const left = e.E.clickBag.left();
   t += 10; e.click(t); e.click(t + 1); const b = e.click(t + 2);
   assert.equal(b.text, D.busy); assert.equal(b.kind, 'busy');
-  assert.equal(e.E.clickBag.left(), (left + 13 - 2) % 13, '服务器繁忙那一下抽了句');
+  assert.equal(e.E.clickBag.left(), (left + D.click.length - 2) % D.click.length, '服务器繁忙那一下抽了句');
   const c = e.click(t + 2.5); assert.notEqual(c.text, D.busy, '连点三下之后从头数');
   // 隔得开的三下不算连点
   const f = mk(6); assert.ok([f.click(0), f.click(2), f.click(4)].every(x => x.text !== D.busy));
@@ -126,7 +126,7 @@ test('E8 鲸娘的样子：说饭的句子换 act，吃瓜换 melon 带「！」
   // 面朝方案室的那句：faceOf 说往哪边
   const plan = D.click.findIndex(x => x.face === 'plan'); assert.ok(plan >= 0);
   const h = createEggs(EG, { rand: eggRand(3), faceOf: k => (k === 'plan' ? 1 : -1) }); let hit = false;
-  for (let t = 0; t < 13 * 10; t += 10) { const c = h.click(t); if (c.text === D.click[plan].text) { assert.equal(h.look(t + 0.1).flip, true); hit = true; } h.update(t + 5, LOUD); }
+  for (let t = 0; t < D.click.length * 10; t += 10) { const c = h.click(t); if (c.text === D.click[plan].text) { assert.equal(h.look(t + 0.1).flip, true); hit = true; } h.update(t + 5, LOUD); }
   assert.ok(hit);
   // 翻身：一小时里隔 12–18 秒一次
   const k = mk(12); let flips = 0, was = false; for (let t = 0; t < 600; t += 0.1) { k.update(t, { ...LOUD, paused: true }); const f2 = k.look(t).flip; if (f2 && !was) flips++; was = f2; }
@@ -135,7 +135,7 @@ test('E8 鲸娘的样子：说饭的句子换 act，吃瓜换 melon 带「！」
 
 test('E9 eggs 段每句都用得到：说出来的句子都在、说明卡、告示、标签页、控制台的字都被页面用上', () => {
   const e = mk(21), said = new Set(); let t = 0;
-  for (let i = 0; i < 13; i++) { said.add(e.click(t += 10).text); e.update(t + 5, LOUD); }
+  for (let i = 0; i < D.click.length; i++) { said.add(e.click(t += 10).text); e.update(t + 5, LOUD); }
   e.click(t += 10); e.click(t + 0.5); said.add(e.click(t + 1).text); e.update(t + 6, LOUD);
   for (const [k, d] of [['quota', { channel: '某渠道' }], ['off', {}], ['thu', {}], ['dog', {}]]) { e.event(k, t += 100, { face: 1, ...d }); said.add(e.update(t + 0.01, LOUD).text); e.update(t + 5, LOUD); }
   for (const k of ['claude', 'machine']) { e.event(k, t += 100, { actor: 'a' }); said.add(e.update(t + 0.01, LOUD).text); e.update(t + 5, LOUD); }

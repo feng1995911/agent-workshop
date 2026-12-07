@@ -10,7 +10,7 @@ export const EGG_T = {
   compile: [100, 160],// Unity 编译转圈隔多久冒一次（原 40–90）
   bar: 3,             // 编译进度条走几秒
   cool: 60,           // 吃瓜的每种事件冷却
-  coolOf: { dog: 150 },   // 巡检狗一分钟要冲出去好几趟：「有瓜？我看看。」单独冷却 150 秒（原 60）
+  coolOf: { dog: 150 },   // 巡检狗一分钟要冲出去好几趟：「有瓜？刚切好，带我一起看！」单独冷却 150 秒（原 60）
   gagCool: 45,        // 「您说得完全正确！」「在我机器上是好的。」各自冷却（原 15）
   gagP: 0.4,          // 被打回那一下冒梗的概率
   // 第二批：所有自己冒出来的彩蛋气泡之间，从上一个开口算起至少隔 12 秒（第一批是收起后空 6 秒、出事时空 1 秒）；
@@ -35,11 +35,11 @@ export const EGG_EV = {
   ship: { p: 0.3, cool: 120, keep: 3 },     // Claude 家的人交付：「✅ 全部完成，生产就绪 🚀」
   ctx: { p: 0.2, cool: 120, keep: 4 },      // Claude 家的人一件活干得特别久：「等等，我刚才在干嘛？」
   ack: { p: 0.15, cool: 120, keep: 5 },     // Bugbot 回群说完：群里一位同事「收到👍」
-  small: { p: 0.5, cool: 90, keep: 4 },    // 定规模定出大单：那个群的策划「就改一个小地方。」
+  small: { p: 0.5, cool: 90, keep: 4 },    // 定规模定出大单：那个群的策划「就改一个小地方，真的！」
   lock: { p: 0.15, cool: 90, keep: 3 },    // 合并-Sol 合并：「配置表被锁了，谁锁的站出来。」
   shipit: { p: 0.15, cool: 60, keep: 3 },  // 用户点合并：「又不是不能用。」
   incense: { p: 0.3, cool: 120, keep: 4 },  // 资深-Astra 接大单：「祖传代码，动之前先上香。」
-  tea: { p: 1, cool: 360, keep: 15 },      // 下午茶：用户「三点几嘞，饮茶先啦。」（楼里正式气泡多，多等一会儿）
+  tea: { p: 1, cool: 360, keep: 15 },      // 下午茶：用户「下午三点，奶茶续命，班味退散！」（楼里正式气泡多，多等一会儿）
 };
 // 点现有角色第二下起说的梗：角色 → eggs.tap 里的哪一组
 export const EGG_TAP_OF = { lead: 'lead', expert: 'expert', scout_haiku: 'haiku', logic_astra: 'codex', senior_astra: 'codex', fix_sol: 'codex', review: 'codex', merge: 'codex',
