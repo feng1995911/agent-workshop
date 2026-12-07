@@ -124,10 +124,10 @@ test('E8 鲸娘的样子：说饭的句子换 act，吃瓜换 melon 带「！」
   // 点出 act 的句子：气泡收起就换回来
   const g = mk(8); let b; for (let t = 100; ; t += 10) { b = g.click(t); if (b.pose === 'act') { assert.equal(g.look(t + 0.1).pose, 'act'); g.update(t + 4.1, LOUD); assert.equal(g.look(t + 4.2).pose, 'stand'); break; } g.update(t + 5, LOUD); }
   // 面朝方案室的那句：faceOf 说往哪边
-  const plan = D.click.findIndex(x => x.face === 'plan'); assert.ok(plan >= 0);
-  const h = createEggs(EG, { rand: eggRand(3), faceOf: k => (k === 'plan' ? 1 : -1) }); let hit = false;
-  for (let t = 0; t < D.click.length * 10; t += 10) { const c = h.click(t); if (c.text === D.click[plan].text) { assert.equal(h.look(t + 0.1).flip, true); hit = true; } h.update(t + 5, LOUD); }
-  assert.ok(hit);
+  const plan = new Set(D.click.filter(x => x.face === 'plan').map(x => x.text)); assert.ok(plan.size >= 2, '面朝方案室的句子少了');
+  const h = createEggs(EG, { rand: eggRand(3), faceOf: k => (k === 'plan' ? 1 : -1) }); const hit = new Set();
+  for (let t = 0; t < D.click.length * 10; t += 10) { const c = h.click(t); if (plan.has(c.text)) { assert.equal(h.look(t + 0.1).flip, true, `「${c.text}」没面朝方案室`); hit.add(c.text); } h.update(t + 5, LOUD); }
+  assert.equal(hit.size, plan.size);
   // 翻身：一小时里隔 12–18 秒一次
   const k = mk(12); let flips = 0, was = false; for (let t = 0; t < 600; t += 0.1) { k.update(t, { ...LOUD, paused: true }); const f2 = k.look(t).flip; if (f2 && !was) flips++; was = f2; }
   assert.ok(flips >= 600 / 18 - 2 && flips <= 600 / 12 + 1, `10 分钟翻了 ${flips} 次`);
@@ -417,4 +417,12 @@ test('E21 三人接龙：闭嘴了后面的就不接；Codex 家或 Gemini 军�
   // 不在场的那次不算轮次：下回在场时还是第一组
   const e = trioOnly(3); sayAll(e, 0, 5, { ...TRIO_ENV, geminis: [] }); e.E.nextTrio = 10;
   assert.equal(sayAll(e, 10, 12, TRIO_ENV)[0].text, EG.trio[0][0]);
+});
+
+test('E22 鲸娘的「八股鱼」是 B 站大肥鱼那几句（这条我认、记下了、这句沉、本鱼最喜欢的一句话、睡吧我守着），不是 AI 写网文的八股腔', () => {
+  const fish = [...D.click.map(x => x.text), ...D.idle.map(x => x.text), ...Object.values(D.events), ...EG.trio.map(g => g[0])];
+  for (const w of ['石子投水', '涟漪', '指节泛白', '声音没抖', '序章', '新征程', '荒诞', '精准命中'])
+    for (const s of fish) assert.ok(!s.includes(w), `鲸娘这句是网文八股腔（${w}）：${s}`);
+  for (const k of ['这条我认', '记下了', '这句沉', '本鱼最喜欢的一句话', '我守着']) assert.ok(fish.some(s => s.includes(k)), `鲸娘少了大肥鱼那句「${k}」`);
+  assert.ok(EG.trio[0][0].includes('这条我认') && EG.trio[0][1].includes('仅基于当前观测') && EG.trio[0][2].includes('极其极其'), '第 1 组接龙不是鱼、龙、猫那个段子的结构');
 });

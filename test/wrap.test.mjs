@@ -56,7 +56,7 @@ function bubbleLines() {
 
 test('W3 所有进气泡的句子在 12、14、16 字宽下各折一遍：没有一行以禁则标点开头；彩蛋句除俳句外都不超过两行', () => {
   const { eggs, says } = bubbleLines();
-  for (const k of ['tap.claude[3]', 'trio[1][2]', 'tap.codex[7]', 'tap.gemini[5]', 'deepseek.idle[6]', 'deepseek.click[19]']) assert.ok(eggs.some(([n]) => n === k), `折行没覆盖到 ${k}`);
+  for (const k of ['tap.claude[3]', 'trio[1][2]', 'tap.codex[7]', 'tap.gemini[5]', 'deepseek.idle[6]', 'deepseek.click[20]']) assert.ok(eggs.some(([n]) => n === k), `折行没覆盖到 ${k}`);
   assert.ok(eggs.length >= 60 && says.length >= 20, `句子数不对：彩蛋 ${eggs.length}，say ${says.length}`);
   for (const n of [12, 14, 16]) {
     for (const [k, s, haiku] of eggs) {
