@@ -20,6 +20,7 @@ button.human{background:#ffd95a}button.human.off{background:#6b6b6b;color:#eee}
 #hint{position:fixed;left:12px;bottom:10px;background:rgba(255,253,247,.9);border-radius:10px;padding:4px 10px;font-size:12.5px;pointer-events:none;border:1.5px solid rgba(58,51,64,.2)}
 #card{position:fixed;right:12px;top:66px;width:330px;max-height:calc(100% - 80px);overflow:auto;background:#fffdf7;border:2px solid #3a3340;border-radius:16px;box-shadow:0 4px 0 rgba(58,51,64,.18);padding:14px 16px;display:none;z-index:6}
 #card.show{display:block}
+#card p,#card blockquote,#card li,#card td{text-wrap:pretty}   /* 正文最后一行别只剩一两个字 */
 #card h3{margin:0 24px 2px 0;font-size:17px}
 #card .sub{font-size:12px;opacity:.65;margin-bottom:6px}
 #card blockquote{margin:8px 0;padding:8px 10px;background:#fff;border:2px solid #3a3340;border-radius:12px;font-size:13.5px}

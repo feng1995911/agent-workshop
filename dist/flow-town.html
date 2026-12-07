@@ -27,6 +27,7 @@ button.human{background:#ffd95a}button.human.off{background:#6b6b6b;color:#eee}
 #hint{position:fixed;left:12px;bottom:10px;background:rgba(255,253,247,.9);border-radius:10px;padding:4px 10px;font-size:12.5px;pointer-events:none;border:1.5px solid rgba(58,51,64,.2)}
 #card{position:fixed;right:12px;top:66px;width:330px;max-height:calc(100% - 80px);overflow:auto;background:#fffdf7;border:2px solid #3a3340;border-radius:16px;box-shadow:0 4px 0 rgba(58,51,64,.18);padding:14px 16px;display:none;z-index:6}
 #card.show{display:block}
+#card p,#card blockquote,#card li,#card td{text-wrap:pretty}   /* 正文最后一行别只剩一两个字 */
 #card h3{margin:0 24px 2px 0;font-size:17px}
 #card .sub{font-size:12px;opacity:.65;margin-bottom:6px}
 #card blockquote{margin:8px 0;padding:8px 10px;background:#fff;border:2px solid #3a3340;border-radius:12px;font-size:13.5px}
@@ -732,6 +733,41 @@ function layoutTags(items, bounds, blocks) {
 }
 // 两块名牌重叠面积占较小那块的比例（测试用）
 function overlapRatio(a, b) { return overlap(a, b) / Math.min(a.w * a.h, b.w * b.h); }
+
+;
+// 折行（纯函数，所有气泡共用：正式气泡、点人第二下、Bugbot 回群、彩蛋）。量宽度的函数从外面传进来，node --test 里用等宽假函数测。
+// 规则：
+//   1. 行首禁则：WRAP_HEAD 里的标点不放在行首，挂回上一行末尾（允许超出 maxW 一个字；画的时候框按实际最宽那行算）。
+//      连着两个这样的标点（……、——、！」）挂不下第二个时，把上一行最后一个字带下来，和标点一起起头。
+//   2. 优先在标点后断：一行放不下时往回找最多 WRAP_BACK 个字，那里有 WRAP_AFTER 里的标点，就断在它后面。
+//      这样断反而多出一行时，退回只按第 1 条折。
+const WRAP_HEAD = '。，、！？；：）」』】》”’…—';
+const WRAP_AFTER = '，。！？；：、';
+const WRAP_BACK = 6;
+
+function wrapPass(s, maxW, measure, prefer) {
+  const head = ch => WRAP_HEAD.includes(ch);
+  const out = []; let cur = [], hung = false;
+  for (const ch of s) {
+    if (!cur.length || measure(cur.join('') + ch) <= maxW) { cur.push(ch); continue; }
+    if (head(ch) && !hung) { cur.push(ch); hung = true; continue; }          // 挂回上一行末尾
+    let j = -1;
+    if (prefer) {                                                            // 往回找标点，断在它后面（新行不能以标点起头）
+      for (let k = cur.length; k >= Math.max(1, cur.length - WRAP_BACK); k--)
+        if (WRAP_AFTER.includes(cur[k - 1]) && !head(k < cur.length ? cur[k] : ch)) { j = k; break; }
+    }
+    if (j < 0 && head(ch)) for (let k = cur.length - 1; k >= 1; k--) if (!head(cur[k])) { j = k; break; }   // 带一个字下来
+    if (j > 0 && j < cur.length) { out.push(cur.slice(0, j).join('')); cur = cur.slice(j); } else { out.push(cur.join('')); cur = []; }
+    cur.push(ch); hung = false;
+  }
+  if (cur.length) out.push(cur.join(''));
+  return out;
+}
+
+function wrapText(s, maxW, measure) {
+  const a = wrapPass(String(s), maxW, measure, true), b = wrapPass(String(s), maxW, measure, false);
+  return a.length > b.length ? b : a;
+}
 
 ;
 // 纯模拟：不碰 DOM；随机数由种子决定；时间只由 step(dt) 推进。
@@ -4124,7 +4160,7 @@ function eggHeadZ(a) { return ART.on && a.role !== 'human' && artSeated(a) ? hea
 function eggBalloon(sx, sy, b) {
   const u = cam.k, fs = Math.max(9, Math.min(12, u * 0.34 - 1)), fsT = fs - 2, maxW = 180;   // 正式气泡是 max(10, 0.34 格)：彩蛋小一号
   ctx.font = `600 ${fs}px system-ui,"Microsoft YaHei",sans-serif`;
-  const lines = eggWrap(b.text, maxW - 14);
+  const lines = wrap(b.text, maxW - 14);
   let tw = Math.max(...lines.map(l => ctx.measureText(l).width));
   if (b.think) { ctx.font = `500 ${fsT}px system-ui,"Microsoft YaHei",sans-serif`; tw = Math.max(tw, ctx.measureText('▸ ' + b.think).width); }
   const w = tw + 14, h = lines.length * fs * 1.35 + 8 + (b.think ? fsT * 1.5 : 0);
@@ -4135,8 +4171,6 @@ function eggBalloon(sx, sy, b) {
   lines.forEach((l, i) => text(l, x + 7, ty + i * fs * 1.35, fs, ART_INK, 'left', 600));
   return [x, y, w, h];
 }
-// 折行：句号、逗号这类标点不放到行首（挂在上一行末尾，宽一点点也行）
-function eggWrap(s, maxW) { const L0 = wrap(s, maxW), out = []; for (const l of L0) { const m = out.length && l.match(/^[。，、！？；：）」』…—]+/); if (m) { out[out.length - 1] += m[0]; const r = l.slice(m[0].length); if (r) out.push(r); } else out.push(l); } return out; }
 // 笔记本背对观众，悬浮条画在笔记本上方：转圈图标、「Reloading Domain」、一条走 3 秒的进度条。返回条的顶边（气泡放在它上面）
 function eggCompileBar(b, age) {
   const s = b.seat, sl = L.slots[s.slot]; if (!sl || age > EGG_T.bar + 0.4) return null;
@@ -4522,7 +4556,7 @@ function stationSignsInto(D) {
 }
 function bubble(sx, sy, title, body, maxW) {
   ctx.font = `600 13px system-ui,"Microsoft YaHei",sans-serif`;
-  const lines = Array.isArray(body) ? body.flatMap(l => wrap(l, maxW || 220)) : wrap(body, maxW || 220); const w = Math.min(maxW || 220, Math.max(...lines.map(l => ctx.measureText(l).width), ctx.measureText(title).width)) + 20, h = 24 + lines.length * 18;
+  const lines = Array.isArray(body) ? body.flatMap(l => wrap(l, maxW || 220)) : wrap(body, maxW || 220); const w = Math.max(...lines.map(l => ctx.measureText(l).width), Math.min(maxW || 220, ctx.measureText(title).width)) + 20, h = 24 + lines.length * 18;   // 框按实际最宽那行算（行尾挂标点时会比 maxW 宽一个字）
   const x = Math.max(4, Math.min(W - w - 4, sx - w / 2)), y = Math.max(4, sy - h - 12);
   if (ART.on) { artBalloon(x, y, w, h, sx, '#FFF8EE', ART_INK); text(title, x + 10, y + 13, 11, '#6C72E4', 'left', 800); lines.forEach((l, i) => text(l, x + 10, y + 31 + i * 18, 13, ART_INK, 'left', 600)); return; }
   rr(x, y, w, h, 12); fillStroke('#fff', INK, 2);
@@ -4539,7 +4573,8 @@ function artBalloon(x, y, w, h, tx, fill, line, lw = 2) {
   ctx.save(); ctx.translate(0, 3); path(); ctx.fillStyle = 'rgba(74,59,79,.18)'; ctx.fill(); ctx.restore();
   path(); ctx.fillStyle = fill; ctx.fill(); ctx.lineJoin = 'round'; ctx.strokeStyle = line; ctx.lineWidth = lw; ctx.stroke();
 }
-function wrap(s, maxW) { const out = []; let cur = ''; for (const ch of s) { if (ctx.measureText(cur + ch).width > maxW) { out.push(cur); cur = ch; } else cur += ch; } if (cur) out.push(cur); return out; }
+// 折行：规则在 wrap.mjs（行首禁则、优先在标点后断），这里只把量宽度的函数接上画布
+function wrap(s, maxW) { return wrapText(s, maxW, t => ctx.measureText(t).width); }
 // Bugbot 回群说话、同事要后续单的气泡（几秒后消失）
 function sayBubble(f, age) {
   const a = f.a && SIM.A[f.a]; if (!a) return;

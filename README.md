@@ -62,6 +62,7 @@ node tools/check-dist.mjs    # 成品自检：零外链、零位图、脚本能�
 | `src/world.js`、`src/props.js`、`src/chars.js`、`src/draw.js` | 画面：Canvas 2D，斜俯视 |
 | `src/art.js`、`src/drones.js` | 第二版：贴图、送单的小无人机 |
 | `src/ui.js`、`src/style.css`、`src/index.html` | 顶栏、说明卡、导览 |
+| `src/wrap.mjs` | 折行：所有气泡共用，标点不放行首、优先在标点后断（纯函数） |
 | `src/eggs.mjs`、`src/eggs.js` | 第二版的彩蛋层：抽句、冷却、间隔、对口、什么时候闭嘴（纯函数）；门口的鲸娘、招聘告示、点人出梗、事件梗、墙上的告示和送饮料的小无人机（只读模拟的状态） |
 | `src/content.zh.json` | 全部文案（彩蛋的句子在 `eggs` 段） |
 | `test/` | 规则测试 |

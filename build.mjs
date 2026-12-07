@@ -18,6 +18,7 @@ function page(manifest) {
     stripModule(rd('layout.mjs')),
     stripModule(rd('camera.mjs')),
     stripModule(rd('tags.mjs')),
+    stripModule(rd('wrap.mjs')),
     stripModule(rd('sim.mjs')),
     stripModule(rd('eggs.mjs')),
     rd('draw.js'), rd('art.js'), rd('chars.js'), rd('props.js'), rd('drones.js'), rd('eggs.js'), rd('world.js'), rd('ui.js'),

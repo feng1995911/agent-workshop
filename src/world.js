@@ -240,7 +240,7 @@ function stationSignsInto(D) {
 }
 function bubble(sx, sy, title, body, maxW) {
   ctx.font = `600 13px system-ui,"Microsoft YaHei",sans-serif`;
-  const lines = Array.isArray(body) ? body.flatMap(l => wrap(l, maxW || 220)) : wrap(body, maxW || 220); const w = Math.min(maxW || 220, Math.max(...lines.map(l => ctx.measureText(l).width), ctx.measureText(title).width)) + 20, h = 24 + lines.length * 18;
+  const lines = Array.isArray(body) ? body.flatMap(l => wrap(l, maxW || 220)) : wrap(body, maxW || 220); const w = Math.max(...lines.map(l => ctx.measureText(l).width), Math.min(maxW || 220, ctx.measureText(title).width)) + 20, h = 24 + lines.length * 18;   // 框按实际最宽那行算（行尾挂标点时会比 maxW 宽一个字）
   const x = Math.max(4, Math.min(W - w - 4, sx - w / 2)), y = Math.max(4, sy - h - 12);
   if (ART.on) { artBalloon(x, y, w, h, sx, '#FFF8EE', ART_INK); text(title, x + 10, y + 13, 11, '#6C72E4', 'left', 800); lines.forEach((l, i) => text(l, x + 10, y + 31 + i * 18, 13, ART_INK, 'left', 600)); return; }
   rr(x, y, w, h, 12); fillStroke('#fff', INK, 2);
@@ -257,7 +257,8 @@ function artBalloon(x, y, w, h, tx, fill, line, lw = 2) {
   ctx.save(); ctx.translate(0, 3); path(); ctx.fillStyle = 'rgba(74,59,79,.18)'; ctx.fill(); ctx.restore();
   path(); ctx.fillStyle = fill; ctx.fill(); ctx.lineJoin = 'round'; ctx.strokeStyle = line; ctx.lineWidth = lw; ctx.stroke();
 }
-function wrap(s, maxW) { const out = []; let cur = ''; for (const ch of s) { if (ctx.measureText(cur + ch).width > maxW) { out.push(cur); cur = ch; } else cur += ch; } if (cur) out.push(cur); return out; }
+// 折行：规则在 wrap.mjs（行首禁则、优先在标点后断），这里只把量宽度的函数接上画布
+function wrap(s, maxW) { return wrapText(s, maxW, t => ctx.measureText(t).width); }
 // Bugbot 回群说话、同事要后续单的气泡（几秒后消失）
 function sayBubble(f, age) {
   const a = f.a && SIM.A[f.a]; if (!a) return;

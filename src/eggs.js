@@ -286,7 +286,7 @@ function eggHeadZ(a) { return ART.on && a.role !== 'human' && artSeated(a) ? hea
 function eggBalloon(sx, sy, b) {
   const u = cam.k, fs = Math.max(9, Math.min(12, u * 0.34 - 1)), fsT = fs - 2, maxW = 180;   // 正式气泡是 max(10, 0.34 格)：彩蛋小一号
   ctx.font = `600 ${fs}px system-ui,"Microsoft YaHei",sans-serif`;
-  const lines = eggWrap(b.text, maxW - 14);
+  const lines = wrap(b.text, maxW - 14);
   let tw = Math.max(...lines.map(l => ctx.measureText(l).width));
   if (b.think) { ctx.font = `500 ${fsT}px system-ui,"Microsoft YaHei",sans-serif`; tw = Math.max(tw, ctx.measureText('▸ ' + b.think).width); }
   const w = tw + 14, h = lines.length * fs * 1.35 + 8 + (b.think ? fsT * 1.5 : 0);
@@ -297,8 +297,6 @@ function eggBalloon(sx, sy, b) {
   lines.forEach((l, i) => text(l, x + 7, ty + i * fs * 1.35, fs, ART_INK, 'left', 600));
   return [x, y, w, h];
 }
-// 折行：句号、逗号这类标点不放到行首（挂在上一行末尾，宽一点点也行）
-function eggWrap(s, maxW) { const L0 = wrap(s, maxW), out = []; for (const l of L0) { const m = out.length && l.match(/^[。，、！？；：）」』…—]+/); if (m) { out[out.length - 1] += m[0]; const r = l.slice(m[0].length); if (r) out.push(r); } else out.push(l); } return out; }
 // 笔记本背对观众，悬浮条画在笔记本上方：转圈图标、「Reloading Domain」、一条走 3 秒的进度条。返回条的顶边（气泡放在它上面）
 function eggCompileBar(b, age) {
   const s = b.seat, sl = L.slots[s.slot]; if (!sl || age > EGG_T.bar + 0.4) return null;
